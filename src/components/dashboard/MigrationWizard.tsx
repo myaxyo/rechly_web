@@ -3,7 +3,7 @@
 import React, { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
-    ArrowLeftRight, CheckCircle2, CloudDownload, CloudUpload, Download, FileSpreadsheet,
+    AlertCircle, AlertTriangle, ArrowLeftRight, CheckCircle2, CloudDownload, CloudUpload, Download, FileSpreadsheet,
     FileText, Inbox, Loader2, RefreshCw, Rocket, Settings, ShoppingBag, Trash2, Users, Wallet,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -33,7 +33,9 @@ import {
     decodeFileBuffer,
     generateSampleCsvTemplate,
     getFieldDefinitions,
+    mapRowsToClientsWithIssues,
     parseCsvTextToRows,
+    type InvalidClientRow,
     type MigrationEntityType,
     type MigrationSourceId,
     type ParsedCsvFileEntry,
@@ -139,11 +141,28 @@ export default function MigrationWizard({
         [selectedSource],
     );
 
-    // Compute combined normalized entities from all loaded CSVs, E-Invoices, and Backup JSON
+    // Compute combined normalized entities from all loaded sources (CSV files, E-Invoices, and Backup JSON)
     const aggregated = useMemo(
         () => aggregateMigrationInputs(csvFiles, eInvoices, eInvoiceMode, backupBundle),
         [csvFiles, eInvoices, eInvoiceMode, backupBundle],
     );
+
+    // Track invalid CSV client rows using the exact same mapping/validation helper as the import route
+    const invalidClientRows = useMemo<InvalidClientRow[]>(() => {
+        const issues: InvalidClientRow[] = [];
+        for (const csv of csvFiles) {
+            if (csv.entityType !== "clients") continue;
+            const { invalidRows } = mapRowsToClientsWithIssues(csv.rows, csv.mapping);
+            for (const row of invalidRows) {
+                issues.push(
+                    csvFiles.length > 1
+                        ? { rowNumber: row.rowNumber, reason: `${csv.fileName} – ${row.reason}` }
+                        : row,
+                );
+            }
+        }
+        return issues;
+    }, [csvFiles]);
 
     const handleDownloadFullBackup = async () => {
         setDownloadingBackup(true);
@@ -409,7 +428,11 @@ export default function MigrationWizard({
     };
 
     const handleExecuteImport = async () => {
-        if (aggregated.totalItems === 0 && !aggregated.hasCompany) {
+        if (
+            aggregated.totalItems === 0 &&
+            invalidClientRows.length === 0 &&
+            !aggregated.hasCompany
+        ) {
             toast.warning(
                 isDe
                     ? "Keine Datensätze zum Importieren vorhanden."
@@ -420,13 +443,21 @@ export default function MigrationWizard({
 
         setImporting(true);
         try {
+            const clientsPayload = [
+                ...aggregated.clients,
+                ...invalidClientRows.map((row) => ({
+                    name: "",
+                    row_number: row.rowNumber,
+                })),
+            ];
+
             const res = await fetch("/api/migration/import", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
                     skipDuplicates,
                     company: backupBundle?.company || null,
-                    clients: aggregated.clients,
+                    clients: clientsPayload,
                     products: aggregated.products,
                     invoices: aggregated.invoices,
                     expenses: aggregated.expenses,
@@ -446,12 +477,45 @@ export default function MigrationWizard({
                 result.invoices.inserted +
                 result.expenses.inserted +
                 result.offers.inserted;
+            const totalSkipped =
+                result.clients.skipped +
+                result.products.skipped +
+                result.invoices.skipped +
+                result.expenses.skipped +
+                result.offers.skipped;
+            const totalFailed =
+                result.clients.failed +
+                result.products.failed +
+                result.invoices.failed +
+                result.expenses.failed +
+                result.offers.failed;
+            const firstErrors = result.errors.slice(0, 3).join("; ");
 
-            toast.success(
-                isDe
-                    ? `Umzug abgeschlossen! ${totalInserted} Datensätze wurden importiert.`
-                    : `Migration complete! ${totalInserted} records imported.`,
-            );
+            if (totalFailed > 0 && totalInserted === 0 && !result.companyRestored) {
+                toast.error(
+                    isDe
+                        ? `Import fehlgeschlagen: 0 importiert, ${totalFailed} fehlgeschlagen${firstErrors ? ` (${firstErrors})` : ""}.`
+                        : `Import failed: 0 imported, ${totalFailed} failed${firstErrors ? ` (${firstErrors})` : ""}.`,
+                );
+            } else if (totalFailed > 0) {
+                toast.warning(
+                    isDe
+                        ? `Import teilweise abgeschlossen: ${totalInserted} importiert, ${totalSkipped} übersprungen, ${totalFailed} fehlgeschlagen${firstErrors ? ` (${firstErrors})` : ""}.`
+                        : `Import partially completed: ${totalInserted} imported, ${totalSkipped} skipped, ${totalFailed} failed${firstErrors ? ` (${firstErrors})` : ""}.`,
+                );
+            } else if (totalInserted === 0 && !result.companyRestored && totalSkipped > 0) {
+                toast.info(
+                    isDe
+                        ? `Keine neuen Datensätze importiert (${totalSkipped} Duplikate übersprungen).`
+                        : `No new records imported (${totalSkipped} duplicates skipped).`,
+                );
+            } else {
+                toast.success(
+                    isDe
+                        ? `Umzug abgeschlossen! ${totalInserted} Datensätze wurden importiert${totalSkipped > 0 ? ` (${totalSkipped} Duplikate übersprungen)` : ""}.`
+                        : `Migration complete! ${totalInserted} records imported${totalSkipped > 0 ? ` (${totalSkipped} duplicates skipped)` : ""}.`,
+                );
+            }
         } catch (err) {
             console.error("Import error:", err);
             toast.error(
@@ -900,7 +964,7 @@ export default function MigrationWizard({
                 )}
 
                 {/* Live Tabbed Data Preview */}
-                {aggregated.totalItems > 0 && (
+                {(aggregated.totalItems > 0 || invalidClientRows.length > 0) && (
                     <div className="mt-6">
                         <Separator className="my-4" />
                         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
@@ -969,6 +1033,30 @@ export default function MigrationWizard({
                             </TabsList>
 
                             <TabsContent value="clients">
+                                {invalidClientRows.length > 0 && (
+                                    <Alert className="mb-3 border-amber-300 bg-amber-50/70 dark:border-amber-800 dark:bg-amber-950/30">
+                                        <AlertTriangle className="size-4 text-amber-600" />
+                                        <AlertTitle>
+                                            {isDe
+                                                ? `${invalidClientRows.length} fehlerhafte Kundenzeile(n) erkannt`
+                                                : `${invalidClientRows.length} invalid client row(s) detected`}
+                                        </AlertTitle>
+                                        <AlertDescription>
+                                            <ul className="m-0 list-disc pl-5 text-xs">
+                                                {invalidClientRows.slice(0, 5).map((r, idx) => (
+                                                    <li key={idx}>{r.reason}</li>
+                                                ))}
+                                                {invalidClientRows.length > 5 && (
+                                                    <li>
+                                                        {isDe
+                                                            ? `… und ${invalidClientRows.length - 5} weitere`
+                                                            : `… and ${invalidClientRows.length - 5} more`}
+                                                    </li>
+                                                )}
+                                            </ul>
+                                        </AlertDescription>
+                                    </Alert>
+                                )}
                                 <PreviewTable
                                     rows={aggregated.clients as unknown as Record<string, unknown>[]}
                                     emptyText={isDe ? "Noch keine Kunden geladen" : "No clients loaded yet"}
@@ -1050,20 +1138,66 @@ export default function MigrationWizard({
             </Card>
 
             {/* Step 3: Import Result Breakdown */}
-            {importResult && (
-                <Card className="border-emerald-300 dark:border-emerald-800 bg-emerald-50/40 dark:bg-emerald-950/20">
+            {importResult && (() => {
+                const totalInserted =
+                    importResult.clients.inserted +
+                    importResult.products.inserted +
+                    importResult.invoices.inserted +
+                    importResult.expenses.inserted +
+                    importResult.offers.inserted;
+                const totalSkipped =
+                    importResult.clients.skipped +
+                    importResult.products.skipped +
+                    importResult.invoices.skipped +
+                    importResult.expenses.skipped +
+                    importResult.offers.skipped;
+                const totalFailed =
+                    importResult.clients.failed +
+                    importResult.products.failed +
+                    importResult.invoices.failed +
+                    importResult.expenses.failed +
+                    importResult.offers.failed;
+                const allFailed =
+                    totalFailed > 0 &&
+                    totalInserted === 0 &&
+                    !importResult.companyRestored;
+                const hasFailures = totalFailed > 0;
+
+                const cardClass = allFailed
+                    ? "border-red-300 dark:border-red-800 bg-red-50/50 dark:bg-red-950/20"
+                    : hasFailures
+                      ? "border-amber-300 dark:border-amber-800 bg-amber-50/50 dark:bg-amber-950/20"
+                      : "border-emerald-300 dark:border-emerald-800 bg-emerald-50/40 dark:bg-emerald-950/20";
+
+                return (
+                <Card className={cardClass}>
+                    <CardContent className="pt-6">
                     <div className="flex items-start gap-3">
-                        <CheckCircle2 className="mt-1 size-6 shrink-0 text-emerald-600" />
+                        {allFailed ? (
+                            <AlertCircle className="mt-1 size-6 shrink-0 text-red-600" />
+                        ) : hasFailures ? (
+                            <AlertTriangle className="mt-1 size-6 shrink-0 text-amber-600" />
+                        ) : (
+                            <CheckCircle2 className="mt-1 size-6 shrink-0 text-emerald-600" />
+                        )}
                         <div className="flex-1">
                             <h3 className="mb-1 text-lg font-semibold">
-                                {isDe
-                                    ? "Daten-Umzug erfolgreich abgeschlossen!"
-                                    : "Data Migration Completed Successfully!"}
+                                {allFailed
+                                    ? isDe
+                                        ? "Import fehlgeschlagen – keine Datensätze importiert"
+                                        : "Import failed — no records imported"
+                                    : hasFailures
+                                      ? isDe
+                                          ? "Import mit Fehlern abgeschlossen"
+                                          : "Import completed with errors"
+                                      : isDe
+                                        ? "Daten-Umzug erfolgreich abgeschlossen!"
+                                        : "Data Migration Completed Successfully!"}
                             </h3>
                             <p className="mb-4 text-sm text-slate-600 dark:text-slate-300">
                                 {isDe
-                                    ? "Deine Daten wurden in deinen Rechly-Arbeitsbereich übernommen:"
-                                    : "Your records have been imported into your Rechly workspace:"}
+                                    ? `${totalInserted} importiert, ${totalSkipped} übersprungen (Duplikate), ${totalFailed} fehlgeschlagen.`
+                                    : `${totalInserted} imported, ${totalSkipped} skipped (duplicates), ${totalFailed} failed.`}
                             </p>
 
                             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
@@ -1077,9 +1211,13 @@ export default function MigrationWizard({
                                     {importResult.clients.skipped > 0 && (
                                         <div className="text-xs text-slate-400">
                                             {importResult.clients.skipped}{" "}
-                                            {isDe
-                                                ? "übersprungen"
-                                                : "skipped"}
+                                            {isDe ? "übersprungen" : "skipped"}
+                                        </div>
+                                    )}
+                                    {importResult.clients.failed > 0 && (
+                                        <div className="text-xs font-medium text-red-600 dark:text-red-400">
+                                            {importResult.clients.failed}{" "}
+                                            {isDe ? "fehlgeschlagen" : "failed"}
                                         </div>
                                     )}
                                 </div>
@@ -1094,9 +1232,13 @@ export default function MigrationWizard({
                                     {importResult.products.skipped > 0 && (
                                         <div className="text-xs text-slate-400">
                                             {importResult.products.skipped}{" "}
-                                            {isDe
-                                                ? "übersprungen"
-                                                : "skipped"}
+                                            {isDe ? "übersprungen" : "skipped"}
+                                        </div>
+                                    )}
+                                    {importResult.products.failed > 0 && (
+                                        <div className="text-xs font-medium text-red-600 dark:text-red-400">
+                                            {importResult.products.failed}{" "}
+                                            {isDe ? "fehlgeschlagen" : "failed"}
                                         </div>
                                     )}
                                 </div>
@@ -1111,9 +1253,13 @@ export default function MigrationWizard({
                                     {importResult.invoices.skipped > 0 && (
                                         <div className="text-xs text-slate-400">
                                             {importResult.invoices.skipped}{" "}
-                                            {isDe
-                                                ? "übersprungen"
-                                                : "skipped"}
+                                            {isDe ? "übersprungen" : "skipped"}
+                                        </div>
+                                    )}
+                                    {importResult.invoices.failed > 0 && (
+                                        <div className="text-xs font-medium text-red-600 dark:text-red-400">
+                                            {importResult.invoices.failed}{" "}
+                                            {isDe ? "fehlgeschlagen" : "failed"}
                                         </div>
                                     )}
                                 </div>
@@ -1128,52 +1274,70 @@ export default function MigrationWizard({
                                     {importResult.expenses.skipped > 0 && (
                                         <div className="text-xs text-slate-400">
                                             {importResult.expenses.skipped}{" "}
-                                            {isDe
-                                                ? "übersprungen"
-                                                : "skipped"}
+                                            {isDe ? "übersprungen" : "skipped"}
+                                        </div>
+                                    )}
+                                    {importResult.expenses.failed > 0 && (
+                                        <div className="text-xs font-medium text-red-600 dark:text-red-400">
+                                            {importResult.expenses.failed}{" "}
+                                            {isDe ? "fehlgeschlagen" : "failed"}
                                         </div>
                                     )}
                                 </div>
                             </div>
 
+                            {importResult.errors.length > 0 && (
+                                <div className="mb-4 rounded-lg border border-red-200 dark:border-red-900 bg-white dark:bg-slate-900 p-3">
+                                    <div className="mb-1 text-xs font-semibold text-red-700 dark:text-red-400">
+                                        {isDe ? "Fehlerdetails:" : "Error details:"}
+                                    </div>
+                                    <ul className="m-0 list-disc pl-5 text-xs text-red-700 dark:text-red-300 space-y-0.5">
+                                        {importResult.errors.slice(0, 5).map((err, idx) => (
+                                            <li key={idx}>{err}</li>
+                                        ))}
+                                        {importResult.errors.length > 5 && (
+                                            <li>
+                                                {isDe
+                                                    ? `… und ${importResult.errors.length - 5} weitere Fehler`
+                                                    : `… and ${importResult.errors.length - 5} more errors`}
+                                            </li>
+                                        )}
+                                    </ul>
+                                </div>
+                            )}
+
                             <div className="flex flex-wrap gap-2">
                                 <Button type="button" variant="outline" asChild>
                                     <Link href="/dashboard/clients">
-<Users className="size-4" />
-                                        {isDe
-                                            ? "Zu den Kunden"
-                                            : "View Clients"}
+                                        <Users className="size-4" />
+                                        {isDe ? "Zu den Kunden" : "View Clients"}
                                     </Link>
                                 </Button>
                                 <Button type="button" variant="outline" asChild>
                                     <Link href="/dashboard/products">
-<ShoppingBag className="size-4" />
-                                        {isDe
-                                            ? "Zu den Produkten"
-                                            : "View Products"}
+                                        <ShoppingBag className="size-4" />
+                                        {isDe ? "Zu den Produkten" : "View Products"}
                                     </Link>
                                 </Button>
                                 <Button type="button" variant="outline" asChild>
                                     <Link href="/dashboard/invoices">
-<FileText className="size-4" />
-                                        {isDe
-                                            ? "Zu den Rechnungen"
-                                            : "View Invoices"}
+                                        <FileText className="size-4" />
+                                        {isDe ? "Zu den Rechnungen" : "View Invoices"}
                                     </Link>
                                 </Button>
                                 <Button type="button" variant="outline" asChild>
                                     <Link href="/dashboard/expenses">
-<Wallet className="size-4" />
-                                        {isDe
-                                            ? "Zu den Ausgaben"
-                                            : "View Expenses"}
+                                        <Wallet className="size-4" />
+                                        {isDe ? "Zu den Ausgaben" : "View Expenses"}
                                     </Link>
                                 </Button>
                             </div>
                         </div>
                     </div>
+                    </CardContent>
                 </Card>
-            )}
+                );
+            })()}
         </div>
     );
 }

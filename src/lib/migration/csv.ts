@@ -1,6 +1,5 @@
 import Papa from "papaparse";
 import type {
-    MigrationClientType,
     MigrationEntityType,
     MigrationSourceId,
     NormalizedMigrationClient,
@@ -10,7 +9,6 @@ import type {
     NormalizedMigrationProduct,
 } from "./types";
 import {
-    normalizeCountry,
     normalizeExpenseCategory,
     normalizeInvoiceStatus,
     normalizeTaxRate,
@@ -19,7 +17,28 @@ import {
     parseFlexibleNumber,
     addDaysToIsoDate,
 } from "./parseUtils";
+import {
+    mapRowsToClientsWithIssues,
+    normalizeClientType,
+    toAppwriteClientDocument,
+    validateAndNormalizeMigrationClient,
+    type ClientValidationResult,
+    type InvalidClientRow,
+    type MappedClientsResult,
+    type MigrationClientInput,
+} from "./clientMapping";
 import { getFieldDefinitions } from "./types";
+
+export {
+    mapRowsToClientsWithIssues,
+    normalizeClientType,
+    toAppwriteClientDocument,
+    validateAndNormalizeMigrationClient,
+    type ClientValidationResult,
+    type InvalidClientRow,
+    type MappedClientsResult,
+    type MigrationClientInput,
+};
 
 function normalizeHeaderKey(header: string): string {
     return header
@@ -203,6 +222,7 @@ export function parseCsvTextToRows(csvText: string): {
     detectedEntityType: Exclude<MigrationEntityType, "full_backup">;
 } {
     const lines = csvText
+        .replace(/^\uFEFF/, "")
         .replace(/\r\n/g, "\n")
         .replace(/\r/g, "\n")
         .split("\n")
@@ -262,64 +282,13 @@ function getValue(
 
 /**
  * Convert raw CSV rows + column mapping into normalized Clients.
+ * Delegates to the shared validation/mapping helper used by both preview and import.
  */
 export function mapRowsToClients(
     rows: Record<string, string>[],
     mapping: Record<string, string>,
 ): NormalizedMigrationClient[] {
-    const results: NormalizedMigrationClient[] = [];
-
-    for (const row of rows) {
-        const companyName = getValue(row, mapping, "name");
-        const firstName = getValue(row, mapping, "first_name");
-        const lastName = getValue(row, mapping, "last_name");
-        const contactPerson = getValue(row, mapping, "contact_person");
-
-        const fullName = [firstName, lastName].filter(Boolean).join(" ").trim();
-        const resolvedName = companyName || fullName || contactPerson;
-        if (!resolvedName) continue;
-
-        const street = getValue(row, mapping, "address_line1");
-        const houseNo = getValue(row, mapping, "house_number");
-        const addressLine1 =
-            [street, houseNo].filter(Boolean).join(" ").trim() || "—";
-
-        const postalCode = getValue(row, mapping, "postal_code") || "00000";
-        const city = getValue(row, mapping, "city") || "Unbekannt";
-        const country = normalizeCountry(getValue(row, mapping, "country"));
-        const email = getValue(row, mapping, "email") || undefined;
-        const phone = getValue(row, mapping, "phone") || undefined;
-        const vatId = getValue(row, mapping, "vat_id") || undefined;
-        const taxNumber = getValue(row, mapping, "tax_number") || undefined;
-        const leitwegId = getValue(row, mapping, "leitweg_id") || undefined;
-        const addressLine2 = getValue(row, mapping, "address_line2") || undefined;
-
-        const resolvedContact =
-            contactPerson || (companyName && fullName ? fullName : undefined);
-
-        const clientType: MigrationClientType =
-            !companyName && fullName && !vatId && !leitwegId
-                ? "person"
-                : "company";
-
-        results.push({
-            name: resolvedName,
-            contact_person: resolvedContact,
-            client_type: clientType,
-            address_line1: addressLine1,
-            address_line2: addressLine2,
-            postal_code: postalCode,
-            city,
-            country,
-            email,
-            phone,
-            vat_id: vatId,
-            tax_number: taxNumber,
-            leitweg_id: leitwegId,
-        });
-    }
-
-    return results;
+    return mapRowsToClientsWithIssues(rows, mapping).clients;
 }
 
 /**
