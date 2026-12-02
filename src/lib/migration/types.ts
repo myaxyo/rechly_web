@@ -317,6 +317,10 @@ export const CLIENT_FIELD_DEFINITIONS: MigrationFieldDefinition[] = [
         required: true,
         aliases: [
             "name",
+            "name/firma",
+            "name / firma",
+            "firma/name",
+            "firma / name",
             "firmenname",
             "firma",
             "company",
@@ -368,7 +372,6 @@ export const CLIENT_FIELD_DEFINITIONS: MigrationFieldDefinition[] = [
         key: "address_line1",
         labelDe: "Straße & Hausnummer",
         labelEn: "Street & Number",
-        required: true,
         aliases: [
             "straße",
             "strasse",
@@ -407,7 +410,6 @@ export const CLIENT_FIELD_DEFINITIONS: MigrationFieldDefinition[] = [
         key: "postal_code",
         labelDe: "PLZ",
         labelEn: "Postal Code",
-        required: true,
         aliases: [
             "plz",
             "postleitzahl",
@@ -422,7 +424,6 @@ export const CLIENT_FIELD_DEFINITIONS: MigrationFieldDefinition[] = [
         key: "city",
         labelDe: "Ort / Stadt",
         labelEn: "City",
-        required: true,
         aliases: ["ort", "stadt", "city", "town", "wohnort", "sitz"],
     },
     {
