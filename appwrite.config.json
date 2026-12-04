@@ -55,12 +55,7 @@
     "tables": [
         {
             "$id": "user_company",
-            "$permissions": [
-                "create(\"any\")",
-                "read(\"any\")",
-                "update(\"any\")",
-                "delete(\"any\")"
-            ],
+            "$permissions": [],
             "databaseId": "rechly-db",
             "name": "User Company Info",
             "enabled": true,
@@ -340,12 +335,7 @@
         },
         {
             "$id": "clients",
-            "$permissions": [
-                "create(\"any\")",
-                "read(\"any\")",
-                "update(\"any\")",
-                "delete(\"any\")"
-            ],
+            "$permissions": [],
             "databaseId": "rechly-db",
             "name": "Clients",
             "enabled": true,
@@ -538,12 +528,7 @@
         },
         {
             "$id": "products",
-            "$permissions": [
-                "create(\"any\")",
-                "read(\"any\")",
-                "update(\"any\")",
-                "delete(\"any\")"
-            ],
+            "$permissions": [],
             "databaseId": "rechly-db",
             "name": "Products",
             "enabled": true,
@@ -646,12 +631,7 @@
         },
         {
             "$id": "invoices",
-            "$permissions": [
-                "create(\"any\")",
-                "read(\"any\")",
-                "update(\"any\")",
-                "delete(\"any\")"
-            ],
+            "$permissions": [],
             "databaseId": "rechly-db",
             "name": "Invoices",
             "enabled": true,
@@ -833,12 +813,7 @@
         },
         {
             "$id": "invoice_items",
-            "$permissions": [
-                "create(\"any\")",
-                "read(\"any\")",
-                "update(\"any\")",
-                "delete(\"any\")"
-            ],
+            "$permissions": [],
             "databaseId": "rechly-db",
             "name": "Invoice Items",
             "enabled": true,

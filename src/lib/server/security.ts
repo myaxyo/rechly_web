@@ -1,3 +1,5 @@
+import { createHash, timingSafeEqual } from "node:crypto";
+
 /**
  * Shared server-side security helpers: in-memory rate limiting, SSRF guard
  * for user-configured outbound AI endpoints, and upload size accounting.
@@ -34,20 +36,76 @@ export function rateLimit(
     return { ok: true };
 }
 
+/**
+ * Number of reverse proxies in front of this app whose `X-Forwarded-For`
+ * appends are trusted. Each proxy appends the peer IP it observed, so with
+ * N trusted proxies the real client IP is the Nth entry from the RIGHT of
+ * the header — everything further left is attacker-controlled and ignored.
+ * Default 1 matches the production shape (Traefik directly in front).
+ * Set RECHLY_TRUST_PROXY_HOPS=0 when the app is reached without any proxy
+ * (forwarding headers are then ignored entirely), or 2 behind CDN + proxy.
+ */
+export function trustedProxyHops(): number {
+    const raw = process.env.RECHLY_TRUST_PROXY_HOPS?.trim();
+    if (raw === undefined || raw === "") return 1;
+    const parsed = Number.parseInt(raw, 10);
+    if (!Number.isInteger(parsed) || parsed < 0) return 1;
+    return Math.min(parsed, 10);
+}
+
+function isIpToken(value: string): boolean {
+    // IPv4 dotted quad or an IPv6 literal (loose structural check; the value
+    // is only used as a rate-limit key, never parsed further).
+    if (/^(?:\d{1,3}\.){3}\d{1,3}$/.test(value)) {
+        return value.split(".").every((part) => Number(part) <= 255);
+    }
+    return value.includes(":") && /^[0-9a-fA-F:.]+$/.test(value);
+}
+
 export function clientIp(request: Request): string {
+    const hops = trustedProxyHops();
+    if (hops === 0) return "unknown";
     const fwd = request.headers.get("x-forwarded-for");
-    if (fwd) return fwd.split(",")[0].trim();
-    return request.headers.get("x-real-ip") ?? "unknown";
+    if (fwd) {
+        const entries = fwd.split(",").map((part) => part.trim()).filter(Boolean);
+        if (entries.length > 0) {
+            const candidate = entries[Math.max(0, entries.length - hops)];
+            return isIpToken(candidate) ? candidate : "unknown";
+        }
+    }
+    const realIp = request.headers.get("x-real-ip")?.trim();
+    return realIp && isIpToken(realIp) ? realIp : "unknown";
 }
 
 /** Budgets for credential endpoints (per IP). Generous for humans, useless for brute force. */
 export const AUTH_LIMITS = {
     login: { max: 10, windowMs: 60_000 },
+    // IP-independent per-account cap: rotating source IPs must not reset the
+    // budget for one target account (distributed credential stuffing).
+    loginAccount: { max: 20, windowMs: 15 * 60_000 },
     register: { max: 5, windowMs: 60_000 },
     recovery: { max: 5, windowMs: 60_000 },
     // Each guest login creates a real (anonymous) user row.
     anonymous: { max: 5, windowMs: 60_000 },
 } as const;
+
+// ---------------------------------------------------------------------------
+// Operator (machine) authentication for admin/cron/update endpoints
+// ---------------------------------------------------------------------------
+
+/**
+ * Constant-time check of `Authorization: Bearer <secret>` against the
+ * configured operator secret. Fails closed when no secret is configured.
+ * Both sides are hashed first so the comparison never leaks length.
+ */
+export function hasOperatorSecret(request: Request, secret: string | undefined): boolean {
+    if (!secret) return false;
+    const header = request.headers.get("authorization") ?? "";
+    if (!header.startsWith("Bearer ")) return false;
+    const provided = createHash("sha256").update(header.slice("Bearer ".length)).digest();
+    const expected = createHash("sha256").update(secret).digest();
+    return timingSafeEqual(provided, expected);
+}
 
 // ---------------------------------------------------------------------------
 // SSRF guard for user-configured AI base URLs

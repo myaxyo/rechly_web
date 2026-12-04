@@ -106,6 +106,32 @@ export function assessUpdate(input: UpdateAssessmentInput): UpdateAssessment {
     };
 }
 
+/**
+ * Whether the in-app self-update endpoint may run on this install at all.
+ * The endpoint spawns `git pull` + `npm install`, so it must be unreachable
+ * on hosted deployments regardless of request headers (Host is spoofable
+ * wherever a proxy passes it through). The decision therefore comes only
+ * from operator-controlled environment, never from the request:
+ * - RECHLY_ALLOW_IN_APP_UPDATE=0 hard-disables, =1 explicitly enables;
+ * - otherwise only local installs qualify: desktop mode, a non-production
+ *   run, or a loopback public app URL (laptop clone).
+ */
+export function inAppUpdateAllowed(env: Record<string, string | undefined>): boolean {
+    if (env.RECHLY_ALLOW_IN_APP_UPDATE === "0") return false;
+    if (env.RECHLY_ALLOW_IN_APP_UPDATE === "1") return true;
+    if (env.RECHLY_DESKTOP === "1") return true;
+    if (env.NODE_ENV !== "production") return true;
+    const appUrl = env.NEXT_PUBLIC_APP_URL?.trim();
+    if (appUrl) {
+        try {
+            return isLoopbackHostname(new URL(appUrl).hostname);
+        } catch {
+            return false;
+        }
+    }
+    return false;
+}
+
 /** True for hostnames a laptop-local install is served from. */
 export function isLoopbackHostname(hostname: string): boolean {
     const host = hostname.trim().toLowerCase().replace(/^\[|\]$/g, "");

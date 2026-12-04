@@ -1,8 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
     assessUpdate,
     compareSemver,
+    inAppUpdateAllowed,
     isLoopbackHostname,
     parseGithubRepo,
     parseSemver,
@@ -77,6 +79,34 @@ test("assessUpdate stays quiet when commit is unknown (packaged install)", () =>
         repo: "o/r",
     });
     assert.equal(result.updateAvailable, false);
+});
+
+test("inAppUpdateAllowed is default-off on hosted production installs", () => {
+    // Hosted (public app URL, production): the self-update RCE surface stays off
+    // unless the operator explicitly opts in.
+    assert.equal(inAppUpdateAllowed({ NODE_ENV: "production", NEXT_PUBLIC_APP_URL: "https://rechly.de" }), false);
+    assert.equal(inAppUpdateAllowed({ NODE_ENV: "production" }), false);
+    // Local signals: desktop mode, dev run, loopback app URL.
+    assert.equal(inAppUpdateAllowed({ NODE_ENV: "production", RECHLY_DESKTOP: "1" }), true);
+    assert.equal(inAppUpdateAllowed({ NODE_ENV: "development" }), true);
+    assert.equal(inAppUpdateAllowed({ NODE_ENV: "production", NEXT_PUBLIC_APP_URL: "http://localhost:3000" }), true);
+    assert.equal(inAppUpdateAllowed({ NODE_ENV: "production", NEXT_PUBLIC_APP_URL: "http://127.0.0.1:3000" }), true);
+    // Explicit operator switches win both ways.
+    assert.equal(inAppUpdateAllowed({ NODE_ENV: "production", NEXT_PUBLIC_APP_URL: "https://rechly.de", RECHLY_ALLOW_IN_APP_UPDATE: "1" }), true);
+    assert.equal(inAppUpdateAllowed({ NODE_ENV: "development", RECHLY_ALLOW_IN_APP_UPDATE: "0" }), false);
+    assert.equal(inAppUpdateAllowed({ NODE_ENV: "production", RECHLY_DESKTOP: "1", RECHLY_ALLOW_IN_APP_UPDATE: "0" }), false);
+});
+
+test("update routes require an authenticated user or the operator secret", () => {
+    for (const route of ["apply", "check", "status"]) {
+        const source = readFileSync(`src/app/api/update/${route}/route.ts`, "utf8");
+        assert.match(source, /getLoggedInUser|requireUpdateAccess/, `${route} checks the session`);
+    }
+    const apply = readFileSync("src/app/api/update/apply/route.ts", "utf8");
+    assert.match(apply, /inAppUpdateAllowed/, "apply is gated to local installs");
+    const guard = readFileSync("src/lib/server/updateAccess.ts", "utf8");
+    assert.match(guard, /hasOperatorSecret/, "guard accepts the operator bearer secret");
+    assert.match(guard, /getLoggedInUser/, "guard accepts an authenticated session");
 });
 
 test("isLoopbackHostname matches laptop hosts only", () => {

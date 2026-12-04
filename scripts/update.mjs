@@ -114,13 +114,19 @@ try {
         process.env.RECHLY_UPDATE_MIGRATIONS !== "0" &&
         existsSync(path.join(root, ".env.local"));
     if (hasAppwrite) {
-        for (const script of ["migrate-einvoice.mjs", "migrate-company-numbering.mjs"]) {
+        for (const [script, scriptArgs] of [
+            ["migrate-einvoice.mjs", []],
+            ["migrate-company-numbering.mjs", []],
+            // Security hardening: clears any-role collection grants on the core
+            // tenant tables (idempotent; see the script header).
+            ["migrate-table-permissions.mjs", ["--apply"]],
+        ]) {
             if (dryRun) {
-                console.log(`[dry-run] node --env-file=.env.local scripts/${script}`);
+                console.log(`[dry-run] node --env-file=.env.local scripts/${script} ${scriptArgs.join(" ")}`.trimEnd());
                 continue;
             }
             setStatus("running", "migrate", `Applying Appwrite schema updates (${script})…`);
-            const result = spawnSync(process.execPath, ["--env-file=.env.local", path.join("scripts", script)], {
+            const result = spawnSync(process.execPath, ["--env-file=.env.local", path.join("scripts", script), ...scriptArgs], {
                 cwd: root, stdio: "inherit", shell: isWindows,
             });
             if (result.status !== 0) {

@@ -32,7 +32,9 @@ test("email confirmation uses only the emailed credential and reports backend fa
     delete process.env.APPWRITE_API_KEY;
     const { POST } = await import("../src/app/api/auth/verification/confirm/route");
     let requestNumber = 0;
-    const confirm = (body: unknown, ip = `verification-test-${++requestNumber}`) => POST(new NextRequest("http://localhost/api/auth/verification/confirm", {
+    // Distinct TEST-NET IPs per request so each call gets its own rate-limit
+    // bucket (clientIp only accepts IP-shaped forwarding values).
+    const confirm = (body: unknown, ip = `192.0.2.${++requestNumber}`) => POST(new NextRequest("http://localhost/api/auth/verification/confirm", {
         method: "POST", headers: { "Content-Type": "application/json", "x-real-ip": ip }, body: JSON.stringify(body),
     }));
     const url = new URL("https://rechly.de/verify?userId=test-user&secret=synthetic%2Bsecret%2Fvalue&expire=2026-11-20T14%3A43%3A27.412%2B00%3A00");
@@ -75,8 +77,8 @@ test("email confirmation uses only the emailed credential and reports backend fa
     }
     assert.equal(calls.length, beforeInvalid);
     upstreamStatus = 200;
-    for (let i = 0; i < 5; i++) assert.equal((await confirm(credentials, "rate-limit-test")).status, 200);
-    const blocked = await confirm(credentials, "rate-limit-test");
+    for (let i = 0; i < 5; i++) assert.equal((await confirm(credentials, "203.0.113.7")).status, 200);
+    const blocked = await confirm(credentials, "203.0.113.7");
     assert.equal(blocked.status, 429);
     assert.equal((await blocked.json()).code, "rate_limited");
 });

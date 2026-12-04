@@ -5,9 +5,12 @@ import { readFileSync } from "node:fs";
 const config = JSON.parse(readFileSync("appwrite.config.json", "utf8")) as {
     tables: Array<{
         $id: string;
+        $permissions?: string[];
+        rowSecurity?: boolean;
         columns: Array<{ key: string; type: string; required: boolean; size?: number; default?: unknown }>;
         indexes?: Array<{ key: string; columns: string[] }>;
     }>;
+    buckets?: Array<{ $id: string; $permissions?: string[] }>;
 };
 const table = (id: string) => config.tables.find((t) => t.$id === id);
 const setupSource = readFileSync("src/app/api/admin/setup-collections/route.ts", "utf8");
@@ -65,6 +68,41 @@ test("bank_transactions declares every attribute the bank import writes", () => 
         (i) => i.columns.length === 2 && i.columns[0] === "userId" && i.columns[1] === "bookingDate",
     );
     assert.ok(composite, "composite (userId, bookingDate) index declared for orderDesc(bookingDate)");
+});
+
+test("no table or bucket grants any-role access (Critical: unauthenticated CRUD)", () => {
+    // Appwrite grants access when EITHER table-level or row-level permission
+    // matches, so a table-level any/users grant nullifies per-row owner perms.
+    // All data access goes through server API routes (admin client), so no
+    // table needs collection-level grants at all.
+    for (const t of config.tables) {
+        for (const perm of t.$permissions ?? []) {
+            assert.doesNotMatch(perm, /"any"/, `${t.$id} grants ${perm}`);
+        }
+    }
+    for (const b of config.buckets ?? []) {
+        for (const perm of b.$permissions ?? []) {
+            assert.doesNotMatch(perm, /"any"/, `bucket ${b.$id} grants ${perm}`);
+        }
+    }
+});
+
+test("core tenant tables have no collection-level permissions and row security on", () => {
+    for (const id of ["user_company", "clients", "products", "invoices", "invoice_items"]) {
+        const t = table(id);
+        assert.ok(t, `${id} exists`);
+        assert.deepEqual(t.$permissions ?? [], [], `${id} must not carry collection-level grants`);
+        assert.equal(t.rowSecurity, true, `${id} must keep rowSecurity so owner row perms apply`);
+    }
+});
+
+test("live permission-hardening script covers every core tenant table", () => {
+    const script = readFileSync("scripts/migrate-table-permissions.mjs", "utf8");
+    for (const id of ["user_company", "clients", "products", "invoices", "invoice_items"]) {
+        assert.match(script, new RegExp(id), `migrate-table-permissions.mjs covers ${id}`);
+    }
+    // Must refuse to finish while a table still carries collection-level grants.
+    assert.match(script, /\$permissions\.length/);
 });
 
 test("setup route creates bank_transactions attributes and index in sync with config", () => {

@@ -12,6 +12,7 @@ import {
     getAppwriteProjectId,
     getOptionalEnv,
 } from "@/lib/env";
+import { hasOperatorSecret } from "@/lib/server/security";
 
 /**
  * POST /api/admin/setup-collections
@@ -79,7 +80,7 @@ export async function POST(request: NextRequest) {
             { status: 500 },
         );
     }
-    if (request.headers.get("authorization") !== `Bearer ${expectedSecret}`) {
+    if (!hasOperatorSecret(request, expectedSecret)) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
     try {

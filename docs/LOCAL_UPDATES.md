@@ -25,9 +25,12 @@ When an update exists, a dismissible banner appears in the dashboard
 ### In the app
 
 Click **Update now** in the banner. It starts `scripts/update.mjs` as a
-detached process and polls `/api/update/status` until it finishes. This
-endpoint is loopback-only, requires a custom header, and can be disabled
-with `RECHLY_ALLOW_IN_APP_UPDATE=0`.
+detached process and polls `/api/update/status` until it finishes. These
+endpoints require a signed-in session (or the `CLEANUP_API_SECRET` bearer
+token), only run on local installs (desktop mode, dev runs, or a loopback
+`NEXT_PUBLIC_APP_URL`) unless explicitly enabled, and can be disabled
+with `RECHLY_ALLOW_IN_APP_UPDATE=0`. On hosted production installs the
+in-app update is off by default.
 
 ### In the terminal (always works)
 
@@ -66,7 +69,7 @@ keep updating by rebuilding from `main` as before.
 | Variable | Default | Meaning |
 |---|---|---|
 | `RECHLY_UPDATE_CHECK` | `1` | `0` disables update checks entirely |
-| `RECHLY_ALLOW_IN_APP_UPDATE` | `1` | `0` disables the in-app Update button |
+| `RECHLY_ALLOW_IN_APP_UPDATE` | local installs only | `0` disables the in-app Update button everywhere; `1` explicitly enables it (even hosted) |
 | `RECHLY_UPDATE_REPO` | from `NEXT_PUBLIC_REPOSITORY_URL` | `owner/repo` checked on GitHub |
 | `RECHLY_UPDATE_BRANCH` | `main` | Branch/commit feed used when no releases exist |
 | `RECHLY_UPDATE_GITHUB_TOKEN` | — | Optional; raises GitHub API rate limits |

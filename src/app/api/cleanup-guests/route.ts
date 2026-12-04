@@ -8,6 +8,7 @@ import {
     getAppwriteProjectId,
     getOptionalEnv,
 } from "@/lib/env";
+import { hasOperatorSecret } from "@/lib/server/security";
 
 /**
  * Server-side cleanup for anonymous guest accounts
@@ -49,7 +50,6 @@ const COLLECTIONS = {
 
 export async function POST(request: NextRequest) {
     // Verify authorization
-    const authHeader = request.headers.get("authorization");
     const expectedSecret = getOptionalEnv("CLEANUP_API_SECRET");
 
     if (!expectedSecret) {
@@ -60,7 +60,7 @@ export async function POST(request: NextRequest) {
         );
     }
 
-    if (!authHeader || authHeader !== `Bearer ${expectedSecret}`) {
+    if (!hasOperatorSecret(request, expectedSecret)) {
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 

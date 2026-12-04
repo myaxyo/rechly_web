@@ -35,6 +35,19 @@ export async function POST(request: NextRequest) {
                 { status: 429, headers: { "Retry-After": String(accountLimit.retryAfterSec ?? 60) } }
             );
         }
+        // IP-independent account cap: distributed stuffing against one account
+        // must not regain budget by rotating source IPs.
+        const accountGlobalLimit = rateLimit(
+            `auth:login:account:${String(email).toLowerCase()}`,
+            AUTH_LIMITS.loginAccount.max,
+            AUTH_LIMITS.loginAccount.windowMs
+        );
+        if (!accountGlobalLimit.ok) {
+            return NextResponse.json(
+                { error: "Too many attempts. Please wait a minute and try again." },
+                { status: 429, headers: { "Retry-After": String(accountGlobalLimit.retryAfterSec ?? 60) } }
+            );
+        }
 
         const { account } = await createAdminClient();
 

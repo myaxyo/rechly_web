@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
+import { requireUpdateAccess } from "@/lib/server/updateAccess";
 import { execFile } from "node:child_process";
 import { getOptionalEnv, getRepoUrl } from "@/lib/env";
 import {
@@ -61,11 +62,15 @@ async function githubJson(url: string): Promise<unknown | null> {
 }
 
 /**
- * Reports whether a newer Rechly exists for this install. Read-only and
- * safe to expose: the dashboard banner only renders it on loopback hosts,
- * so hosted users never see it. Disable with RECHLY_UPDATE_CHECK=0.
+ * Reports whether a newer Rechly exists for this install. Requires a
+ * signed-in session (or the operator secret) so version/commit details are
+ * not disclosed to anonymous callers; the dashboard banner only renders it
+ * on loopback hosts, so hosted users never see it. Disable with
+ * RECHLY_UPDATE_CHECK=0.
  */
-export async function GET() {
+export async function GET(request: NextRequest) {
+    const denied = await requireUpdateAccess(request);
+    if (denied) return denied;
     if (getOptionalEnv("RECHLY_UPDATE_CHECK") === "0") {
         return NextResponse.json({ enabled: false, updateAvailable: false });
     }

@@ -21,11 +21,10 @@ export function rateLimit(key: string, max: number, windowMs: number): { ok: boo
     return { ok: true };
 }
 
-export function clientIp(request: Request): string {
-    const fwd = request.headers.get("x-forwarded-for");
-    if (fwd) return fwd.split(",")[0].trim();
-    return request.headers.get("x-real-ip") ?? "unknown";
-}
+// Re-exported from the shared security helpers so the trusted-proxy logic
+// (RECHLY_TRUST_PROXY_HOPS, rightmost trusted X-Forwarded-For entry) cannot
+// drift between the auth and booking rate limiters.
+export { clientIp } from "@/lib/server/security";
 
 export const PUBLIC_LIMITS = {
     availability: { max: 60, windowMs: 60_000 },

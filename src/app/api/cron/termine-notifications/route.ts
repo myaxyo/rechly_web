@@ -2,13 +2,14 @@ import { NextResponse, type NextRequest } from "next/server";
 import { Query } from "node-appwrite";
 import { createAdminClient } from "@/lib/appwrite-server";
 import { getOptionalEnv } from "@/lib/env";
+import { hasOperatorSecret } from "@/lib/server/security";
 import { DB, T, TermineStore } from "@/lib/termine/store";
 import { deliverJob } from "@/lib/termine/delivery";
 import { resendSender, type OutboxRow } from "@/lib/termine/notify";
 export const maxDuration = 60;
 export async function POST(request: NextRequest) {
     const secret = getOptionalEnv("CLEANUP_API_SECRET");
-    if (!secret || request.headers.get("authorization") !== `Bearer ${secret}`)
+    if (!hasOperatorSecret(request, secret))
         return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     const { databases } = await createAdminClient(),
         dry = new URL(request.url).searchParams.get("dry") === "1";

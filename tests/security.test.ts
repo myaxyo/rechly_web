@@ -2,6 +2,8 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import {
     base64DecodedSize,
+    clientIp,
+    hasOperatorSecret,
     isEmailVerifiedUser,
     isLocalProviderAllowed,
     isOversizedBase64,
@@ -26,6 +28,66 @@ describe("rateLimit", () => {
         assert.equal(rateLimit(a, 1, 60_000).ok, true);
         assert.equal(rateLimit(a, 1, 60_000).ok, false);
         assert.equal(rateLimit(b, 1, 60_000).ok, true);
+    });
+});
+
+describe("clientIp (trusted-proxy aware)", () => {
+    const req = (headers: Record<string, string>) =>
+        new Request("http://localhost/api", { headers });
+    const withHops = (hops: string | undefined, fn: () => void) => {
+        const prev = process.env.RECHLY_TRUST_PROXY_HOPS;
+        if (hops === undefined) delete process.env.RECHLY_TRUST_PROXY_HOPS;
+        else process.env.RECHLY_TRUST_PROXY_HOPS = hops;
+        try { fn(); } finally {
+            if (prev === undefined) delete process.env.RECHLY_TRUST_PROXY_HOPS;
+            else process.env.RECHLY_TRUST_PROXY_HOPS = prev;
+        }
+    };
+
+    it("ignores spoofed leading X-Forwarded-For entries (last trusted hop wins)", () => {
+        withHops(undefined, () => {
+            // Attacker claims 1.2.3.4; the trusted proxy appended the real peer 5.6.7.8.
+            assert.equal(clientIp(req({ "x-forwarded-for": "1.2.3.4, 5.6.7.8" })), "5.6.7.8");
+            assert.equal(clientIp(req({ "x-forwarded-for": "9.9.9.9" })), "9.9.9.9");
+        });
+    });
+
+    it("supports two trusted proxies (CDN in front of the reverse proxy)", () => {
+        withHops("2", () => {
+            assert.equal(
+                clientIp(req({ "x-forwarded-for": "1.2.3.4, 5.6.7.8, 10.0.0.1" })),
+                "5.6.7.8",
+            );
+        });
+    });
+
+    it("hops=0 ignores forwarding headers entirely", () => {
+        withHops("0", () => {
+            assert.equal(clientIp(req({ "x-forwarded-for": "1.2.3.4" })), "unknown");
+            assert.equal(clientIp(req({ "x-real-ip": "1.2.3.4" })), "unknown");
+        });
+    });
+
+    it("falls back to x-real-ip, then unknown; rejects non-IP tokens", () => {
+        withHops(undefined, () => {
+            assert.equal(clientIp(req({ "x-real-ip": "2001:db8::1" })), "2001:db8::1");
+            assert.equal(clientIp(req({})), "unknown");
+            assert.equal(clientIp(req({ "x-forwarded-for": "not-an-ip" })), "unknown");
+        });
+    });
+});
+
+describe("hasOperatorSecret", () => {
+    const req = (auth?: string) =>
+        new Request("http://localhost/api", auth ? { headers: { authorization: auth } } : {});
+
+    it("accepts only the exact bearer secret and fails closed when unconfigured", () => {
+        assert.equal(hasOperatorSecret(req("Bearer s3cret-value"), "s3cret-value"), true);
+        assert.equal(hasOperatorSecret(req("Bearer wrong"), "s3cret-value"), false);
+        assert.equal(hasOperatorSecret(req("s3cret-value"), "s3cret-value"), false);
+        assert.equal(hasOperatorSecret(req(), "s3cret-value"), false);
+        assert.equal(hasOperatorSecret(req("Bearer s3cret-value"), undefined), false);
+        assert.equal(hasOperatorSecret(req("Bearer s3cret-value"), ""), false);
     });
 });
 
