@@ -5,9 +5,9 @@ import { homeFaqsDe } from "@/lib/home-faq";
 import { createPageMetadata } from "@/lib/seo";
 
 const siteUrl = getSiteUrl();
-const title = "Kostenlose Rechnungssoftware ohne Abo [0 €] | Rechly";
+const title = "Kostenlose Rechnungssoftware: Offline, Open Source | Rechly";
 const description =
-    "Rechnungen, Angebote & E-Rechnung (XRechnung/ZUGFeRD) kostenlos erstellen — ohne Abo statt 8–33 €/Monat, ohne Limits. In 2 Min. starten, auch offline!";
+    "Echte kostenlose Vollversion ohne Abo & Limits: Rechnungen, XRechnung/ZUGFeRD, DATEV & 100 % Offline Desktop-App (Open Source) für Freelancer & KMU.";
 
 export const metadata = createPageMetadata({ title, description, path: "/" });
 
@@ -51,7 +51,7 @@ const structuredData = {
             about: { "@id": `${siteUrl}/#software` },
             primaryImageOfPage: { "@type": "ImageObject", url: `${siteUrl}/opengraph-image` },
             inLanguage: "de-DE",
-            dateModified: "2026-11-08",
+            dateModified: "2026-12-04",
         },
         {
             "@type": "FAQPage",

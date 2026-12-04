@@ -475,8 +475,72 @@ export default function HomeLanding() {
                         <div className={s.resourceGrid}>
                             {[
                                 {
+                                    href: "/tools/verpflegungsmehraufwand-rechner",
+                                    title: l("Spesenrechner 2027 (28 € / 14 €)", "Per diem calculator 2027 (DE)"),
+                                    text: l(
+                                        "Verpflegungsmehraufwand 2027 nach offiziellen BMF-Pauschalen kostenlos berechnen.",
+                                        "Calculate 2027 German travel meal allowances based on official BMF rates.",
+                                    ),
+                                },
+                                {
+                                    href: "/tools/quittung-erstellen",
+                                    title: l("Quittung online erstellen (PDF)", "Create a receipt online (PDF)"),
+                                    text: l(
+                                        "Quittung kostenlos ohne Anmeldung ausfüllen, Betrag in Worten & sofort drucken.",
+                                        "Fill in a German receipt without signup and download it as PDF right away.",
+                                    ),
+                                },
+                                {
+                                    href: "/tools/ust-idnr-pruefen",
+                                    title: l("USt-IdNr. prüfen (VIES)", "Check EU VAT ID (VIES)"),
+                                    text: l(
+                                        "Deutsche und EU-Umsatzsteuer-IDs live über das EU-VIES-Register prüfen.",
+                                        "Verify German and EU VAT numbers live via the official EU VIES system.",
+                                    ),
+                                },
+                                {
+                                    href: "/tools/girocode-generator",
+                                    title: l("GiroCode für Rechnungen", "GiroCode QR generator"),
+                                    text: l(
+                                        "Kostenlosen SEPA-QR-Code (EPC-QR) als PNG für Ihre Rechnung erstellen.",
+                                        "Generate a free SEPA EPC-QR code as PNG for your invoices.",
+                                    ),
+                                },
+                                {
+                                    href: "/tools/e-rechnung-viewer",
+                                    title: l("E-Rechnung & XRechnung Viewer", "E-invoice & XRechnung viewer"),
+                                    text: l(
+                                        "XRechnung-XML und ZUGFeRD-PDFs kostenlos ohne Upload im Browser öffnen.",
+                                        "Open XRechnung XML and ZUGFeRD PDFs locally in your browser without uploads.",
+                                    ),
+                                },
+                                {
+                                    href: "/kostenlose-rechnungssoftware",
+                                    title: l("Kostenlose Rechnungssoftware Vollversion", "Free full-version invoicing software"),
+                                    text: l(
+                                        "Ohne Abo, ohne Limit, Open Source und auch als Offline Desktop-App.",
+                                        "No subscription, no limits, open source and available as an offline desktop app.",
+                                    ),
+                                },
+                                {
+                                    href: "/lexoffice-alternative",
+                                    title: l("lexoffice Alternative ohne Abo", "lexoffice alternative without subscription"),
+                                    text: l(
+                                        "Umzug aus Lexware Office in 2 Minuten – Open Source & 0 € dauerhaft.",
+                                        "Switch from Lexware Office in 2 minutes — open source and free forever.",
+                                    ),
+                                },
+                                {
+                                    href: "/desktop",
+                                    title: l("Rechnungsprogramm offline (Desktop)", "Offline invoicing software (Desktop)"),
+                                    text: l(
+                                        "100 % lokale Desktop-App für Windows & macOS ohne Cloud und ohne Abo.",
+                                        "100% local desktop app for Windows & macOS with no cloud and no subscription.",
+                                    ),
+                                },
+                                {
                                     href: "/tools",
-                                    title: l("Kostenlose Tools", "Free tools"),
+                                    title: l("Alle kostenlosen Tools", "All free tools"),
                                     text: l(
                                         "Rechnungsgenerator, Steuerrechner und mehr – ohne Anmeldung.",
                                         "Invoice generators, tax calculators and more, without signing up.",
@@ -486,16 +550,8 @@ export default function HomeLanding() {
                                     href: "/vorlagen",
                                     title: l("Rechnungsvorlagen", "Invoice templates"),
                                     text: l(
-                                        "Passende Vorlagen für dein Handwerk, deine Branche und deine Leistung.",
+                                        "Passende Vorlagen für Handwerk, Dienstleistung und freie Berufe.",
                                         "Find templates for your trade, industry and services.",
-                                    ),
-                                },
-                                {
-                                    href: "/rechnungsprogramm-kostenlos",
-                                    title: l("Rechnungsprogramm kostenlos", "Free invoicing program"),
-                                    text: l(
-                                        "Vollversion ohne Abo: Rechnungen und Kunden ohne Rechnungslimit verwalten.",
-                                        "Full version without subscription: manage invoices and clients without limits.",
                                     ),
                                 },
                                 {
@@ -504,22 +560,6 @@ export default function HomeLanding() {
                                     text: l(
                                         "Pflichtangaben und korrekte Formulierung für Rechnungen ohne Umsatzsteuer.",
                                         "Required fields and correct wording for invoices without VAT.",
-                                    ),
-                                },
-                                {
-                                    href: "/rechnungssoftware-fuer-freelancer",
-                                    title: l("Rechnungssoftware für Freelancer", "Invoicing software for freelancers"),
-                                    text: l(
-                                        "Angebote, Rechnungen und offene Zahlungen für Solo-Selbstständige im Überblick.",
-                                        "Quotes, invoices and overdue payments for solo freelancers at a glance.",
-                                    ),
-                                },
-                                {
-                                    href: "/rechnung-fuer-kleinunternehmer-erstellen",
-                                    title: l("Rechnung für Kleinunternehmer erstellen", "Create a small-business invoice"),
-                                    text: l(
-                                        "Rechnung als Kleinunternehmer online erstellen – mit §-19-Hinweis und PDF.",
-                                        "Create a small-business invoice online, with the § 19 note and PDF.",
                                     ),
                                 },
                                 {

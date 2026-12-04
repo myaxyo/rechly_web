@@ -12,15 +12,15 @@ import { TOOLS_CATALOG } from "@/lib/tools/catalog";
 export default function ToolsSection() {
     // Select top 9 high-demand tools & generators for the homepage showcase
     const featuredToolIds = [
+        "verpflegungsmehraufwand-rechner",
+        "quittung-erstellen",
+        "ust-idnr-pruefen",
+        "e-rechnung-viewer",
+        "girocode-generator",
         "rechnungsgenerator",
         "angebotsgenerator",
-        "e-rechnung-viewer",
-        "mehrwertsteuer-rechner",
-        "quittung-erstellen",
         "mahnung-generator",
-        "girocode-generator",
         "kleinunternehmer-rechner",
-        "stundensatz-rechner",
     ];
 
     const featuredTools = featuredToolIds

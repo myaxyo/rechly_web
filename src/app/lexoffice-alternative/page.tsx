@@ -4,17 +4,19 @@ import { createPageMetadata } from "@/lib/seo";
 const path = "/lexoffice-alternative";
 
 export const metadata = createPageMetadata({
-    title: "lexoffice Alternative kostenlos: Open Source & ohne Abo",
+    title: "lexoffice Alternative kostenlos: Ohne Abo & Open Source",
     description:
-        "Kostenlose lexoffice Alternative für Freelancer & KMU: Rechnungen, E-Rechnung (XRechnung/ZUGFeRD), DATEV-Export & 100% offline Desktop-App. Kein Abo!",
+        "Kostenlose lexoffice Alternative ohne Abo: Rechnungen, XRechnung/ZUGFeRD, DATEV-Export, CSV-Umzug aus Lexware Office & 100 % Offline Desktop-App (Open Source).",
     path,
     type: "article",
     keywords: [
         "lexoffice Alternative",
         "lexoffice Alternative kostenlos",
+        "Lexware Office Alternative",
         "Alternative zu lexoffice",
         "Rechnungssoftware ohne Abo",
         "Open Source Rechnungssoftware",
+        "Rechnungsprogramm offline",
     ],
 });
 
@@ -22,48 +24,49 @@ export default function LexofficeAlternativePage() {
     return (
         <KeywordLandingPage
             path={path}
-            eyebrow="LEXOFFICE ALTERNATIVE"
-            title="lexoffice Alternative: wenn du eine offenere Rechnungssoftware suchst"
-            intro="Wer nach einer lexoffice Alternative sucht, will meistens nicht einfach irgendein anderes Tool. Die eigentliche Frage lautet oft: Welche Rechnungssoftware passt besser zu meinem Setup, meinem Budget und meinem Wunsch nach Kontrolle über Daten, Funktionen und Workflow?"
-            summary="Rechly ist in diesem Vergleich interessant, wenn du keine große All-in-one-Oberfläche suchst, sondern eine fokussierte Rechnungssoftware mit Open-Source-Ansatz, klaren Workflows und KI-Funktionen, die du mit eigenem Anbieter und eigenem Schlüssel steuern kannst."
+            eyebrow="LEXOFFICE ALTERNATIVE · OHNE ABO & OPEN SOURCE"
+            title="lexoffice Alternative kostenlos: Ohne Abo, Open Source & auch offline"
+            intro="Sie suchen eine echte lexoffice Alternative ohne monatliches Abo? Rechly bietet Rechnungen, Angebote, XRechnung/ZUGFeRD, DATEV-Export und einen direkten Daten-Umzug aus Lexware Office – dauerhaft kostenlos, Open Source (AGPL-3.0) und wahlweise als 100 % Offline Desktop-App."
+            summary="Statt 8 bis 33 € im Monat oder starrer Funktionspakete erhalten Sie mit Rechly eine schlanke, offene Vollversion ohne Rechnungslimit – im Browser auf EU-Servern oder komplett lokal auf Windows und macOS."
             keywordPills={[
-                "lexoffice Alternative",
-                "Alternative zu lexoffice",
+                "lexoffice Alternative kostenlos",
+                "Lexware Office Alternative",
+                "Rechnungssoftware ohne Abo",
                 "Open Source Rechnungssoftware",
-                "Rechnungssoftware Vergleich",
+                "Offline Desktop-App",
             ]}
             sections={[
                 {
-                    title: "Warum Nutzer nach einer lexoffice Alternative suchen",
+                    title: "Warum Unternehmer nach einer lexoffice Alternative suchen",
                     body: [
-                        "Vergleichssuchen entstehen selten aus Neugier allein. Häufig geht es darum, dass ein bestehendes Tool zu umfangreich wirkt, preislich nicht mehr passt oder zu wenig Kontrolle über den Ablauf und die Integrationen lässt.",
-                        "Gerade kleine Teams, Freelancer und Nebenprojekte brauchen oft keine große Suite, sondern einen ruhigen Rechnungsprozess mit Kundendaten, PDFs, Erinnerungen und sauberer Nachverfolgung offener Zahlungen.",
+                        "Vergleichssuchen entstehen selten aus Neugier allein. Häufig steigen die laufenden Abo-Kosten, benötigte Funktionen wie E-Rechnung oder Exporte liegen in höheren Tarifen, oder eine überladene Oberfläche bremst den täglichen Rechnungsworkflow aus.",
+                        "Gerade Freelancer, Selbstständige und kleine Unternehmen brauchen keine riesige Suite, sondern einen ruhigen, GoBD-sauberen Prozess für Rechnungen, Angebote, E-Rechnungen (XRechnung & ZUGFeRD), Ausgaben und DATEV-Export.",
                     ],
                     bullets: [
-                        "Weniger Overhead in der Oberfläche",
-                        "Klarere Fokussierung auf Rechnungen und Follow-ups",
-                        "Offenerer Umgang mit Hosting und Quellcode",
-                        "Mehr Kontrolle über KI-Provider und API-Schlüssel",
+                        "0 € dauerhaft – keine Testphase, kein Abo, kein Rechnungslimit",
+                        "XRechnung, ZUGFeRD und DATEV-Export von Anfang an enthalten",
+                        "Wahlfreiheit: Cloud-Web-App oder 100 % Offline Desktop-App für Windows & macOS",
+                        "Offener Quellcode (AGPL-3.0) statt proprietärer Blackbox",
                     ],
                 },
                 {
-                    title: "Wann Rechly als Alternative sinnvoll ist",
+                    title: "Wann Rechly als Alternative zu Lexware Office sinnvoll ist",
                     body: [
-                        "Rechly ist dann interessant, wenn du einen schmaleren Stack bevorzugst und Rechnungsprozesse nicht in einer Black-Box-Umgebung abbilden willst. Der Fokus liegt auf deutscher Rechnungserstellung, Kundenverwaltung, PDF-Export und operativen Schritten bei offenen Rechnungen.",
-                        "Dazu kommt der Open-Source-Ansatz. Das ist vor allem für Nutzer relevant, die nachvollziehen möchten, wie das System arbeitet, es selbst hosten wollen oder KI-Funktionen mit eigener Anbieterwahl koppeln möchten.",
+                        "Rechly passt besonders gut, wenn Sie einen fokussierten Rechnungsworkflow ohne Funktionsballast suchen und volle Kontrolle über Ihre Geschäftsdaten behalten möchten.",
+                        "Durch den Open-Source-Ansatz können Sie den Quellcode nachvollziehen, die Web-App selbst hosten oder mit Rechly Desktop vollständig lokal und ohne Internetverbindung arbeiten. Optionale KI-Funktionen nutzen Ihren eigenen Anbieter oder ein lokales Ollama-Modell.",
                     ],
                     bullets: [
-                        "Open Source statt rein geschlossener SaaS-Logik",
-                        "KI-Funktionen mit eigenem Provider-Setup",
-                        "Geeignet für Freelancer, Solos und kleine Teams",
-                        "Fokus auf Rechnungsworkflow statt Funktionsballast",
+                        "Open Source (AGPL-3.0) statt geschlossener SaaS-Bindung",
+                        "Optional lokal & offline auf dem eigenen Rechner (Rechly Desktop)",
+                        "Geeignet für Freelancer, Solo-Selbstständige und kleine Unternehmen",
+                        "Jederzeit vollständiger Datenexport (PDF, XML, DATEV, JSON-Backup)",
                     ],
                 },
                 {
                     title: "In 2 Minuten von Lexware Office (lexoffice) zu Rechly umziehen",
                     body: [
                         "Die größte Hürde beim Wechsel der Rechnungssoftware sind bestehende Stammdaten. Deshalb besitzt Rechly einen integrierten Daten-Umzugs-Assistenten speziell für Lexware Office (lexoffice), sevdesk, FastBill, Papierkram und DATEV.",
-                        "Du exportierst deine Kundenliste, Artikel und Rechnungen als CSV oder E-Rechnung (XRechnung / ZUGFeRD) und ziehst die Dateien einfach per Drag & Drop in Rechly. Alle Spalten, Steuersätze, Leitweg-IDs und Kundenverknüpfungen werden automatisch erkannt.",
+                        "Sie exportieren Ihre Kundenliste, Artikel und Rechnungen als CSV oder E-Rechnung (XRechnung / ZUGFeRD) und ziehen die Dateien per Drag & Drop in Rechly. Alle Spalten, Steuersätze, Leitweg-IDs und Kundenverknüpfungen werden automatisch erkannt.",
                     ],
                     bullets: [
                         "Automatische Spaltenerkennung für Lexware-Office-Exporte (inkl. Windows-1252-Umlaute)",
@@ -77,36 +80,48 @@ export default function LexofficeAlternativePage() {
                 {
                     question:
                         "Kann ich meine Kunden, Produkte und Rechnungen aus lexoffice importieren?",
-                    answer: "Ja! Im Rechly-Dashboard findest du unter »Daten-Umzug & Import« einen Assistenten für Lexware Office (lexoffice). Du lädst einfach deine exportierten CSV-Dateien oder ZUGFeRD/XRechnung-Belege hoch und Rechly übernimmt Kunden, Produkte, Rechnungen und Ausgaben automatisch.",
+                    answer: "Ja. Im Rechly-Dashboard finden Sie unter „Daten-Umzug & Import“ einen Assistenten für Lexware Office (lexoffice). Sie laden einfach Ihre exportierten CSV-Dateien oder ZUGFeRD-/XRechnung-Belege hoch und Rechly übernimmt Kunden, Produkte, Rechnungen und Ausgaben automatisch.",
                 },
                 {
                     question:
                         "Ist Rechly ein direkter 1:1-Ersatz für jede lexoffice-Nutzung?",
-                    answer: "Nein. Ob Rechly passt, hängt davon ab, welche Teile deines aktuellen Setups dir wichtig sind. Rechly ist besonders dann interessant, wenn du einen fokussierten Rechnungsworkflow und einen offenen Produktansatz suchst.",
+                    answer: "Nein. Wenn Sie eine tief integrierte Lohnbuchhaltung oder automatische Steuerberater-Direktabgabe im gleichen System brauchen, bleibt eine Buchhaltungssuite sinnvoll. Rechly ist die ideale Alternative für Rechnungen, Angebote, E-Rechnungen, Ausgaben und DATEV-Export ohne Abo.",
                 },
                 {
                     question:
-                        "Warum ist Open Source bei einer Alternative relevant?",
-                    answer: "Weil Open Source mehr Transparenz und Kontrolle ermöglicht. Gerade bei Daten, Hosting und KI-Anbindungen kann das ein echter Unterschied sein.",
+                        "Warum ist Open Source bei einer lexoffice Alternative relevant?",
+                    answer: "Open Source schafft Unabhängigkeit von Preiserhöhungen und Tarif-Sperren. Ihre Daten bleiben jederzeit vollständig exportierbar, die Software ist selbst hostbar und mit Rechly Desktop auch 100 % offline nutzbar.",
                 },
                 {
                     question:
                         "Für wen ist diese lexoffice Alternative gedacht?",
-                    answer: "Vor allem für Freelancer, Selbstständige, Nebenprojekte und kleine Teams, die Rechnungen sauber organisieren wollen, ohne ein überladenes System zu pflegen.",
+                    answer: "Vor allem für Freelancer, Selbstständige, Handwerker und kleine Unternehmen in Deutschland, die rechtssichere Rechnungen und E-Rechnungen erstellen wollen, ohne dauerhaft monatliche Abo-Gebühren zu zahlen.",
                 },
             ]}
             clusterLinks={[
                 {
-                    href: "/sevdesk-alternative",
-                    title: "sevdesk Alternative",
+                    href: "/desktop",
+                    title: "Rechly Desktop (100 % offline & kostenlos)",
                     description:
-                        "Für eine zweite Vergleichssuche mit ähnlicher Kaufintention rund um Rechnungssoftware.",
+                        "Rechnungsprogramm als Offline-Vollversion für Windows & macOS – ohne Cloud-Zwang und ohne Abo.",
                 },
                 {
-                    href: "/rechnungsprogramm-kostenlos",
-                    title: "Rechnungsprogramm kostenlos",
+                    href: "/kostenlose-rechnungssoftware",
+                    title: "Kostenlose Rechnungssoftware Vollversion",
                     description:
-                        "Wenn du statt Vergleichsmarketing ein wirklich kostenloses Rechnungsprogramm bewerten willst.",
+                        "Warum eine echte Open-Source-Vollversion Testphasen und Freemium-Limits schlägt.",
+                },
+                {
+                    href: "/sevdesk-alternative",
+                    title: "sevdesk Alternative ohne Abo",
+                    description:
+                        "Der direkte Vergleich mit sevdesk inklusive Daten-Umzug per CSV.",
+                },
+                {
+                    href: "/tools/ust-idnr-pruefen",
+                    title: "Kostenloser USt-IdNr. Prüfer (VIES)",
+                    description:
+                        "Umsatzsteuer-IDs europäischer Geschäftspartner kostenlos live prüfen.",
                 },
             ]}
         />
