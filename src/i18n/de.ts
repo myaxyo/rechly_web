@@ -557,6 +557,8 @@ export const de = {
         "invoiceCreate.addItemsHint":
             "Fügen Sie Produkte oder Dienstleistungen hinzu",
         "invoiceCreate.invoiceNumber": "Rechnungsnummer",
+        "invoiceCreate.purchaseOrderRef": "Bestellnummer (optional)",
+        "invoiceCreate.purchaseOrderRefPlaceholder": "z. B. PO-2026-1042",
         "invoiceCreate.invoiceDate": "Rechnungsdatum",
         "invoiceCreate.notes": "Anmerkungen",
         "invoiceCreate.notesPlaceholder":
@@ -643,6 +645,7 @@ export const de = {
         "invoiceDetail.saveAsTemplate": "Als Vorlage speichern",
         "invoiceDetail.saveAsTemplateTitle": "Als Rechnungsvorlage speichern",
         "invoiceDetail.servicePeriod": "Leistungszeitraum",
+        "invoiceDetail.purchaseOrderRef": "Bestellnummer",
 
         // Invoice PDF page
         "invoicePdf.loadError": "Fehler beim Laden der Rechnung",
@@ -657,6 +660,7 @@ export const de = {
         "invoicePdf.unknown": "Unbekannt",
         "invoicePdf.invoiceDate": "Rechnungsdatum",
         "invoicePdf.dueDate": "Fälligkeitsdatum",
+        "invoicePdf.purchaseOrderRef": "Bestellnummer",
         "invoicePdf.currency": "Währung",
         "invoicePdf.description": "Beschreibung",
         "invoicePdf.quantity": "Menge",
@@ -856,6 +860,8 @@ export const de = {
         "offerCreate.createAnother": "Weiteres erstellen",
         "offerCreate.saveError": "Fehler beim Erstellen des Angebots",
         "offerCreate.paymentTerms": "Zahlungsbedingungen",
+        "offerCreate.purchaseOrderRef": "Bestellnummer / Referenz (optional)",
+        "offerCreate.purchaseOrderRefPlaceholder": "z. B. PO-2026-1042",
 
         // Recurring invoices page
         "recurring.title": "Wiederkehrende Rechnungen",

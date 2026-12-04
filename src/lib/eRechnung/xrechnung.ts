@@ -164,10 +164,16 @@ export function generateXRechnungXML(
     // Build line items
     const lineItems = invoice.items
         .map((item, index) => {
-            const lineNet =
-                item.quantity *
-                item.price *
-                (1 - (item.discount_percent || 0) / 100);
+            const rawNetUnitPrice =
+                item.price * (1 - (item.discount_percent || 0) / 100);
+            const lineNet = item.quantity * rawNetUnitPrice;
+            // EN 16931 BR-27 forbids a negative net unit price (BT-146).
+            // Normalize negative-price discount lines to positive ChargeAmount + negated BilledQuantity
+            // so ChargeAmount * BilledQuantity === LineTotalAmount (PEPPOL-EN16931-R120).
+            const xmlUnitPrice =
+                rawNetUnitPrice < 0 ? Math.abs(rawNetUnitPrice) : rawNetUnitPrice;
+            const xmlQuantity =
+                rawNetUnitPrice < 0 ? -item.quantity : item.quantity;
             const vatRate = item.tax_rate_percent;
             const vatCode = vatRate === 0 ? "E" : "S";
 
@@ -183,11 +189,11 @@ export function generateXRechnungXML(
       </ram:SpecifiedTradeProduct>
       <ram:SpecifiedLineTradeAgreement>
         <ram:NetPriceProductTradePrice>
-          <ram:ChargeAmount>${(item.price * (1 - (item.discount_percent || 0) / 100)).toFixed(4)}</ram:ChargeAmount>
+          <ram:ChargeAmount>${xmlUnitPrice.toFixed(4)}</ram:ChargeAmount>
         </ram:NetPriceProductTradePrice>
       </ram:SpecifiedLineTradeAgreement>
       <ram:SpecifiedLineTradeDelivery>
-        <ram:BilledQuantity unitCode="${unitCode(item.unit_of_measure)}">${item.quantity}</ram:BilledQuantity>
+        <ram:BilledQuantity unitCode="${unitCode(item.unit_of_measure)}">${xmlQuantity}</ram:BilledQuantity>
       </ram:SpecifiedLineTradeDelivery>
       <ram:SpecifiedLineTradeSettlement>
         <ram:ApplicableTradeTax>
@@ -315,7 +321,7 @@ export function generateXRechnungXML(
         ${clientEmail ? `<ram:URIUniversalCommunication><ram:URIID schemeID="EM">${escapeXml(clientEmail)}</ram:URIID></ram:URIUniversalCommunication>` : (client.leitweg_id ? `<ram:URIUniversalCommunication><ram:URIID schemeID="0204">${escapeXml(client.leitweg_id)}</ram:URIID></ram:URIUniversalCommunication>` : "")}
         ${client.vat_id ? `<ram:SpecifiedTaxRegistration><ram:ID schemeID="VA">${escapeXml(client.vat_id)}</ram:ID></ram:SpecifiedTaxRegistration>` : ""}
       </ram:BuyerTradeParty>
-      ${invoice.purchase_order_ref ? `<ram:BuyerOrderReferencedDocument><ram:IssuerAssignedID>${escapeXml(invoice.purchase_order_ref)}</ram:IssuerAssignedID></ram:BuyerOrderReferencedDocument>` : ""}
+      ${invoice.purchase_order_ref?.trim() ? `<ram:BuyerOrderReferencedDocument><ram:IssuerAssignedID>${escapeXml(invoice.purchase_order_ref.trim())}</ram:IssuerAssignedID></ram:BuyerOrderReferencedDocument>` : ""}
     </ram:ApplicableHeaderTradeAgreement>
 
     <ram:ApplicableHeaderTradeDelivery>

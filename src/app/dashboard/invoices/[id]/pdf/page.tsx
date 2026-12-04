@@ -1,5 +1,8 @@
 "use client";
-import { identifierSummary } from "@/lib/eRechnung/identifierSummary";
+import {
+    formatDeliveryLocation,
+    formatPartyIdentifier,
+} from "@/lib/eRechnung/identifierSummary";
 
 import { useEffect, useState, useCallback, useRef } from "react";
 import { useRouter, useParams, useSearchParams } from "next/navigation";
@@ -262,6 +265,17 @@ const InvoicePDF = ({
     const clientAddress = invoice.client
         ? `${invoice.client.address_line1}\n${invoice.client.postal_code} ${invoice.client.city}`
         : "";
+    const buyerIdLine = formatPartyIdentifier(
+        invoice.e_invoice?.buyer_identifier,
+        language === "en" ? "Customer ID" : "Kunden-ID",
+    );
+    const sellerIdLine = formatPartyIdentifier(
+        invoice.e_invoice?.seller_identifier || company?.e_invoice?.seller_identifier,
+        language === "en" ? "Seller ID" : "Verkäufer-ID",
+    );
+    const deliveryLine = formatDeliveryLocation(
+        invoice.e_invoice?.delivery || company?.e_invoice?.delivery,
+    );
 
     return (
         <Document>
@@ -292,7 +306,6 @@ const InvoicePDF = ({
                 {/* React PDF's Image is a PDF primitive and has no HTML alt attribute. */}
                 {/* eslint-disable-next-line jsx-a11y/alt-text */}
                 {isPdfSafeLogo(company?.logo_base64) && <Image src={company!.logo_base64} style={{ width: 100, maxHeight: 60, objectFit: "contain", marginBottom: 12 }} />}
-                {identifierSummary(invoice.e_invoice) && <View style={{ marginBottom: 16 }}><Text>{identifierSummary(invoice.e_invoice)}</Text></View>}
                 {/* Addresses */}
                 <View style={styles.addresses}>
                     <View style={styles.addressBlock}>
@@ -307,6 +320,9 @@ const InvoicePDF = ({
                             <Text style={styles.addressText}>
                                 {invoice.client.email}
                             </Text>
+                        )}
+                        {buyerIdLine && (
+                            <Text style={styles.addressText}>{buyerIdLine}</Text>
                         )}
                     </View>
                     <View style={styles.addressBlock}>
@@ -324,8 +340,17 @@ const InvoicePDF = ({
                                 {company.email}
                             </Text>
                         )}
+                        {sellerIdLine && (
+                            <Text style={styles.addressText}>{sellerIdLine}</Text>
+                        )}
                     </View>
                 </View>
+
+                {deliveryLine && (
+                    <View style={{ marginBottom: 14, padding: 8, backgroundColor: "#f9f9f9", borderRadius: 4 }}>
+                        <Text style={{ fontSize: 9, color: "#333333" }}>{deliveryLine}</Text>
+                    </View>
+                )}
 
                 {/* Invoice Info */}
                 <View style={styles.infoRow}>
@@ -354,6 +379,14 @@ const InvoicePDF = ({
                                     invoice.delivery_date_start,
                                     invoice.delivery_date_end ?? invoice.delivery_date,
                                 )}
+                            </Text>
+                        </View>
+                    )}
+                    {invoice.purchase_order_ref?.trim() && (
+                        <View style={styles.infoItem}>
+                            <Text style={styles.infoLabel}>{t("invoicePdf.purchaseOrderRef")}</Text>
+                            <Text style={styles.infoValue}>
+                                {invoice.purchase_order_ref.trim()}
                             </Text>
                         </View>
                     )}

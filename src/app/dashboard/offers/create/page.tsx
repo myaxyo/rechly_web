@@ -65,6 +65,7 @@ export default function OfferCreatePage() {
     const [offerDate, setOfferDate] = useState(dayjs());
     const [validUntil, setValidUntil] = useState(dayjs().add(30, "day"));
     const [offerNumber, setOfferNumber] = useState("");
+    const [purchaseOrderRef, setPurchaseOrderRef] = useState("");
     const [notes, setNotes] = useState("");
     const [paymentTerms, setPaymentTerms] = useState("");
     const [createdOfferId, setCreatedOfferId] = useState<string | null>(null);
@@ -163,6 +164,7 @@ export default function OfferCreatePage() {
                 offer_number: offerNumber,
                 issue_date: offerDate.format("YYYY-MM-DD"),
                 valid_until: validUntil.format("YYYY-MM-DD"),
+                purchase_order_ref: purchaseOrderRef.trim() || undefined,
                 notes: notes || undefined,
                 payment_terms: paymentTerms || undefined,
                 items: lineItems.map(
@@ -378,6 +380,16 @@ export default function OfferCreatePage() {
                             <div className="flex flex-col gap-1.5">
                                 <Label htmlFor="offer-terms">{t("offerCreate.paymentTerms")}</Label>
                                 <Input id="offer-terms" value={paymentTerms} onChange={(e) => setPaymentTerms(e.target.value)} />
+                            </div>
+                            <div className="flex flex-col gap-1.5 sm:col-span-2">
+                                <Label htmlFor="offer-purchase-order-ref">{t("offerCreate.purchaseOrderRef")}</Label>
+                                <Input
+                                    id="offer-purchase-order-ref"
+                                    maxLength={200}
+                                    value={purchaseOrderRef}
+                                    onChange={(e) => setPurchaseOrderRef(e.target.value)}
+                                    placeholder={t("offerCreate.purchaseOrderRefPlaceholder")}
+                                />
                             </div>
                             <div className="flex flex-col gap-1.5 sm:col-span-2">
                                 <Label htmlFor="offer-notes">{t("offerCreate.notes")}</Label>

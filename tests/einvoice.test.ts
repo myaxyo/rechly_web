@@ -1,7 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { XMLParser } from "fast-xml-parser";
 import { validGTIN, parseGTIN, parseEInvoiceData, parseIdentifier, readEInvoiceData, snapshotIdentifiers, eInvoiceWrite } from "../src/lib/eRechnung/identifiers";
+import { formatDeliveryLocation, formatPartyIdentifier, identifierSummary } from "../src/lib/eRechnung/identifierSummary";
+import { calculateInvoiceTotals } from "../src/lib/currencyUtils";
 import { generateXRechnungXML, validateXRechnung } from "../src/lib/eRechnung/xrechnung";
 import { generateZUGFeRDPDF } from "../src/lib/eRechnung/zugferd";
 import { buildAttachmentDisposition } from "../src/lib/eRechnung/disposition";
@@ -203,4 +209,126 @@ test("buildAttachmentDisposition produces ByteString-safe headers for special in
     const response = new Response("ok", { headers: { "Content-Disposition": tricky } });
     assert.match(response.headers.get("Content-Disposition") || "", /filename="zugferd-RE-2026_08_Muster_AOU\.pdf"/);
     assert.match(response.headers.get("Content-Disposition") || "", /filename\*=UTF-8''zugferd-RE-2026_08%20_Muster%20%C3%84%C3%96%C3%9C_\.pdf/);
+});
+
+test("BT-13 purchase_order_ref is emitted trimmed when non-empty and omitted when empty", () => {
+    const withPo = { ...structuredClone(invoice), purchase_order_ref: "  PO-2026 & <7>  " };
+    const xml = generateXRechnungXML(withPo, company);
+    assert.match(
+        xml,
+        /<ram:BuyerOrderReferencedDocument><ram:IssuerAssignedID>PO-2026 &amp; &lt;7&gt;<\/ram:IssuerAssignedID><\/ram:BuyerOrderReferencedDocument>/,
+    );
+
+    const blankPo = { ...structuredClone(invoice), purchase_order_ref: "   " };
+    assert.doesNotMatch(generateXRechnungXML(blankPo, company), /BuyerOrderReferencedDocument/);
+});
+
+test("plain GLN formatting omits 0088 and BT-xx prefixes in PDF while keeping schemeID=0088 in XML", async () => {
+    assert.equal(formatPartyIdentifier({ value: "4006381333931", scheme: "0088" }), "GLN: 4006381333931");
+    assert.equal(formatPartyIdentifier({ value: "INT-42" }, "Kunden-ID"), "Kunden-ID: INT-42");
+    assert.equal(
+        formatDeliveryLocation(invoice.e_invoice!.delivery),
+        "Lieferort: Branch <North>, Lieferweg 3, 28195 Bremen (GLN: 4006381333931)",
+    );
+
+    const summary = identifierSummary(invoice.e_invoice);
+    assert.match(summary, /GLN: 4006381333931/);
+    assert.match(summary, /GLN: 9501101530003/);
+    assert.match(summary, /Lieferort: Branch <North>, Lieferweg 3, 28195 Bremen \(GLN: 4006381333931\)/);
+    assert.doesNotMatch(summary, /0088|BT-/);
+
+    const pdfBuf = await generateZUGFeRDPDF(invoice, company);
+    const xml = extractXmlFromPdf(pdfBuf);
+    assert.ok(xml);
+    assert.match(xml, /schemeID="0088"/);
+
+    const tmpDir = mkdtempSync(path.join(os.tmpdir(), "einvoice-gln-"));
+    try {
+        const pdfPath = path.join(tmpDir, "gln.pdf");
+        writeFileSync(pdfPath, pdfBuf);
+        const txt = spawnSync("pdftotext", [pdfPath, "-"], { encoding: "utf8" });
+        if (txt.status === 0) {
+            assert.match(txt.stdout, /GLN:\s*4006381333931/);
+            assert.match(txt.stdout, /GLN:\s*9501101530003/);
+            assert.doesNotMatch(txt.stdout, /\b0088\b|\bBT-/);
+        }
+    } finally {
+        rmSync(tmpDir, { recursive: true, force: true });
+    }
+});
+
+test("EN 16931 BR-27 regression: negative-price discount line yields right totals and non-negative ChargeAmount in XML", async () => {
+    const items = [
+        {
+            ...structuredClone(invoice.items[0]),
+            description: "Beratung",
+            quantity: 1,
+            unit_of_measure: "Stück",
+            price: 100,
+            tax_rate_percent: 19,
+            discount_percent: 0,
+            subtotal: 100,
+            tax_amount: 19,
+            total: 119,
+            gtin: undefined,
+        },
+        {
+            ...structuredClone(invoice.items[0]),
+            description: "Treuerabatt",
+            quantity: 1,
+            unit_of_measure: "Stück",
+            price: -10,
+            tax_rate_percent: 19,
+            discount_percent: 0,
+            subtotal: -10,
+            tax_amount: -1.9,
+            total: -11.9,
+            gtin: undefined,
+        },
+    ];
+    const totals = calculateInvoiceTotals(items);
+    assert.equal(totals.netAfterDiscount, 90);
+    assert.equal(totals.totalVAT, 17.1);
+    assert.equal(totals.totalGross, 107.1);
+
+    const discountInv = {
+        ...structuredClone(invoice),
+        subtotal: totals.netAfterDiscount,
+        total_vat: totals.totalVAT,
+        total_gross: totals.totalGross,
+        items,
+    };
+
+    for (const profile of ["xrechnung", "en16931"] as const) {
+        const xml = generateXRechnungXML(discountInv, company, profile);
+        const parsed = new XMLParser({ ignoreAttributes: false, parseTagValue: false }).parse(xml);
+        const tx = parsed["rsm:CrossIndustryInvoice"]["rsm:SupplyChainTradeTransaction"];
+        const lines = tx["ram:IncludedSupplyChainTradeLineItem"];
+        assert.equal(lines.length, 2, profile);
+
+        // BR-27: BT-146 ChargeAmount must NEVER be negative
+        for (const line of lines) {
+            const charge = Number(line["ram:SpecifiedLineTradeAgreement"]["ram:NetPriceProductTradePrice"]["ram:ChargeAmount"]);
+            assert.ok(charge >= 0, `${profile}: BR-27 violated with ChargeAmount=${charge}`);
+        }
+
+        // Discount line normalized to ChargeAmount=10.0000, BilledQuantity=-1, LineTotalAmount=-10.00
+        assert.equal(
+            lines[1]["ram:SpecifiedLineTradeAgreement"]["ram:NetPriceProductTradePrice"]["ram:ChargeAmount"],
+            "10.0000",
+        );
+        assert.equal(lines[1]["ram:SpecifiedLineTradeDelivery"]["ram:BilledQuantity"]["#text"], "-1");
+        assert.equal(
+            lines[1]["ram:SpecifiedLineTradeSettlement"]["ram:SpecifiedTradeSettlementLineMonetarySummation"]["ram:LineTotalAmount"],
+            "-10.00",
+        );
+
+        const summation = tx["ram:ApplicableHeaderTradeSettlement"]["ram:SpecifiedTradeSettlementHeaderMonetarySummation"];
+        assert.equal(summation["ram:LineTotalAmount"], "90.00");
+        assert.equal(summation["ram:TaxTotalAmount"]["#text"], "17.10");
+        assert.equal(summation["ram:GrandTotalAmount"], "107.10");
+    }
+
+    const pdfBuf = await generateZUGFeRDPDF(discountInv, company);
+    assert.equal(extractXmlFromPdf(pdfBuf), generateXRechnungXML(discountInv, company, "en16931").trim());
 });

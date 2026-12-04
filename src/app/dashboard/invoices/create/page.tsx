@@ -87,6 +87,7 @@ export default function InvoiceCreatePage() {
     const [invoiceDate, setInvoiceDate] = useState(dayjs());
     const [dueDate, setDueDate] = useState(dayjs().add(14, "day"));
     const [invoiceNumber, setInvoiceNumber] = useState("");
+    const [purchaseOrderRef, setPurchaseOrderRef] = useState("");
     const [numberTouched, setNumberTouched] = useState(false);
     const [deliveryDateStart, setDeliveryDateStart] = useState<Dayjs | null>(null);
     const [deliveryDateEnd, setDeliveryDateEnd] = useState<Dayjs | null>(null);
@@ -179,6 +180,7 @@ export default function InvoiceCreatePage() {
             clientId?: string;
             notes?: string;
             paymentTerms?: string;
+            purchaseOrderRef?: string;
             deliveryDateStart?: string;
             deliveryDateEnd?: string;
             items: Array<{
@@ -203,6 +205,7 @@ export default function InvoiceCreatePage() {
             setEInvoice(undefined);
             setNotes(draft.notes ?? "");
             setPaymentTerms(draft.paymentTerms ?? company?.payment_terms_default ?? "");
+            setPurchaseOrderRef(draft.purchaseOrderRef ?? "");
             setDeliveryDateStart(draft.deliveryDateStart ? dayjs(draft.deliveryDateStart) : null);
             setDeliveryDateEnd(draft.deliveryDateEnd ? dayjs(draft.deliveryDateEnd) : null);
             setLineItems(draft.items.map((item) => toLineItem(item)));
@@ -252,6 +255,7 @@ export default function InvoiceCreatePage() {
             clientId: source.client_id,
             notes: source.notes,
             paymentTerms: source.payment_terms,
+            purchaseOrderRef: source.purchase_order_ref,
             deliveryDateStart: source.delivery_date_start,
             deliveryDateEnd: source.delivery_date_end ?? source.delivery_date,
             items: source.items.map((item) => ({
@@ -622,6 +626,7 @@ export default function InvoiceCreatePage() {
                 dueDate: dueDate.format("YYYY-MM-DD"),
                 notes,
                 paymentTerms,
+                purchaseOrderRef,
                 deliveryDateStart: deliveryDateStart?.format("YYYY-MM-DD"),
                 deliveryDateEnd: deliveryDateEnd?.format("YYYY-MM-DD"),
                 lineItems,
@@ -1150,6 +1155,17 @@ export default function InvoiceCreatePage() {
                                 {!numberTouched && invoiceNumber && (
                                     <p className="text-xs text-muted-foreground">{t("invoiceCreate.autoNumberHint")}</p>
                                 )}
+                            </div>
+
+                            <div className="flex flex-col gap-1.5">
+                                <Label htmlFor="inv-purchase-order-ref">{t("invoiceCreate.purchaseOrderRef")}</Label>
+                                <Input
+                                    id="inv-purchase-order-ref"
+                                    maxLength={128}
+                                    value={purchaseOrderRef}
+                                    onChange={(e) => setPurchaseOrderRef(e.target.value)}
+                                    placeholder={t("invoiceCreate.purchaseOrderRefPlaceholder")}
+                                />
                             </div>
 
                             <div className="flex flex-col gap-1.5">

@@ -9,11 +9,11 @@ import path from "node:path";
 import type { InvoiceWithDetails, UserCompany } from "@/types";
 import { isPdfSafeLogo } from "@/lib/companyLogo";
 import { formatServicePeriod } from "@/lib/invoiceForm";
+import { parseEInvoiceData } from "./identifiers";
 import {
-    parseEInvoiceData,
-    type DeliveryLocation,
-    type PartyIdentifier,
-} from "./identifiers";
+    formatDeliveryLocation,
+    formatPartyIdentifier,
+} from "./identifierSummary";
 import {
     generateXRechnungXML,
     validateXRechnung,
@@ -45,29 +45,6 @@ function formatDate(dateStr: string): string {
     if (!dateStr) return "";
     const [y, m, d] = dateStr.slice(0, 10).split("-");
     return `${d}.${m}.${y}`;
-}
-
-function formatPlainPartyIdentifier(
-    id: PartyIdentifier | undefined,
-    fallbackLabel: string,
-): string {
-    if (!id?.value) return "";
-    if (id.scheme === "0088") return `GLN: ${id.value}`;
-    return `${fallbackLabel}: ${id.value}`;
-}
-
-function formatPlainDeliveryLine(delivery: DeliveryLocation): string {
-    const cityLine = [delivery.postal_code, delivery.city].filter(Boolean).join(" ");
-    const addressParts = [
-        delivery.name,
-        delivery.street,
-        cityLine,
-        delivery.country && delivery.country !== "DE" ? delivery.country : "",
-    ].filter(Boolean);
-    const idText = delivery.identifier
-        ? ` (${formatPlainPartyIdentifier(delivery.identifier, "ID")})`
-        : "";
-    return `Lieferort: ${addressParts.join(", ")}${idText}`;
 }
 
 const PAGE_MARGIN_X = 50;
@@ -223,7 +200,7 @@ export async function generateZUGFeRDPDF(
             company.address_line2,
             `${company.postal_code || ""} ${company.city || ""}`.trim(),
             company.country && company.country !== "DE" ? company.country : "",
-            formatPlainPartyIdentifier(sellerIdentifier, "Verkäufer-ID"),
+            formatPartyIdentifier(sellerIdentifier, "Verkäufer-ID"),
         ].filter(Boolean) as string[];
         for (const line of companyHeaderLines) {
             doc.text(line, PAGE_MARGIN_X, leftHeaderY, { width: leftHeaderWidth });
@@ -320,7 +297,7 @@ export async function generateZUGFeRDPDF(
             client.country && client.country !== "DE" ? client.country : "",
             client.email,
             client.vat_id ? `USt-IdNr.: ${client.vat_id}` : "",
-            formatPlainPartyIdentifier(buyerIdentifier, "Kunden-ID"),
+            formatPartyIdentifier(buyerIdentifier, "Kunden-ID"),
         ].filter(Boolean) as string[];
         for (const line of clientLines) {
             doc.text(line, PAGE_MARGIN_X, leftAddrY, { width: recipientWidth });
@@ -383,7 +360,7 @@ export async function generateZUGFeRDPDF(
 
         // Optional delivery location (plain GLN, no 0088 or BT-71 prefixes)
         if (deliveryLocation) {
-            const deliveryText = formatPlainDeliveryLine(deliveryLocation);
+            const deliveryText = formatDeliveryLocation(deliveryLocation);
             doc.font("Invoice-Regular").fontSize(8.5);
             const deliveryHeight = doc.heightOfString(deliveryText, {
                 width: pageWidth - 16,

@@ -1,15 +1,43 @@
-import type { EInvoiceData } from "./identifiers";
+import type { DeliveryLocation, EInvoiceData, PartyIdentifier } from "./identifiers";
 
-/** Shared human-readable snapshot for the PDF previews and embedded-XML PDF. */
+/** Format a party identifier for human-readable PDF output without technical scheme/BT codes. */
+export function formatPartyIdentifier(
+    id?: PartyIdentifier,
+    fallbackLabel = "ID",
+): string {
+    if (!id?.value) return "";
+    if (id.scheme === "0088") return `GLN: ${id.value}`;
+    return `${fallbackLabel}: ${id.value}`;
+}
+
+/** Format a delivery location for human-readable PDF output with plain GLN when present. */
+export function formatDeliveryLocation(delivery?: DeliveryLocation): string {
+    if (!delivery) return "";
+    const cityLine = [delivery.postal_code, delivery.city].filter(Boolean).join(" ");
+    const addressParts = [
+        delivery.name,
+        delivery.street,
+        cityLine,
+        delivery.country && delivery.country !== "DE" ? delivery.country : "",
+    ].filter(Boolean);
+    const idText = delivery.identifier
+        ? ` (${formatPartyIdentifier(delivery.identifier, "ID")})`
+        : "";
+    return `Lieferort: ${addressParts.join(", ")}${idText}`;
+}
+
+/** Shared human-readable snapshot for PDF previews (plain GLN, no 0088 or BT-xx prefixes). */
 export function identifierSummary(data?: EInvoiceData): string {
     if (!data) return "";
     const lines: string[] = [];
-    if (data.buyer_identifier) lines.push(`BT-46: ${data.buyer_identifier.value}${data.buyer_identifier.scheme ? ` (${data.buyer_identifier.scheme})` : ""}`);
-    if (data.seller_identifier) lines.push(`BT-29: ${data.seller_identifier.value}${data.seller_identifier.scheme ? ` (${data.seller_identifier.scheme})` : ""}`);
-    if (data.delivery) {
-        const d = data.delivery;
-        lines.push(`Lieferort / Delivery: ${d.name}`, d.street, `${d.postal_code} ${d.city}, ${d.country}`);
-        if (d.identifier) lines.push(`BT-71: ${d.identifier.value}${d.identifier.scheme ? ` (${d.identifier.scheme})` : ""}`);
+    if (data.buyer_identifier) {
+        lines.push(formatPartyIdentifier(data.buyer_identifier, "Kunden-ID"));
     }
-    return lines.join("\n");
+    if (data.seller_identifier) {
+        lines.push(formatPartyIdentifier(data.seller_identifier, "Verkäufer-ID"));
+    }
+    if (data.delivery) {
+        lines.push(formatDeliveryLocation(data.delivery));
+    }
+    return lines.filter(Boolean).join("\n");
 }

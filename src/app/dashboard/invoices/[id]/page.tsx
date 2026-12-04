@@ -394,6 +394,9 @@ export default function InvoiceDetailPage() {
         ...((invoice.delivery_date_start || invoice.delivery_date_end || invoice.delivery_date)
             ? [{ label: t("invoiceDetail.servicePeriod"), value: formatServicePeriod(invoice.delivery_date_start, invoice.delivery_date_end, invoice.delivery_date) }]
             : []),
+        ...(invoice.purchase_order_ref?.trim()
+            ? [{ label: t("invoiceDetail.purchaseOrderRef"), value: invoice.purchase_order_ref.trim() }]
+            : []),
         { label: t("invoiceDetail.currency"), value: "EUR" },
     ];
 

@@ -66,7 +66,7 @@ test("resolveInvoiceSource only accepts the user's own clients and requires item
 test("buildInvoiceContent derives totals and the effective delivery date", async () => {
     const w = await lib;
     const { fields, deliveryDateStart, deliveryDateEnd } = w.buildInvoiceContent(
-        { client_id: "c1", delivery_date_start: "2026-11-01", delivery_date_end: "2026-11-05" },
+        { client_id: "c1", delivery_date_start: "2026-11-01", delivery_date_end: "2026-11-05", purchase_order_ref: "  PO-99  " },
         [item("A", 100), { ...item("B", 50), quantity: 2 }],
         {},
     );
@@ -74,9 +74,20 @@ test("buildInvoiceContent derives totals and the effective delivery date", async
     assert.equal(fields.totalVat, 38);
     assert.equal(fields.totalGross, 238);
     assert.equal(fields.deliveryDate, "2026-11-05");
+    assert.equal(fields.purchaseOrderRef, "PO-99");
     assert.equal(deliveryDateStart, "2026-11-01");
     assert.equal(deliveryDateEnd, "2026-11-05");
     assert.equal("eInvoiceData" in fields, false);
+
+    const blankPo = w.buildInvoiceContent(
+        { client_id: "c1", purchase_order_ref: "   " },
+        [item("A", 100), item("Rabatt", -10)],
+        {},
+    );
+    assert.equal(blankPo.fields.purchaseOrderRef, null);
+    assert.equal(blankPo.fields.subtotal, 90);
+    assert.equal(blankPo.fields.totalVat, 17.1);
+    assert.equal(blankPo.fields.totalGross, 107.1);
 });
 
 test("buildItemDocuments omits empty service dates", async () => {

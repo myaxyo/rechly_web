@@ -154,6 +154,30 @@ describe("buildInvoiceFormData", () => {
         assert.equal(data.delivery_date_start, undefined);
         assert.equal(data.delivery_date_end, undefined);
     });
+
+    it("trims purchase_order_ref when provided and omits when empty or whitespace", () => {
+        const withRef = buildInvoiceFormData({
+            clientId: "c1",
+            eInvoice: undefined,
+            invoiceNumber: "RE-1",
+            issueDate: "2026-01-05",
+            dueDate: "2026-01-19",
+            purchaseOrderRef: "  PO-2026-42  ",
+            lineItems: [item()],
+        });
+        assert.equal(withRef.purchase_order_ref, "PO-2026-42");
+
+        const blankRef = buildInvoiceFormData({
+            clientId: "c1",
+            eInvoice: undefined,
+            invoiceNumber: "RE-1",
+            issueDate: "2026-01-05",
+            dueDate: "2026-01-19",
+            purchaseOrderRef: "   ",
+            lineItems: [item()],
+        });
+        assert.equal(blankRef.purchase_order_ref, undefined);
+    });
 });
 
 describe("summarizeServicePeriod", () => {
