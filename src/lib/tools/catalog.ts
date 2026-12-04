@@ -163,7 +163,7 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
             "Berechne tagesgenaue gesetzliche Verzugszinsen nach §§ 286, 288 BGB mit den aktuellen Basiszinssätzen der Deutschen Bundesbank. Inklusive 40 € Verzugspauschale für B2B und fertigem Mahnschreiben-Generator.",
         metaTitle: "Verzugszinsen-Rechner: BGB-Zinsen & 40 € Pauschale",
         metaDescription:
-            "Tagesgenauer Verzugszinsen-Rechner nach § 288 BGB mit aktuellen Bundesbank-Zinssätzen.",
+            "Tagesgenauer Verzugszinsen-Rechner nach § 288 BGB mit aktuellen Bundesbank-Basiszinssätzen, 40 € Verzugspauschale (B2B) und kostenloser Mahnvorlage.",
         keywords: [
             "Verzugszinsen berechnen",
             "Verzugszinsen Rechner aktuell",
@@ -287,9 +287,9 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
         category: "Finanzen & Steuern",
         description:
             "Berechne Skonto-Ersparnis, Zahlungsbetrag, den enormen effektiven Jahreszins (p. a.) und den Vorsteuerabzug nach § 17 UStG. Finde heraus, ob sich die Nutzung von Kontokorrentkrediten für Skontoabzug lohnt.",
-        metaTitle: "Skontorechner – Skonto & Effektivzins berechnen",
+        metaTitle: "Skontorechner kostenlos: 2 % & 3 % Skonto + Effektivzins",
         metaDescription:
-            "Kostenloser Skontorechner: Skonto-Ersparnis, Zahlungsbetrag und effektiven Jahreszins p.a. berechnen.",
+            "Kostenloser Skontorechner online: Skonto-Abzug (z. B. 2 % oder 3 %), Zahlbetrag, Vorsteuerkorrektur (§ 17 UStG) & Effektivzins p. a. sofort berechnen.",
         keywords: [
             "Skontorechner",
             "Skonto berechnen",
@@ -371,7 +371,7 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
             "Überprüfe deine Berechtigung für die Kleinunternehmerregelung nach den neuen gesetzlichen Grenzwerten (25.000 € Vorjahr / 100.000 € lfd. Jahr). Simuliere Preisvorteil bei Privatkunden vs. Vorsteuerabzug.",
         metaTitle: "Kleinunternehmer-Rechner: 25.000-€-Grenze § 19 UStG",
         metaDescription:
-            "Kleinunternehmer Rechner mit den neuen Grenzen ab 2025/2026: 25.000 € Vorjahr und 100.000 € lfd. Jahr. Vergleich Kleinunternehmer vs.",
+            "Kleinunternehmer-Rechner (§ 19 UStG) mit den Grenzen 25.000 € Vorjahr & 100.000 € laufendes Jahr: Berechtigung und Preisvorteil vs. Regelbesteuerung.",
         keywords: [
             "Kleinunternehmer Rechner",
             "Kleinunternehmer Grenze 2027",
@@ -489,9 +489,9 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
         category: "Kalkulation & HR",
         description:
             "Ermittle tagesgenau die Arbeitstage und gesetzlichen Feiertage für 2025, 2026 und 2027 in allen 16 Bundesländern. Inklusive monatlicher Aufschlüsselung, CSV-Export und Umsatzpotenzial-Berechnung.",
-        metaTitle: "Arbeitstage-Rechner – Feiertage nach Bundesland",
+        metaTitle: "Arbeitstage-Rechner 2026 & 2027 – Feiertage Bundesländer",
         metaDescription:
-            "Berechne Arbeitstage und Feiertage 2027 für alle 16 Bundesländer (Bayern, NRW, BW, etc.).",
+            "Kostenloser Arbeitstage-Rechner für 2025, 2026 & 2027: Arbeitstage, Werktage & gesetzliche Feiertage für alle 16 Bundesländer (5- oder 6-Tage-Woche).",
         keywords: [
             "Arbeitstage Rechner 2027",
             "Arbeitstage Bayern 2027",
@@ -611,12 +611,15 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
             "Berechnen Sie Ihren Verpflegungsmehraufwand 2027 für In- und Auslandsdienstreisen kostenlos ohne Anmeldung: Inland 28 € (24 Std.) / 14 € (ab 8 Std. & An-/Abreisetag) sowie Auslandspauschalen und Mahlzeitenkürzung. Unabhängiger Rechner auf Basis der offiziellen BMF-Pauschalen.",
         metaTitle: "Verpflegungsmehraufwand 2027: Rechner (28 € / 14 € BMF)",
         metaDescription:
-            "Kostenloser Spesenrechner 2027 mit offiziellen BMF-Sätzen (Inland 28 € / 14 € nach § 9 Abs. 4a EStG & Ausland) – Mahlzeitenkürzung sofort ohne Anmeldung.",
+            "Kostenloser Spesenrechner 2027 & 2026 mit offiziellen BMF-Pauschalen (Inland 28 € / 14 € & Ausland) – Mahlzeitenkürzung sofort ohne Anmeldung berechnen.",
         keywords: [
             "Verpflegungsmehraufwand 2027",
             "Verpflegungsmehraufwand 2027 Bundesfinanzministerium",
+            "Verpflegungsmehraufwand 2027 Ausland BMF",
+            "Spesensätze 2027",
             "Spesen 2027",
             "Spesenrechner 2027",
+            "Spesenrechner 2026",
             "Spesen Rechner 2027",
             "Verpflegungspauschale 2027 28 Euro 14 Euro",
             "Spesenrechner Inland Ausland",
@@ -757,7 +760,7 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
             "Alle gesetzlichen Fristen 2026 für USt-VA, ESt, GewSt, KSt und Lohnsteuer. Inklusive 3-Tage-Schonfrist nach § 240 AO, Feiertagsverschiebung nach § 108 AO und 1-Klick Kalender-Download (.ics).",
         metaTitle: "Steuerkalender 2026 Selbstständige: Alle Termine & .ics",
         metaDescription:
-            "Steuerkalender 2026: Alle Abgabefristen für USt-Voranmeldung, Einkommensteuer und Gewerbesteuer Vorauszahlung.",
+            "Steuerkalender 2026 für Selbstständige: Alle Abgabefristen für USt-VA, ESt & Gewerbesteuer inkl. Schonfrist (§ 240 AO), PDF-Druck und .ics-Download.",
         keywords: [
             "Steuerkalender 2026",
             "Steuerfristen Selbstständige 2026",
@@ -812,9 +815,9 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
         category: "Finanzen & Steuern",
         description:
             "Alle gesetzlichen Fristen 2027 für USt-VA, ESt, GewSt, KSt und Lohnsteuer. Inklusive 3-Tage-Schonfrist nach § 240 AO, Feiertagsverschiebung nach § 108 AO und 1-Klick Kalender-Download (.ics).",
-        metaTitle: "Steuerkalender 2027 Selbstständige: Alle Termine",
+        metaTitle: "Steuerkalender 2027: Alle Steuertermine als PDF & .ics",
         metaDescription:
-            "Steuerkalender 2027: Alle Abgabefristen für USt-Voranmeldung, Einkommensteuer und Gewerbesteuer Vorauszahlung.",
+            "Steuerkalender 2027 als PDF & .ics: Alle Steuertermine für USt-Voranmeldung, Einkommensteuer & Gewerbesteuer inkl. 3-Tage-Schonfrist nach § 240 AO.",
         keywords: [
             "Steuerkalender 2027",
             "Steuerfristen Selbstständige 2027",
@@ -951,7 +954,7 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
             "Ermitteln Sie Ihren steuerlichen Gewinn nach § 4 Abs. 3 EStG und berechnen Sie sofort alle offiziellen ELSTER USt-VA Kennziffern (Kz 81, Kz 86, Kz 66 und Kz 83 Zahllast). Kostenlos & ohne Login.",
         metaTitle: "EÜR-Rechner: Gewinn & USt-VA berechnen",
         metaDescription:
-            "Kostenloser EÜR Rechner für Freiberufler & Kleinunternehmer: Gewinn nach § 4 Abs.",
+            "Kostenloser EÜR-Rechner für Freiberufler, Gewerbe & Kleinunternehmer: Gewinn nach § 4 Abs. 3 EStG und ELSTER USt-VA Kennziffern sofort online berechnen.",
         keywords: [
             "EÜR Rechner kostenlos",
             "Einnahmen Überschuss Rechnung Vorlage",
@@ -1003,7 +1006,7 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
             "Ermitteln Sie mit wenigen Klicks die korrekte steuerliche Behandlung für grenzüberschreitende Rechnungen in die EU (Reverse Charge) und Drittländer (USA, UK, Schweiz) inklusive amtlicher Pflichttexte.",
         metaTitle: "Reverse-Charge-Rechner – EU & Drittland (B2B)",
         metaDescription:
-            "Reverse-Charge Rechner für Dienstleistungen ins EU-Ausland & Drittland: Prüfen Sie Steuerbarkeit (§ 3a & § 13b UStG), Pflichttexte für Rechnungen und…",
+            "Reverse-Charge-Rechner für B2B-Leistungen ins EU-Ausland & Drittland: Steuerbarkeit (§ 3a & § 13b UStG), Pflichthinweise und ZM-Pflicht sofort prüfen.",
         keywords: [
             "Reverse Charge Rechner",
             "§ 13b UStG Steuerschuldnerschaft",
@@ -1107,7 +1110,7 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
             "Erstellen Sie standardkonforme ISO 20022 XML-Dateien für Sammelüberweisungen (pain.001.001.03) und SEPA-Lastschriften (pain.008.001.02) für alle deutschen Banken (Sparkasse, Deutsche Bank, etc.).",
         metaTitle: "SEPA XML Generator kostenlos: pain.001 & pain.008 online",
         metaDescription:
-            "Kostenloser SEPA XML Generator: pain.001 Sammelüberweisungen und pain.008 Lastschriften im ISO 20022 Format im Browser generieren und sofort im…",
+            "Kostenloser SEPA-XML-Generator: pain.001 Sammelüberweisungen und pain.008 Lastschriften (ISO 20022) lokal im Browser erstellen und herunterladen.",
         keywords: [
             "SEPA XML Generator kostenlos",
             "pain.001 erstellen online",
@@ -1162,9 +1165,9 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
         category: "Tagesgeschäft & E-Rechnung",
         description:
             "Schreiben Sie rechtssichere Rechnungen direkt im Browser – komplett kostenlos und ohne Anmeldung. Mit Live-Vorschau nach DIN 5008, integriertem SEPA-GiroCode QR-Code, 14 Branchen-Vorlagen (§ 19 UStG, § 13b Bau, § 35a Handwerk) und 1-Klick XRechnung 3.0 XML-Export.",
-        metaTitle: "Rechnungsgenerator: Rechnung online schreiben",
+        metaTitle: "Rechnungsgenerator kostenlos: Online Rechnung (PDF/XML)",
         metaDescription:
-            "Kostenloser Online-Rechnungsgenerator ohne Anmeldung: Rechnung nach § 14 UStG & DIN 5008 ausfüllen, sofort als PDF (mit GiroCode) oder XRechnung 3.0…",
+            "Kostenloser Online-Rechnungsgenerator ohne Anmeldung: Rechnung nach § 14 UStG & DIN 5008 ausfüllen und sofort als PDF (mit GiroCode) oder XRechnung laden.",
         keywords: [
             "Rechnung schreiben kostenlos",
             "Rechnungsgenerator online ohne Anmeldung",
@@ -1278,10 +1281,10 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
         category: "Finanzen & Steuern",
         description:
             "Berechnen Sie blitzschnell Netto aus Brutto, Brutto aus Netto oder den Gesamtwert aus dem reinen Mehrwertsteuerbetrag – mit 19 %, 7 %, 0 % oder individuellem Steuersatz sowie praktischer Umrechnungstabelle.",
-        metaTitle: "Mehrwertsteuer-Rechner (19 % & 7 %): Brutto ↔ Netto MwSt.",
+        metaTitle: "Mehrwertsteuer-Rechner (19 % & 7 %): Brutto-Netto online",
         metaDescription:
-            "Mehrwertsteuer mit 19 % oder 7 % berechnen: Netto in Brutto umrechnen oder MwSt. aus Brutto herausrechnen. Kostenloser Rechner mit Formeln und Beispielen.",
-        lastModified: "2026-11-09",
+            "Kostenloser Mehrwertsteuer-Rechner (19 % & 7 %): Blitzschnell Netto in Brutto umrechnen oder MwSt. / Vorsteuer aus Brutto herausrechnen – ohne Anmeldung.",
+        lastModified: "2026-12-04",
         keywords: [
             "Mehrwertsteuer Rechner",
             "Umsatzsteuer Rechner 19 Prozent",
@@ -1342,9 +1345,9 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
         category: "Tagesgeschäft & E-Rechnung",
         description:
             "Erstellen Sie Ihre Quittung direkt online und laden Sie sie sofort als druckfertiges PDF herunter – 100 % kostenlos und ohne Anmeldung. Mit automatischer Umwandlung des Euro-Betrags in deutsche Zahlwörter, MwSt.-Aufschlüsselung sowie Original und Durchschlag auf einer A4-Seite.",
-        metaTitle: "Quittung online erstellen: Kostenlos als PDF ohne Konto",
+        metaTitle: "Quittung online erstellen & ausdrucken – PDF ohne Konto",
         metaDescription:
-            "Quittung online ausfüllen und sofort als PDF herunterladen oder drucken – 100 % kostenlos, ohne Anmeldung, mit MwSt. und Betrag automatisch in Worten.",
+            "Quittung online ausfüllen, sofort ausdrucken oder als PDF herunterladen – 100 % kostenlos, ohne Anmeldung, mit MwSt. und Betrag automatisch in Worten.",
         keywords: [
             "Quittung online",
             "Quittung online erstellen",
@@ -1402,7 +1405,7 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
             "Erstellen Sie professionelle Lieferscheine nach DIN 5008 mit Artikelnummern, Mengenangaben, Eigentumsvorbehalt (§ 449 BGB) und Unterschriftsfeld für die Warenannahme – plus 1-Klick-Übernahme in die Rechnung.",
         metaTitle: "Lieferschein erstellen kostenlos: Online-Generator (PDF)",
         metaDescription:
-            "Kostenloser Lieferschein-Generator ohne Anmeldung: DIN 5008 Lieferschein ohne Preise für Versand & Baustelle als PDF drucken und mit 1 Klick in eine…",
+            "Kostenloser Lieferschein-Generator ohne Anmeldung: DIN 5008 Lieferschein ohne Preise für Versand & Baustelle sofort als PDF erstellen und drucken.",
         keywords: [
             "Lieferschein erstellen kostenlos",
             "Lieferschein Generator online",
@@ -1443,7 +1446,7 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
             "Korrigieren oder stornieren Sie fehlerhafte Rechnungen GoBD-konform per Stornorechnung (Rechnungskorrektur) oder erstellen Sie eine Abrechnungsgutschrift nach § 14 Abs. 2 S. 2 UStG als druckfertiges PDF.",
         metaTitle: "Stornorechnung erstellen – PDF-Vorlage kostenlos",
         metaDescription:
-            "Fehlerhafte Rechnung rechtssicher stornieren: Kostenloser Stornorechnung-Generator nach § 14 UStG & GoBD.",
+            "Fehlerhafte Rechnung GoBD-konform stornieren: Kostenloser Stornorechnung- & Rechnungskorrektur-Generator nach § 14 UStG sofort als PDF ohne Konto.",
         keywords: [
             "Stornorechnung erstellen kostenlos",
             "Rechnungskorrektur Vorlage PDF",
@@ -1483,9 +1486,9 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
         category: "Finanzen & Steuern",
         description:
             "Berechnen Sie Ihre steuerfreie Kilometerpauschale für Dienstreisen (0,30 €/km), die Entfernungspauschale 2026 (0,30 € / 0,38 € ab dem 21. km) oder die umsatzsteuerlich korrekte Weiterberechnung von Fahrtkosten an Kunden.",
-        metaTitle: "Kilometergeld & Fahrtkostenrechner 2026: Kilometerpauschale",
+        metaTitle: "Fahrtkosten- & Kilometerpauschale-Rechner 2026/2027 (0,38 €)",
         metaDescription:
-            "Kilometergeld & Kilometerpauschale 2026 berechnen: 0,30 €/km Dienstreise (Arbeitgeber & Selbstständige), 0,38 € Pendlerpauschale & Kunden-Weiterberechnung +…",
+            "Kilometerpauschale & Fahrtkosten 2026/2027 kostenlos berechnen: 0,30 €/km Dienstreise, 0,38 € Pendlerpauschale Simulation & Weiterberechnung auf Rechnungen.",
         keywords: [
             "Fahrtkostenrechner 2026",
             "Kilometergeld Rechner Dienstreise",
@@ -1530,7 +1533,7 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
             "Erfassen Sie Arbeits- und Projektstunden online mit automatischer Umrechnung in Dezimalstunden, gesetzlicher Pausenprüfung nach § 4 ArbZG (30/45 Min.), Honorarkalkulation sowie PDF- und CSV-Export.",
         metaTitle: "Stundenzettel Vorlage kostenlos & Arbeitszeitrechner (PDF)",
         metaDescription:
-            "Kostenloser Stundenzettel-Generator & Arbeitszeitrechner: Arbeitszeiten in Dezimalstunden umrechnen, gesetzliche Pausen (§ 4 ArbZG) prüfen und als PDF oder…",
+            "Kostenloser Stundenzettel-Generator & Arbeitszeitrechner: Arbeitszeiten in Dezimalstunden umrechnen, Pausen (§ 4 ArbZG) prüfen und als PDF speichern.",
         keywords: [
             "Stundenzettel Vorlage PDF kostenlos",
             "Arbeitszeitrechner online",
@@ -1572,7 +1575,7 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
             "Berechnen Sie Gewinnmarge (Handelsspanne), Kalkulationsaufschlag, Rohertrag und die komplette kaufmännische IHK-Vorwärtskalkulation vom Listeneinkaufspreis bis zum Bruttoverkaufspreis.",
         metaTitle: "Marge-Rechner kostenlos: Handelsspanne & Aufschlag (IHK)",
         metaDescription:
-            "Kostenloser Marge-Rechner für Handel, E-Commerce & Handwerk: Gewinnmarge (Handelsspanne) vs.",
+            "Kostenloser Marge-Rechner für Handel, E-Commerce & Handwerk: Gewinnmarge (Handelsspanne) vs. Kalkulationsaufschlag und IHK-Kalkulation berechnen.",
         keywords: [
             "Marge Rechner",
             "Handelsspanne berechnen",

@@ -4,9 +4,9 @@ import { createPageMetadata } from "@/lib/seo";
 const path = "/angebot-schreiben";
 
 export const metadata = createPageMetadata({
-    title: "Angebot schreiben: Muster & Formulierungen",
+    title: "Angebot schreiben: Muster, Vorlage & Kopiervorlagen (PDF)",
     description:
-        "Angebot schreiben mit Muster: Aufbau, Pflichtangaben und Formulierungen für Einleitung, Bindefrist und Schlusssatz – mit Beispielen.",
+        "Angebot schreiben leicht gemacht: Sofort kopierbare Musterformulierungen für Einleitung, Bindefrist & Schlusssatz + kostenloser PDF-Angebotsgenerator.",
     path,
     type: "article",
     category: "Angebote & Kostenvoranschläge",
@@ -128,9 +128,9 @@ export default function AngebotSchreibenPage() {
             clusterLinks={[
                 {
                     href: "/tools/angebotsgenerator",
-                    title: "Angebot erstellen",
+                    title: "Kostenloser Online-Angebotsgenerator (PDF ohne Anmeldung)",
                     description:
-                        "Angebot erstellen: Jetzt Angebot oder Kostenvoranschlag direkt im Browser ausfüllen und sofort als PDF herunterladen.",
+                        "Angebot oder Kostenvoranschlag direkt im Browser ausfüllen und sofort als DIN-5008-PDF herunterladen.",
                 },
                 {
                     href: "/desktop",

@@ -14,13 +14,13 @@ export default function ToolsSection() {
     const featuredToolIds = [
         "verpflegungsmehraufwand-rechner",
         "quittung-erstellen",
+        "mehrwertsteuer-rechner",
         "ust-idnr-pruefen",
         "e-rechnung-viewer",
         "girocode-generator",
         "rechnungsgenerator",
         "angebotsgenerator",
         "mahnung-generator",
-        "kleinunternehmer-rechner",
     ];
 
     const featuredTools = featuredToolIds

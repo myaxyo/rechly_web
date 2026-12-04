@@ -2,7 +2,9 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { describe, it } from "node:test";
-import { getToolBySlug } from "../src/lib/tools/catalog";
+import { TOOLS_CATALOG, getToolBySlug } from "../src/lib/tools/catalog";
+import { LEXIKON_CATALOG } from "../src/lib/tools/lexikonCatalog";
+import { VORLAGEN_CATALOG } from "../src/lib/tools/vorlagenCatalog";
 
 const ROOT = path.resolve(__dirname, "..");
 
@@ -10,40 +12,39 @@ function readSource(relativePath: string): string {
     return fs.readFileSync(path.join(ROOT, relativePath), "utf8");
 }
 
-describe("GSC quick-win SEO metadata & internal links", () => {
-    const prioritySlugs = [
-        "quittung-erstellen",
-        "verpflegungsmehraufwand-rechner",
-        "ust-idnr-pruefen",
-        "girocode-generator",
-        "e-rechnung-viewer",
-    ];
+describe("GSC quick-win SEO metadata, non-truncation & internal links", () => {
+    it("ensures every entry across TOOLS_CATALOG, VORLAGEN_CATALOG, and LEXIKON_CATALOG has complete, untruncated SERP snippets", () => {
+        const allEntries = [
+            ...TOOLS_CATALOG.map((item) => ({ kind: "tool", slug: item.slug, metaTitle: item.metaTitle, metaDescription: item.metaDescription })),
+            ...VORLAGEN_CATALOG.map((item) => ({ kind: "vorlage", slug: item.slug, metaTitle: item.metaTitle, metaDescription: item.metaDescription })),
+            ...LEXIKON_CATALOG.map((item) => ({ kind: "lexikon", slug: item.slug, metaTitle: item.metaTitle, metaDescription: item.metaDescription })),
+        ];
 
-    it("keeps priority tool titles and meta descriptions within SERP length bounds and untruncated", () => {
-        for (const slug of prioritySlugs) {
-            const tool = getToolBySlug(slug);
-            assert.ok(tool, `Expected tool ${slug} in catalog`);
+        assert.ok(allEntries.length >= 60, "Expected full set of tools, Vorlagen, and Lexikon entries");
+
+        for (const entry of allEntries) {
+            const label = `${entry.kind}:${entry.slug}`;
             assert.ok(
-                tool.metaTitle.length >= 30 && tool.metaTitle.length <= 62,
-                `${slug} metaTitle length (${tool.metaTitle.length}) should be 30–62 chars: ${tool.metaTitle}`,
+                entry.metaTitle.length >= 30 && entry.metaTitle.length <= 62,
+                `${label} metaTitle length (${entry.metaTitle.length}) should be 30–62 chars: ${entry.metaTitle}`,
             );
             assert.ok(
-                tool.metaDescription.length >= 100 && tool.metaDescription.length <= 165,
-                `${slug} metaDescription length (${tool.metaDescription.length}) should be 100–165 chars: ${tool.metaDescription}`,
+                entry.metaDescription.length >= 100 && entry.metaDescription.length <= 165,
+                `${label} metaDescription length (${entry.metaDescription.length}) should be 100–165 chars: ${entry.metaDescription}`,
             );
             assert.ok(
-                !/(?:inkl\.|\.\.\.|…)$/.test(tool.metaDescription.trim()),
-                `${slug} metaDescription must not end truncated: ${tool.metaDescription}`,
+                !/(?:\.\.\.$|…$|–$|\+$|(?:inkl\.|vs\.|Abs\.)$|\b(?:und|mit|für|oder|eine|einen|ins|im)\s*$)/i.test(entry.metaDescription.trim()),
+                `${label} metaDescription must not end truncated: ${entry.metaDescription}`,
             );
         }
     });
 
-    it("surfaces high-intent copy, source clarity, and FAQs on the top GSC tool pages", () => {
+    it("surfaces high-intent copy, source clarity, and FAQs on the top GSC tool and template pages", () => {
         const quittung = getToolBySlug("quittung-erstellen")!;
         assert.match(quittung.metaTitle, /Quittung online/i);
+        assert.match(quittung.metaTitle, /ausdrucken/i);
         assert.match(quittung.metaTitle, /PDF/i);
         assert.match(quittung.metaDescription, /ohne Anmeldung/i);
-        assert.match(quittung.metaDescription, /PDF/i);
 
         const spesen = getToolBySlug("verpflegungsmehraufwand-rechner")!;
         assert.match(spesen.title, /2027/);
@@ -59,17 +60,19 @@ describe("GSC quick-win SEO metadata & internal links", () => {
         assert.match(vies.metaDescription, /Prüfnachweis/i);
         assert.ok(vies.faqs.length >= 3, "ust-idnr-pruefen should have rich FAQPage entries");
 
-        const giro = getToolBySlug("girocode-generator")!;
-        assert.match(giro.metaTitle, /GiroCode/i);
-        assert.match(giro.metaTitle, /Rechnung/i);
+        const arbeitstage = getToolBySlug("arbeitstage-rechner")!;
+        assert.match(arbeitstage.metaTitle, /2026 & 2027/);
 
-        const viewer = getToolBySlug("e-rechnung-viewer")!;
-        assert.match(viewer.metaTitle, /E-Rechnung/i);
-        assert.match(viewer.metaTitle, /XRechnung/i);
-        assert.match(viewer.metaTitle, /Viewer/i);
+        const reinigung = VORLAGEN_CATALOG.find((v) => v.slug === "reinigungsgewerbe")!;
+        assert.match(reinigung.metaTitle, /Reinigungsfirma/);
+        assert.match(reinigung.metaTitle, /Gebäudereinigung/);
+        assert.match(reinigung.metaTitle, /\(PDF\)/);
+
+        const bau13b = VORLAGEN_CATALOG.find((v) => v.slug === "bauleistung-13b")!;
+        assert.match(bau13b.metaTitle, /Subunternehmer/);
     });
 
-    it("links priority quick-win tools and landing pages from homepage and core guides", () => {
+    it("links priority quick-win tools and landing pages from homepage, /desktop, and core guides", () => {
         const home = readSource("src/components/landing/HomeLanding.tsx");
         for (const href of [
             "/tools/verpflegungsmehraufwand-rechner",
@@ -83,6 +86,14 @@ describe("GSC quick-win SEO metadata & internal links", () => {
         ]) {
             assert.ok(home.includes(`href: "${href}"`) || home.includes(`href="${href}"`), `HomeLanding.tsx must link to ${href}`);
         }
+
+        const toolsSection = readSource("src/components/landing/sections/ToolsSection.tsx");
+        assert.ok(toolsSection.includes('"mehrwertsteuer-rechner"'));
+        assert.ok(toolsSection.includes('"verpflegungsmehraufwand-rechner"'));
+        assert.ok(toolsSection.includes('"ust-idnr-pruefen"'));
+
+        const desktopPage = readSource("src/app/desktop/page.tsx");
+        assert.match(desktopPage, /Rechnungsprogramm kostenlos downloaden: Offline Vollversion/);
 
         const eRechnung = readSource("src/app/e-rechnung-software/page.tsx");
         assert.ok(eRechnung.includes('href: "/tools/ust-idnr-pruefen"'));

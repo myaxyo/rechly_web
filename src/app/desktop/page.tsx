@@ -30,12 +30,13 @@ const siteUrl = getSiteUrl();
 const path = "/desktop";
 
 export const metadata: Metadata = createPageMetadata({
-    title: "Rechnungsprogramm Download: Vollversion (Win & Mac)",
+    title: "Rechnungsprogramm kostenlos downloaden: Offline Vollversion",
     description:
-        "Rechly Desktop kostenlos herunterladen: Offline-Rechnungsprogramm als Vollversion ohne Abo, mit XRechnung, ZUGFeRD und DATEV für Windows und macOS.",
+        "Rechnungsprogramm kostenlos downloaden (Vollversion für Windows & macOS): 100 % offline, ohne Abo, Open Source, mit XRechnung 3.0, ZUGFeRD 2.3 & DATEV-Export.",
     path,
     category: "Desktop-Rechnungssoftware",
     keywords: [
+        "Rechnungsprogramm kostenlos downloaden Vollversion",
         "Rechnungsprogramm kostenlos Download",
         "Rechnungsprogramm kostenlos Vollversion",
         "Gratis Rechnungsprogramm Vollversion",

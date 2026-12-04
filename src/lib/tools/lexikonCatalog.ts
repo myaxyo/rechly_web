@@ -39,7 +39,7 @@ export const LEXIKON_CATALOG: LexikonEntry[] = [
         title: "Pflichtangaben auf Rechnungen nach § 14 Abs. 4 UStG – Komplette Checkliste",
         metaTitle: "Pflichtangaben Rechnung (§ 14 UStG): Checkliste & Muster",
         metaDescription:
-            "Alle 10 gesetzlichen Pflichtangaben einer Rechnung nach § 14 Abs. 4 UStG im Überblick: Checkliste für Vorsteuerabzug, Ausnahmen bis 250 € & kostenloser…",
+            "Alle 10 gesetzlichen Pflichtangaben einer Rechnung nach § 14 Abs. 4 UStG: Komplette Checkliste für den Vorsteuerabzug, 250-€-Ausnahme & PDF-Muster.",
         category: "Rechnungsrecht",
         legalReference: "§ 14 Abs. 4 UStG",
         shortDefinition:
@@ -144,7 +144,7 @@ export const LEXIKON_CATALOG: LexikonEntry[] = [
         title: "E-Rechnungspflicht in Deutschland (2025 bis 2028) – Fristen, Ausnahmen & Formate",
         metaTitle: "E-Rechnungspflicht 2025, 2027 & 2028: Fristen & Ausnahmen",
         metaDescription:
-            "Alles zur gesetzlichen E-Rechnungspflicht nach dem Wachstumschancengesetz: Empfangspflicht seit 01.01.2025, Übergangsfristen 2027/2028, Ausnahmen für…",
+            "Gesetzliche E-Rechnungspflicht in Deutschland: Empfangspflicht seit 2025, Übergangsfristen 2027/2028, Ausnahmen unter 250 € sowie XRechnung & ZUGFeRD.",
         category: "E-Rechnung & GoBD",
         legalReference: "§ 14 Abs. 1 UStG (Wachstumschancengesetz)",
         shortDefinition:
@@ -186,7 +186,7 @@ export const LEXIKON_CATALOG: LexikonEntry[] = [
         title: "Kleinunternehmerregelung (§ 19 UStG) – Neue Grenzen (25.000 € / 100.000 €)",
         metaTitle: "Kleinunternehmerregelung (§ 19 UStG): 25.000 € Grenze",
         metaDescription:
-            "Die reformierte Kleinunternehmerregelung nach § 19 UStG ab 2025/2026: Neue Umsatzgrenzen 25.000 € (Vorjahr) und 100.000 € (laufendes Jahr), echte…",
+            "Kleinunternehmerregelung nach § 19 UStG: Aktuelle Umsatzgrenzen 25.000 € (Vorjahr) und 100.000 € (laufendes Jahr), Pflichthinweis & Vorsteuer-Vergleich.",
         category: "Steuerrecht & UStG",
         legalReference: "§ 19 UStG (Jahressteuergesetz 2024)",
         shortDefinition:
@@ -223,7 +223,7 @@ export const LEXIKON_CATALOG: LexikonEntry[] = [
         title: "GoBD einfach erklärt – Was bedeutet GoBD-konforme Rechnungsstellung?",
         metaTitle: "GoBD einfach erklärt: Regeln für Rechnungen & Buchhaltung",
         metaDescription:
-            "Was bedeutet GoBD-konform? Warum Word und Excel bei einer Betriebsprüfung durchfallen, wie Unveränderbarkeit funktioniert und wie Sie Belege rechtssicher…",
+            "Was bedeutet GoBD-konform? Warum Word und Excel bei Betriebsprüfungen kritisch sind, wie Unveränderbarkeit funktioniert und wie Sie Belege sicher archivieren.",
         category: "E-Rechnung & GoBD",
         legalReference: "BMF-Schreiben zu §§ 145–147 AO (GoBD)",
         shortDefinition:
@@ -267,7 +267,7 @@ export const LEXIKON_CATALOG: LexikonEntry[] = [
         title: "Aufbewahrungsfristen für Rechnungen & Geschäftsunterlagen (Neu: 8 Jahre nach BEG IV)",
         metaTitle: "Aufbewahrungsfristen: 8 statt 10 Jahre (BEG IV)",
         metaDescription:
-            "Wie lange müssen Rechnungen aufbewahrt werden? Alle neuen Aufbewahrungsfristen nach dem Bürokratieentlastungsgesetz IV (BEG IV): 8 Jahre für Buchungsbelege…",
+            "Aufbewahrungsfristen für Rechnungen nach dem Bürokratieentlastungsgesetz IV (BEG IV): Wann 8 statt 10 Jahre gelten, Start der Frist & digitale Archivierung.",
         category: "E-Rechnung & GoBD",
         legalReference: "§ 147 AO, § 14b UStG, § 257 HGB (BEG IV)",
         shortDefinition:
@@ -304,7 +304,7 @@ export const LEXIKON_CATALOG: LexikonEntry[] = [
         title: "Fortlaufende Rechnungsnummer (§ 14 UStG) – Regeln, Formate & Nummernkreise",
         metaTitle: "Fortlaufende Rechnungsnummer (§ 14 UStG): Regeln & Beispiele",
         metaDescription:
-            "Muss eine Rechnungsnummer mit 1 beginnen? Sind Lücken erlaubt? Alles zu fortlaufenden Rechnungsnummern nach § 14 UStG und § 31 Abs.",
+            "Muss eine Rechnungsnummer mit 1 beginnen und sind Lücken erlaubt? Alle Regeln zu fortlaufenden Rechnungsnummern nach § 14 UStG und § 31 Abs. 2 UStDV.",
         category: "Rechnungsrecht",
         legalReference: "§ 14 Abs. 4 Nr. 4 UStG & § 31 Abs. 2 UStDV",
         shortDefinition:
@@ -345,7 +345,7 @@ export const LEXIKON_CATALOG: LexikonEntry[] = [
         title: "Handwerkerrechnung absetzen (§ 35a EStG) – Bis zu 1.200 € Steuerbonus sichern",
         metaTitle: "Handwerkerrechnung absetzen (§ 35a EStG): 20 % Steuerbonus",
         metaDescription:
-            "Wie Privatkunden 20 % der Arbeits- und Fahrtkosten (bis zu 1.200 € pro Jahr) von der Steuer abziehen und wie Handwerker ihre Rechnung nach § 35a EStG…",
+            "Handwerkerrechnung von der Steuer absetzen (§ 35a EStG): Bis zu 1.200 € Steuerbonus (20 % auf Lohn- & Fahrtkosten), Pflichtangaben & Überweisungspflicht.",
         category: "Steuerrecht & UStG",
         legalReference: "§ 35a Abs. 3 EStG",
         shortDefinition:
@@ -386,7 +386,7 @@ export const LEXIKON_CATALOG: LexikonEntry[] = [
         title: "Reverse-Charge-Verfahren (§ 13b UStG) – Steuerschuldnerschaft des Leistungsempfängers",
         metaTitle: "Reverse Charge (§ 13b UStG): Bauleistungen & EU-Rechnungen",
         metaDescription:
-            "Wann gilt § 13b UStG (Reverse Charge)? Alles zur Umkehr der Steuerschuldnerschaft bei EU-B2B-Rechnungen, ausländischen Dienstleistern und Bauleistungen…",
+            "Wann gilt § 13b UStG (Reverse Charge)? Umkehr der Steuerschuldnerschaft bei EU-B2B-Rechnungen und Bauleistungen – mit amtlichem Pflichttext & USt-IdNr.-Prüfung.",
         category: "Steuerrecht & UStG",
         legalReference: "§ 13b UStG",
         shortDefinition:
@@ -427,7 +427,7 @@ export const LEXIKON_CATALOG: LexikonEntry[] = [
         title: "Ist-Versteuerung vs. Soll-Versteuerung (§ 16 & § 20 UStG) – Was spart mehr Liquidität?",
         metaTitle: "Ist-Versteuerung vs. Soll-Versteuerung (§ 20 UStG): Antrag",
         metaDescription:
-            "Soll-Versteuerung oder Ist-Versteuerung? Wann Sie die Umsatzsteuer erst nach Zahlungseingang ans Finanzamt abführen müssen (§ 20 UStG) und wer den Antrag…",
+            "Ist-Versteuerung vs. Soll-Versteuerung (§ 20 UStG): Wer Umsatzsteuer erst nach Zahlungseingang abführen darf, 800.000-€-Grenze & Antrag beim Finanzamt.",
         category: "Steuerrecht & UStG",
         legalReference: "§ 16 UStG & § 20 UStG",
         shortDefinition:
@@ -462,7 +462,7 @@ export const LEXIKON_CATALOG: LexikonEntry[] = [
         title: "Gutschrift vs. Stornorechnung – Warum der falsche Begriff Umsatzsteuer kostet",
         metaTitle: "Gutschrift vs. Stornorechnung (§ 14 UStG)",
         metaDescription:
-            "Was ist der Unterschied zwischen einer Gutschrift und einer Stornorechnung (Rechnungskorrektur)? Wann § 14c UStG droht und wie Sie fehlerhafte Rechnungen…",
+            "Unterschied zwischen Gutschrift und Stornorechnung (Rechnungskorrektur): Wann falscher Steuerausweis nach § 14c UStG droht und wie Sie Rechnungen korrigieren.",
         category: "Rechnungsrecht",
         legalReference: "§ 14 Abs. 2 S. 2 UStG & § 14c UStG",
         shortDefinition:
@@ -500,9 +500,9 @@ export const LEXIKON_CATALOG: LexikonEntry[] = [
         reviewed: "2026-11-06",
         term: "Leistungszeitraum & Lieferdatum",
         title: "Leistungszeitraum & Lieferdatum auf der Rechnung (§ 14 UStG & § 31 UStDV)",
-        metaTitle: "Leistungszeitraum & Lieferdatum Rechnung: Muster & § 14 UStG",
+        metaTitle: "Leistungszeitraum auf Rechnung: Pflicht, Muster & Ausnahmen",
         metaDescription:
-            "Leistungszeitraum & Lieferdatum auf der Rechnung (§ 14 UStG): Kopiervorlagen ('Leistungsdatum entspricht Rechnungsdatum', Monatsangabe § 31 UStDV) & Beispiele.",
+            "Leistungszeitraum & Lieferdatum richtig auf der Rechnung angeben (§ 14 UStG & § 31 UStDV): Sofort kopierbare Musterformulierungen, Monatsregel & E-Rechnung.",
         category: "Rechnungsrecht",
         legalReference: "§ 14 Abs. 4 Nr. 6 UStG & § 31 Abs. 4 UStDV",
         shortDefinition:
@@ -598,7 +598,7 @@ export const LEXIKON_CATALOG: LexikonEntry[] = [
         title: "Freiberufler (§ 18 EStG) vs. Gewerbe – Katalogberufe, Gewerbesteuer & Buchhaltung",
         metaTitle: "Freiberufler vs. Gewerbe (§ 18 EStG)",
         metaDescription:
-            "Bin ich Freiberufler (§ 18 EStG) oder Gewerbetreibender? Alle Katalogberufe, Vorteile bei Gewerbesteuer, IHK-Pflicht, Bilanzierungspflicht und…",
+            "Freiberufler (§ 18 EStG) oder Gewerbe? Katalogberufe, Befreiung von Gewerbesteuer & IHK-Beitrag, EÜR-Vorteile und Abgrenzung bei gemischten Tätigkeiten.",
         category: "Gründung & Praxis",
         legalReference: "§ 18 EStG & § 15 EStG",
         shortDefinition:
@@ -639,7 +639,7 @@ export const LEXIKON_CATALOG: LexikonEntry[] = [
         title: "XRechnung vs. ZUGFeRD – Welches E-Rechnungsformat ist das richtige für Sie?",
         metaTitle: "XRechnung vs. ZUGFeRD (EN 16931): Vergleich & Unterschiede",
         metaDescription:
-            "Was ist der Unterschied zwischen XRechnung und ZUGFeRD 2.2/2.3? Welches Format Sie für Behörden (Leitweg-ID) und B2B-Kunden brauchen – inkl.",
+            "XRechnung vs. ZUGFeRD 2.3 (EN 16931): Unterschiede zwischen reinem XML und Hybrid-PDF/A-3 sowie das passende Format für Behörden (Leitweg-ID) und B2B.",
         category: "E-Rechnung & GoBD",
         legalReference: "CEN EN 16931 & ERechV",
         shortDefinition:
@@ -676,7 +676,7 @@ export const LEXIKON_CATALOG: LexikonEntry[] = [
         title: "Zusammenfassende Meldung (ZM nach § 18a UStG) – Fristen & Pflichten bei EU-Rechnungen",
         metaTitle: "Zusammenfassende Meldung (ZM § 18a UStG): Fristen & ELSTER",
         metaDescription:
-            "Wer muss eine Zusammenfassende Meldung (ZM) abgeben? Alles zu § 18a UStG bei innergemeinschaftlichen Lieferungen und Reverse-Charge-Leistungen (§ 13b) ins…",
+            "Zusammenfassende Meldung (ZM nach § 18a UStG): Wer bei innergemeinschaftlichen Lieferungen und EU-Reverse-Charge melden muss, Abgabefristen & ELSTER.",
         category: "Steuerrecht & UStG",
         legalReference: "§ 18a UStG",
         shortDefinition:

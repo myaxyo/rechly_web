@@ -165,9 +165,9 @@ export const VORLAGEN_CATALOG: InvoiceTemplateDefinition[] = [
         badge: "0 % USt Reverse Charge",
         description:
             "Rechtssichere Vorlage für Bauleistungen zwischen Bauunternehmen nach § 13b Abs. 2 Nr. 4 UStG: Netto-Abrechnung mit amtlichem Pflichthinweis zur Steuerschuldnerschaft des Leistungsempfängers.",
-        metaTitle: "§ 13b UStG Rechnung Muster & Vorlage: Bauleistungen (PDF)",
+        metaTitle: "§ 13b UStG Rechnung Muster: Subunternehmer & Bau (PDF)",
         metaDescription:
-            "Kostenlose Rechnungsvorlage & Muster für § 13b UStG Bauleistungen (Subunternehmer): Netto-Rechnung mit Pflichttext zur Steuerschuldnerschaft sofort als PDF…",
+            "Kostenlose § 13b UStG Rechnungsvorlage & Muster für Subunternehmer und Bauleistungen: Netto-Rechnung mit amtlichem Reverse-Charge-Pflichttext sofort als PDF.",
         keywords: [
             "Rechnungsvorlage 13b Bauleistungen",
             "§ 13b UStG Rechnung Muster",
@@ -455,7 +455,7 @@ export const VORLAGEN_CATALOG: InvoiceTemplateDefinition[] = [
             "Spezial-Rechnungsvorlage für Fotografen, Videografen und Grafikdesigner: Richtige Unterscheidung zwischen 7 % USt (Nutzungsrechte) und 19 % USt (Auftragsproduktion / Event).",
         metaTitle: "Rechnungsvorlage Fotograf & Grafikdesigner: Muster (PDF)",
         metaDescription:
-            "Rechnungsvorlage für Fotografen, Videografen & Designer: 7 % Urheberrecht vs. 19 % Auftragsfotografie richtig ausweisen und Lizenzumfang rechtssicher…",
+            "Kostenlose Rechnungsvorlage für Fotografen, Videografen & Designer: 7 % Nutzungsrechte vs. 19 % Auftragsproduktion korrekt ausweisen und als PDF speichern.",
         keywords: [
             "Rechnungsvorlage Fotograf",
             "Fotograf Rechnung 7 oder 19 Prozent",
@@ -521,17 +521,17 @@ export const VORLAGEN_CATALOG: InvoiceTemplateDefinition[] = [
     },
     {
         slug: "reinigungsgewerbe",
-        lastModified: "2026-11-09",
-        title: "Rechnung für Reinigungsfirma: Muster & kostenlose Vorlage",
+        lastModified: "2026-12-04",
+        title: "Rechnung für Reinigungsfirma, Gebäudereinigung & Haushaltshilfe: Muster (PDF)",
         shortTitle: "Gebäudereinigung & Putzhilfe",
         eyebrow: "REINIGUNG & FACILITY MANAGEMENT",
         category: "Handwerk & Bau",
         badge: "Privat (§ 35a) & B2B (§ 13b)",
         description:
-            "Muster für Büroreinigung, Gebäudereinigung und selbstständige Haushaltshilfen: Trage Leistungen, Stunden und Material ein und erstelle eine Rechnung als PDF. Mit Hinweisen zu Umsatzsteuer und getrennten Arbeitskosten.",
-        metaTitle: "Reinigungsfirma Rechnung: Muster & Vorlage",
+            "Kostenloses Rechnungsmuster (PDF) für Reinigungsfirma, Büro- & Gebäudereinigung sowie selbstständige Haushaltshilfen: Arbeitsstunden, Anfahrt und Material sauber getrennt nach § 35a EStG oder § 13b UStG abrechnen.",
+        metaTitle: "Rechnung Reinigungsfirma, Gebäudereinigung & Putzhilfe (PDF)",
         metaDescription:
-            "Rechnung für Reinigungsfirma oder Haushaltshilfe erstellen: kostenloses Muster mit Stunden, Material und Leistungszeitraum.",
+            "Kostenlose Rechnungsvorlage & Muster (PDF) für Reinigungsfirma, Gebäudereinigung & selbstständige Haushaltshilfe – mit Arbeitslohn (§ 35a EStG) & § 13b UStG.",
         keywords: [
             "Rechnung Gebäudereinigung Muster",
             "Rechnung Reinigungsfirma Muster",
@@ -772,7 +772,7 @@ export const VORLAGEN_CATALOG: InvoiceTemplateDefinition[] = [
             "Rechnungsvorlage für Garten- und Landschaftsbau, Baumpflege, Winterdienst und Hausmeisterservice: Grünpflege, Arbeitsstunden, Grünschnitt-Entsorgung & § 35a EStG.",
         metaTitle: "Rechnungsvorlage Gartenbau & Hausmeister: Muster (PDF)",
         metaDescription:
-            "Kostenlose Rechnungsvorlage für Gartenbau (GaLaBau), Winterdienst & Hausmeisterservice: Arbeitslohn nach § 35a EStG, Pflanzen (7 % / 19 %) und Entsorgung…",
+            "Kostenlose Rechnungsvorlage für Gartenbau (GaLaBau), Winterdienst & Hausmeisterservice: Arbeitslohn nach § 35a EStG, Material & Entsorgung als PDF.",
         keywords: [
             "Rechnungsvorlage Gartenbau",
             "Rechnungsvorlage Hausmeisterservice",
@@ -851,7 +851,7 @@ export const VORLAGEN_CATALOG: InvoiceTemplateDefinition[] = [
             "Kostenlose Vorlage für eine Privatrechnung ohne Gewerbe: Gebrauchtwagen, Technik, Möbel oder einmalige Nachbarschafts-/Gefälligkeitsleistung rechtssicher mit Gewährleistungsausschluss abrechnen.",
         metaTitle: "Rechnung schreiben als Privatperson: Vorlage & Muster (PDF)",
         metaDescription:
-            "Privatrechnung ohne Gewerbe online erstellen: Vorlage für Privatverkauf an Firmen oder einmalige Leistungen – ohne Umsatzsteuer und mit…",
+            "Privatrechnung ohne Gewerbe kostenlos als PDF erstellen: Muster & Vorlage für Privatverkauf oder einmalige Leistung – ohne MwSt. mit Gewährleistungsausschluss.",
         keywords: [
             "Rechnung schreiben als Privatperson",
             "Privatrechnung Vorlage kostenlos",
