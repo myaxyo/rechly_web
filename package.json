@@ -1,6 +1,6 @@
 {
   "name": "rechly",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "main": "desktop/main.cjs",
   "description": "Open-source invoicing app for freelancers and small businesses.",
