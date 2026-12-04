@@ -1,4 +1,3 @@
-import { identifierSummary } from "./identifierSummary";
 /**
  * PDF generation with embedded Factur-X EN 16931 CII XML.
  * PDF/A-3b container; see docs/COMPLIANCE_VALIDATION.md for tested profiles.
@@ -10,6 +9,25 @@ import path from "node:path";
 import type { InvoiceWithDetails, UserCompany } from "@/types";
 import { isPdfSafeLogo } from "@/lib/companyLogo";
 import { formatServicePeriod } from "@/lib/invoiceForm";
+import {
+    parseEInvoiceData,
+    type DeliveryLocation,
+    type PartyIdentifier,
+} from "./identifiers";
+import {
+    generateXRechnungXML,
+    validateXRechnung,
+} from "./xrechnung";
+import {
+    ZUGFERD_BRAND_COLORS,
+    buildVectorQrRects,
+    computeTotalsLayout,
+    formatGermanAmount,
+    formatTaxRate,
+    resolveZugferdGirocodePayload,
+} from "./zugferdLayout";
+
+export { computeTotalsLayout, resolveZugferdGirocodePayload } from "./zugferdLayout";
 
 /** Decode a PDF-safe logo data URL to a Buffer for pdfkit. Returns null when unusable. */
 function logoToBuffer(dataUrl: unknown): Buffer | null {
@@ -22,22 +40,40 @@ function logoToBuffer(dataUrl: unknown): Buffer | null {
         return null;
     }
 }
-import {
-    generateXRechnungXML,
-    validateXRechnung,
-} from "./xrechnung";
-
-function formatAmount(n: number): string {    return new Intl.NumberFormat("de-DE", {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2,
-    }).format(n);
-}
 
 function formatDate(dateStr: string): string {
     if (!dateStr) return "";
     const [y, m, d] = dateStr.slice(0, 10).split("-");
     return `${d}.${m}.${y}`;
 }
+
+function formatPlainPartyIdentifier(
+    id: PartyIdentifier | undefined,
+    fallbackLabel: string,
+): string {
+    if (!id?.value) return "";
+    if (id.scheme === "0088") return `GLN: ${id.value}`;
+    return `${fallbackLabel}: ${id.value}`;
+}
+
+function formatPlainDeliveryLine(delivery: DeliveryLocation): string {
+    const cityLine = [delivery.postal_code, delivery.city].filter(Boolean).join(" ");
+    const addressParts = [
+        delivery.name,
+        delivery.street,
+        cityLine,
+        delivery.country && delivery.country !== "DE" ? delivery.country : "",
+    ].filter(Boolean);
+    const idText = delivery.identifier
+        ? ` (${formatPlainPartyIdentifier(delivery.identifier, "ID")})`
+        : "";
+    return `Lieferort: ${addressParts.join(", ")}${idText}`;
+}
+
+const PAGE_MARGIN_X = 50;
+const PAGE_TOP_Y = 45;
+const CONTENT_BOTTOM_Y = 738;
+const FOOTER_TOP_Y = 758;
 
 /**
  * Generate a PDF/A-3b document with embedded Factur-X XML.
@@ -55,140 +91,362 @@ export async function generateZUGFeRDPDF(
     const xml = generateXRechnungXML(invoice, company, "en16931");
     const xmlBuffer = Buffer.from(xml, "utf-8");
 
+    const invIdentifiers = parseEInvoiceData(invoice.e_invoice);
+    const compIdentifiers = parseEInvoiceData(company.e_invoice);
+    const sellerIdentifier =
+        invIdentifiers.seller_identifier || compIdentifiers.seller_identifier;
+    const buyerIdentifier =
+        invIdentifiers.buyer_identifier || compIdentifiers.buyer_identifier;
+    const deliveryLocation =
+        invIdentifiers.delivery || compIdentifiers.delivery;
+
     return new Promise((resolve, reject) => {
         const chunks: Buffer[] = [];
         const doc = new PDFDocument({
             subset: "PDF/A-3b",
             pdfVersion: "1.7",
-            font: path.join(process.cwd(), "public/fonts/liberation/LiberationSans-Regular.ttf"),
+            font: path.join(
+                process.cwd(),
+                "public/fonts/liberation/LiberationSans-Regular.ttf",
+            ),
             autoFirstPage: true,
             size: "A4",
-            margins: { top: 50, bottom: 50, left: 60, right: 60 },
+            margins: {
+                top: PAGE_TOP_Y,
+                bottom: 20,
+                left: PAGE_MARGIN_X,
+                right: PAGE_MARGIN_X,
+            },
         });
 
         doc.on("data", (chunk: Buffer) => chunks.push(chunk));
         doc.on("end", () => resolve(Buffer.concat(chunks)));
         doc.on("error", reject);
-        doc.registerFont("Invoice-Regular", path.join(process.cwd(), "public/fonts/liberation/LiberationSans-Regular.ttf"));
-        doc.registerFont("Invoice-Bold", path.join(process.cwd(), "public/fonts/liberation/LiberationSans-Bold.ttf"));
+        doc.registerFont(
+            "Invoice-Regular",
+            path.join(
+                process.cwd(),
+                "public/fonts/liberation/LiberationSans-Regular.ttf",
+            ),
+        );
+        doc.registerFont(
+            "Invoice-Bold",
+            path.join(
+                process.cwd(),
+                "public/fonts/liberation/LiberationSans-Bold.ttf",
+            ),
+        );
 
         const client = invoice.client!;
-        const pageWidth = doc.page.width - 120; // margins
+        const pageWidth = doc.page.width - PAGE_MARGIN_X * 2;
+        const rightEdge = PAGE_MARGIN_X + pageWidth;
+        const C = ZUGFERD_BRAND_COLORS;
 
-        // Header
-        doc.fontSize(20).font("Invoice-Bold").text(company.name, 60, 50);
+        const drawFooter = () => {
+            doc.fillColor(C.borderMedium)
+                .rect(PAGE_MARGIN_X, FOOTER_TOP_Y, pageWidth, 1)
+                .fill();
+
+            const colWidth = Math.floor((pageWidth - 24) / 3);
+            const col1X = PAGE_MARGIN_X;
+            const col2X = PAGE_MARGIN_X + colWidth + 12;
+            const col3X = PAGE_MARGIN_X + (colWidth + 12) * 2;
+            const labelY = FOOTER_TOP_Y + 8;
+            const bodyY = labelY + 11;
+
+            const contactLines = [
+                company.email,
+                company.phone,
+                company.website,
+            ]
+                .filter(Boolean)
+                .join("\n");
+
+            const bankLines = [
+                company.bank_name,
+                company.bank_iban ? `IBAN: ${company.bank_iban}` : "",
+                company.bank_bic ? `BIC: ${company.bank_bic}` : "",
+            ]
+                .filter(Boolean)
+                .join("\n");
+
+            const taxLines = [
+                company.vat_id ? `USt-IdNr.: ${company.vat_id}` : "",
+                company.tax_number ? `St.-Nr.: ${company.tax_number}` : "",
+                company.managing_directors
+                    ? `GF: ${company.managing_directors}`
+                    : "",
+            ]
+                .filter(Boolean)
+                .join("\n");
+
+            doc.font("Invoice-Bold").fontSize(7.5).fillColor(C.textMuted);
+            doc.text("Kontakt", col1X, labelY, { width: colWidth, lineBreak: false });
+            doc.text("Bankverbindung", col2X, labelY, { width: colWidth, lineBreak: false });
+            doc.text("Steuerdaten", col3X, labelY, { width: colWidth, lineBreak: false });
+
+            doc.font("Invoice-Regular").fontSize(7.5).fillColor(C.textSecondary);
+            if (contactLines) {
+                doc.text(contactLines, col1X, bodyY, { width: colWidth, height: 42 });
+            }
+            if (bankLines) {
+                doc.text(bankLines, col2X, bodyY, { width: colWidth, height: 42 });
+            }
+            if (taxLines) {
+                doc.text(taxLines, col3X, bodyY, { width: colWidth, height: 42 });
+            }
+        };
+
+        const startNewPage = (): number => {
+            doc.addPage();
+            drawFooter();
+            return PAGE_TOP_Y;
+        };
+
+        // Footer on first page
+        drawFooter();
+
+        // ── Header ──────────────────────────────────────────────────────────
+        const leftHeaderWidth = 265;
+        let leftHeaderY = PAGE_TOP_Y;
+
+        doc.font("Invoice-Bold").fontSize(16).fillColor(C.text);
+        doc.text(company.name, PAGE_MARGIN_X, leftHeaderY, {
+            width: leftHeaderWidth,
+        });
+        leftHeaderY +=
+            doc.heightOfString(company.name, { width: leftHeaderWidth }) + 4;
+
+        doc.font("Invoice-Regular").fontSize(9).fillColor(C.textMuted);
+        const companyHeaderLines = [
+            company.address_line1,
+            company.address_line2,
+            `${company.postal_code || ""} ${company.city || ""}`.trim(),
+            company.country && company.country !== "DE" ? company.country : "",
+            formatPlainPartyIdentifier(sellerIdentifier, "Verkäufer-ID"),
+        ].filter(Boolean) as string[];
+        for (const line of companyHeaderLines) {
+            doc.text(line, PAGE_MARGIN_X, leftHeaderY, { width: leftHeaderWidth });
+            leftHeaderY +=
+                doc.heightOfString(line, { width: leftHeaderWidth }) + 2;
+        }
+
+        const rightHeaderX = rightEdge - 210;
+        const rightHeaderWidth = 210;
+        let rightHeaderY = PAGE_TOP_Y;
+
         // Company logo top-right (PNG/JPEG only; failures must never break the compliant PDF).
         try {
-            const logo = company.logo_base64 ? logoToBuffer(company.logo_base64) : null;
-            if (logo) doc.image(logo, 535 - 110, 45, { fit: [110, 55], align: "right" });
+            const logo = company.logo_base64
+                ? logoToBuffer(company.logo_base64)
+                : null;
+            if (logo) {
+                doc.image(logo, rightEdge - 105, rightHeaderY, {
+                    fit: [105, 48],
+                    align: "right",
+                });
+                rightHeaderY += 54;
+            }
         } catch {
             // Skip unreadable logos silently.
         }
-        doc.fontSize(9).font("Invoice-Regular").fillColor("#666666");
-        const companyLine = [
-            company.address_line1,
-            company.postal_code,
-            company.city,
-            company.country || "Deutschland",
-        ]
-            .filter(Boolean)
-            .join(", ");
-        doc.text(companyLine, 60, 75);
-        if (company.email) doc.text(company.email, 60, 90);
-        if (company.vat_id) doc.text(`USt-IdNr.: ${company.vat_id}`, 60, 105);
-        else if (company.tax_number)
-            doc.text(`Steuernummer: ${company.tax_number}`, 60, 105);
 
-        // Invoice label
-        doc.fillColor("#000000").fontSize(16).font("Invoice-Bold");
         const title =
             invoice.correction_type === "credit_note"
                 ? "GUTSCHRIFT"
                 : invoice.correction_type === "correction"
                   ? "KORREKTURRECHNUNG"
                   : "RECHNUNG";
-        doc.text(title, 60, 150);
+        doc.font("Invoice-Bold").fontSize(20).fillColor(C.primary);
+        doc.text(title, rightHeaderX, rightHeaderY, {
+            width: rightHeaderWidth,
+            align: "right",
+        });
+        rightHeaderY +=
+            doc.heightOfString(title, { width: rightHeaderWidth }) + 3;
 
-        // Billing info columns
-        doc.fontSize(9).font("Invoice-Regular");
+        doc.font("Invoice-Regular").fontSize(11).fillColor(C.textMuted);
+        doc.text(invoice.invoice_number, rightHeaderX, rightHeaderY, {
+            width: rightHeaderWidth,
+            align: "right",
+        });
+        rightHeaderY +=
+            doc.heightOfString(invoice.invoice_number, {
+                width: rightHeaderWidth,
+            }) + 2;
 
-        // Left: recipient
-        doc.fillColor("#666666").text("An:", 60, 190);
-        doc.fillColor("#000000")
-            .font("Invoice-Bold")
-            .text(client.name, 60, 205);
-        doc.font("Invoice-Regular");
-        if (client.address_line1) doc.text(client.address_line1, 60, 220);
-        if (client.address_line2) doc.text(client.address_line2, 60, 235);
-        const clientCity =
-            `${client.postal_code || ""} ${client.city || ""}`.trim();
-        doc.text(clientCity, 60, client.address_line2 ? 250 : 235);
-        doc.text(
-            client.country || "Deutschland",
-            60,
-            client.address_line2 ? 265 : 250,
-        );
+        let cursorY = Math.max(leftHeaderY, rightHeaderY) + 14;
+        doc.fillColor(C.borderMedium)
+            .rect(PAGE_MARGIN_X, cursorY, pageWidth, 1)
+            .fill();
+        cursorY += 16;
 
-        // Right: invoice details
-        const rightX = 340;
-        let rightY = 190;
+        // ── Sender line, Recipient & Invoice Meta Block ─────────────────────
+        const recipientWidth = 240;
+        let leftAddrY = cursorY;
+
+        const senderReturnLine = [
+            company.name,
+            company.address_line1,
+            `${company.postal_code || ""} ${company.city || ""}`.trim(),
+        ]
+            .filter(Boolean)
+            .join(" · ");
+        doc.font("Invoice-Regular").fontSize(7.5).fillColor(C.textMuted);
+        doc.text(senderReturnLine, PAGE_MARGIN_X, leftAddrY, {
+            width: recipientWidth,
+        });
+        leftAddrY +=
+            doc.heightOfString(senderReturnLine, { width: recipientWidth }) + 3;
+        doc.fillColor(C.borderMedium)
+            .rect(PAGE_MARGIN_X, leftAddrY, recipientWidth, 0.75)
+            .fill();
+        leftAddrY += 7;
+
+        doc.font("Invoice-Bold").fontSize(8).fillColor(C.textMuted);
+        doc.text("EMPFÄNGER", PAGE_MARGIN_X, leftAddrY, { width: recipientWidth });
+        leftAddrY += 12;
+
+        doc.font("Invoice-Bold").fontSize(11).fillColor(C.text);
+        doc.text(client.name, PAGE_MARGIN_X, leftAddrY, { width: recipientWidth });
+        leftAddrY +=
+            doc.heightOfString(client.name, { width: recipientWidth }) + 3;
+
+        doc.font("Invoice-Regular").fontSize(9.5).fillColor(C.textSecondary);
+        const clientLines = [
+            client.address_line1,
+            client.address_line2,
+            `${client.postal_code || ""} ${client.city || ""}`.trim(),
+            client.country && client.country !== "DE" ? client.country : "",
+            client.email,
+            client.vat_id ? `USt-IdNr.: ${client.vat_id}` : "",
+            formatPlainPartyIdentifier(buyerIdentifier, "Kunden-ID"),
+        ].filter(Boolean) as string[];
+        for (const line of clientLines) {
+            doc.text(line, PAGE_MARGIN_X, leftAddrY, { width: recipientWidth });
+            leftAddrY +=
+                doc.heightOfString(line, { width: recipientWidth }) + 2;
+        }
+
+        // Right column: metadata
+        const metaX = 318;
+        const metaLabelWidth = 102;
+        const metaValueX = metaX + metaLabelWidth + 6;
+        const metaValueWidth = rightEdge - metaValueX;
+        let rightMetaY = cursorY;
+
+        doc.font("Invoice-Bold").fontSize(8).fillColor(C.textMuted);
+        doc.text("RECHNUNGSDATEN", metaX, rightMetaY, {
+            width: rightEdge - metaX,
+        });
+        rightMetaY += 14;
+
         const addDetail = (label: string, value: string) => {
-            const valueWidth = doc.page.width - 60 - (rightX + 100);
-            const height = Math.max(15, doc.heightOfString(value, { width: valueWidth }) + 4);
-            doc.fillColor("#666666").text(label, rightX, rightY, { width: 95 });
-            doc.fillColor("#000000").text(value, rightX + 100, rightY, { width: valueWidth });
-            rightY += height;
+            doc.font("Invoice-Regular").fontSize(9);
+            const labelH = doc.heightOfString(label, { width: metaLabelWidth });
+            doc.font("Invoice-Bold").fontSize(9);
+            const valueH = doc.heightOfString(value, { width: metaValueWidth });
+            const rowH = Math.max(labelH, valueH, doc.currentLineHeight()) + 4;
+
+            doc.font("Invoice-Regular")
+                .fontSize(9)
+                .fillColor(C.textMuted)
+                .text(label, metaX, rightMetaY, { width: metaLabelWidth });
+            doc.font("Invoice-Bold")
+                .fontSize(9)
+                .fillColor(C.text)
+                .text(value, metaValueX, rightMetaY, {
+                    width: metaValueWidth,
+                    align: "right",
+                });
+            rightMetaY += rowH;
         };
+
         addDetail("Rechnungsnummer:", invoice.invoice_number);
-        addDetail("Datum:", formatDate(invoice.issue_date));
-        if (invoice.due_date)
-            addDetail("Fällig:", formatDate(invoice.due_date));
+        addDetail("Rechnungsdatum:", formatDate(invoice.issue_date));
+        if (invoice.due_date) {
+            addDetail("Fälligkeitsdatum:", formatDate(invoice.due_date));
+        }
         const servicePeriod = formatServicePeriod(
             invoice.delivery_date_start,
             invoice.delivery_date_end,
             invoice.delivery_date,
         );
         if (servicePeriod) addDetail("Leistungszeitraum:", servicePeriod);
+        if (invoice.purchase_order_ref?.trim()) {
+            addDetail("Bestellnummer:", invoice.purchase_order_ref.trim());
+        }
         if (client.leitweg_id) addDetail("Leitweg-ID:", client.leitweg_id);
+        addDetail("Währung:", "EUR");
 
-        // Line items table
-        const tableY = Math.max(320, rightY + 25);
-        const colPositions = {
-            desc: 60,
-            qty: 310,
-            price: 380,
-            vat: 450,
-            total: 490,
+        cursorY = Math.max(leftAddrY, rightMetaY) + 14;
+
+        // Optional delivery location (plain GLN, no 0088 or BT-71 prefixes)
+        if (deliveryLocation) {
+            const deliveryText = formatPlainDeliveryLine(deliveryLocation);
+            doc.font("Invoice-Regular").fontSize(8.5);
+            const deliveryHeight = doc.heightOfString(deliveryText, {
+                width: pageWidth - 16,
+            });
+            const boxHeight = deliveryHeight + 12;
+            doc.fillColor(C.notesBg)
+                .rect(PAGE_MARGIN_X, cursorY, pageWidth, boxHeight)
+                .fill();
+            doc.fillColor(C.textSecondary).text(
+                deliveryText,
+                PAGE_MARGIN_X + 8,
+                cursorY + 6,
+                { width: pageWidth - 16 },
+            );
+            cursorY += boxHeight + 12;
+        }
+
+        // ── Line Items Table ────────────────────────────────────────────────
+        const col = {
+            desc: { x: PAGE_MARGIN_X + 4, width: 222 },
+            qty: { x: PAGE_MARGIN_X + 230, width: 64 },
+            price: { x: PAGE_MARGIN_X + 298, width: 68 },
+            vat: { x: PAGE_MARGIN_X + 370, width: 42 },
+            total: { x: PAGE_MARGIN_X + 416, width: pageWidth - 420 },
         };
 
-        // Table header
-        doc.fillColor("#f0f0f0")
-            .rect(60, tableY - 5, pageWidth, 20)
-            .fill();
-        doc.fillColor("#000000").font("Invoice-Bold").fontSize(9);
-        doc.text("Beschreibung", colPositions.desc, tableY);
-        doc.text("Menge", colPositions.qty, tableY, {
-            align: "right",
-            width: 60,
-        });
-        doc.text("Einzelpreis", colPositions.price, tableY, {
-            align: "right",
-            width: 60,
-        });
-        doc.text("MwSt.", colPositions.vat, tableY, {
-            align: "right",
-            width: 40,
-        });
-        doc.text("Gesamt", colPositions.total, tableY, {
-            align: "right",
-            width: 60,
-        });
+        const drawTableHeader = (atY: number): number => {
+            doc.fillColor(C.tableHeaderBg)
+                .rect(PAGE_MARGIN_X, atY, pageWidth, 22)
+                .fill();
+            doc.fillColor(C.borderMedium)
+                .rect(PAGE_MARGIN_X, atY + 22, pageWidth, 1)
+                .fill();
+            doc.font("Invoice-Bold").fontSize(8.5).fillColor(C.textMuted);
+            const textY = atY + 6;
+            doc.text("Beschreibung", col.desc.x, textY, { width: col.desc.width });
+            doc.text("Menge", col.qty.x, textY, {
+                width: col.qty.width,
+                align: "right",
+            });
+            doc.text("Einzelpreis", col.price.x, textY, {
+                width: col.price.width,
+                align: "right",
+            });
+            doc.text("MwSt.", col.vat.x, textY, {
+                width: col.vat.width,
+                align: "right",
+            });
+            doc.text("Gesamt", col.total.x, textY, {
+                width: col.total.width,
+                align: "right",
+            });
+            return atY + 29;
+        };
 
-        let itemY = tableY + 25;
-        doc.font("Invoice-Regular").fontSize(9);
+        if (cursorY + 55 > CONTENT_BOTTOM_Y) {
+            cursorY = startNewPage();
+        }
+        let itemY = drawTableHeader(cursorY);
 
         for (const item of invoice.items) {
-            const netUnitPrice = item.price * (1 - (item.discount_percent || 0) / 100);
+            const netUnitPrice =
+                item.price * (1 - (item.discount_percent || 0) / 100);
             const itemPeriod = formatServicePeriod(
                 item.service_date_start,
                 item.service_date_end,
@@ -197,112 +455,190 @@ export async function generateZUGFeRDPDF(
                 item.description,
                 item.gtin ? `GTIN: ${item.gtin}` : "",
                 itemPeriod ? `Leistungszeitraum: ${itemPeriod}` : "",
-                item.discount_percent ? `Rabatt: ${item.discount_percent}% (im Einzelpreis enthalten)` : "",
-            ].filter(Boolean).join("\n");
+                item.discount_percent
+                    ? `Rabatt: ${item.discount_percent}% (im Einzelpreis enthalten)`
+                    : "",
+            ]
+                .filter(Boolean)
+                .join("\n");
             const lineNet =
                 item.quantity *
                 item.price *
                 (1 - (item.discount_percent || 0) / 100);
             const lineGross = lineNet * (1 + item.tax_rate_percent / 100);
 
-            if (itemY > 700) {
-                doc.addPage();
-                itemY = 60;
+            doc.font("Invoice-Regular").fontSize(9);
+            const descHeight = doc.heightOfString(description, {
+                width: col.desc.width,
+            });
+            const rowContentHeight = Math.max(descHeight, doc.currentLineHeight());
+            const rowStep = rowContentHeight + 10;
+
+            if (itemY + rowStep > CONTENT_BOTTOM_Y) {
+                itemY = startNewPage();
+                itemY = drawTableHeader(itemY);
             }
 
-            doc.fillColor("#000000").text(
-                description,
-                colPositions.desc,
-                itemY,
-                { width: 240 },
-            );
-            const descHeight = doc.heightOfString(description, {
-                width: 240,
-            });
+            doc.font("Invoice-Regular").fontSize(9).fillColor(C.text);
+            doc.text(description, col.desc.x, itemY, { width: col.desc.width });
             doc.text(
                 `${item.quantity} ${item.unit_of_measure}`,
-                colPositions.qty,
+                col.qty.x,
                 itemY,
-                { align: "right", width: 60 },
+                { width: col.qty.width, align: "right" },
             );
             doc.text(
-                `€ ${formatAmount(netUnitPrice)}`,
-                colPositions.price,
+                `€ ${formatGermanAmount(netUnitPrice)}`,
+                col.price.x,
                 itemY,
-                { align: "right", width: 60 },
+                { width: col.price.width, align: "right" },
             );
-            doc.text(`${item.tax_rate_percent}%`, colPositions.vat, itemY, {
+            doc.text(`${formatTaxRate(item.tax_rate_percent)}%`, col.vat.x, itemY, {
+                width: col.vat.width,
                 align: "right",
-                width: 40,
             });
             doc.text(
-                `€ ${formatAmount(lineGross)}`,
-                colPositions.total,
+                `€ ${formatGermanAmount(lineGross)}`,
+                col.total.x,
                 itemY,
-                { align: "right", width: 60 },
+                { width: col.total.width, align: "right" },
             );
 
-            itemY += Math.max(descHeight, 18) + 4;
+            itemY += rowStep;
 
-            // Divider line
-            doc.fillColor("#e0e0e0")
-                .rect(60, itemY - 2, pageWidth, 1)
+            // Row separator strictly below text content
+            doc.fillColor(C.borderLight)
+                .rect(PAGE_MARGIN_X, itemY - 4, pageWidth, 1)
                 .fill();
         }
 
-        // Totals
-        const totalsX = 380;
-        let totalsY = itemY + 15;
-        if (totalsY > 700) {
-            doc.addPage();
-            totalsY = 60;
+        // ── Totals Block (strict height-driven layout; zero overlap) ────────
+        const totalsWidth = 225;
+        const totalsX = rightEdge - totalsWidth;
+        const totalsLabelWidth = 125;
+        const totalsValueX = totalsX + totalsLabelWidth + 5;
+        const totalsValueWidth = totalsWidth - totalsLabelWidth - 5;
+
+        const totalsLayout = computeTotalsLayout({
+            startY: itemY + 14,
+            pageBottomY: CONTENT_BOTTOM_Y,
+            newPageStartY: PAGE_TOP_Y + 8,
+            subtotal: invoice.subtotal,
+            totalVat: invoice.total_vat,
+            totalGross: invoice.total_gross,
+            items: invoice.items,
+            isSmallBusiness: company.is_small_business,
+            measureRowHeight: (label, value, font, fontSize) => {
+                doc.font(font === "bold" ? "Invoice-Bold" : "Invoice-Regular").fontSize(fontSize);
+                return Math.max(
+                    doc.heightOfString(label, { width: totalsLabelWidth }),
+                    doc.heightOfString(value, { width: totalsValueWidth }),
+                    doc.currentLineHeight(),
+                );
+            },
+        });
+
+        if (totalsLayout.pageBreakBefore) {
+            startNewPage();
         }
 
-        doc.fillColor("#000000").font("Invoice-Regular").fontSize(9);
-        doc.text("Nettobetrag:", totalsX, totalsY);
-        doc.text(
-            `€ ${formatAmount(invoice.subtotal)}`,
-            totalsX + 120,
-            totalsY,
-            { align: "right", width: 55 },
-        );
-        totalsY += 15;
-        doc.text("MwSt. gesamt:", totalsX, totalsY);
-        doc.text(
-            `€ ${formatAmount(invoice.total_vat)}`,
-            totalsX + 120,
-            totalsY,
-            { align: "right", width: 55 },
-        );
-        totalsY += 5;
-        doc.fillColor("#e0e0e0").rect(totalsX, totalsY, 175, 1).fill();
-        totalsY += 8;
-        doc.fillColor("#000000").font("Invoice-Bold").fontSize(12);
-        doc.text("Gesamtbetrag:", totalsX, totalsY);
-        doc.text(
-            `€ ${formatAmount(invoice.total_gross)}`,
-            totalsX + 110,
-            totalsY,
-            { align: "right", width: 65 },
-        );
-        totalsY += 28;
+        for (const row of totalsLayout.rows) {
+            doc.font("Invoice-Regular")
+                .fontSize(row.fontSize)
+                .fillColor(C.textSecondary)
+                .text(row.label, totalsX, row.y, {
+                    width: totalsLabelWidth,
+                    align: "right",
+                });
+            doc.font("Invoice-Regular")
+                .fontSize(row.fontSize)
+                .fillColor(C.text)
+                .text(row.value, totalsValueX, row.y, {
+                    width: totalsValueWidth,
+                    align: "right",
+                });
+        }
+
+        // Brand accent divider strictly below all VAT rows
+        doc.fillColor(C.primary)
+            .rect(totalsX, totalsLayout.dividerY, totalsWidth, totalsLayout.dividerHeight)
+            .fill();
+
+        // Grand total strictly below divider
+        doc.font("Invoice-Bold")
+            .fontSize(totalsLayout.grandTotal.fontSize)
+            .fillColor(C.text)
+            .text(totalsLayout.grandTotal.label, totalsX, totalsLayout.grandTotal.y, {
+                width: totalsLabelWidth,
+                align: "right",
+            });
+        doc.font("Invoice-Bold")
+            .fontSize(totalsLayout.grandTotal.fontSize)
+            .fillColor(C.primary)
+            .text(
+                totalsLayout.grandTotal.value,
+                totalsValueX,
+                totalsLayout.grandTotal.y,
+                {
+                    width: totalsValueWidth,
+                    align: "right",
+                },
+            );
+
+        let sectionY = totalsLayout.endY;
+
+        const ensureSpace = (neededHeight: number) => {
+            if (sectionY + neededHeight > CONTENT_BOTTOM_Y) {
+                sectionY = startNewPage();
+            }
+        };
 
         const appendSection = (heading: string | null, body: string) => {
             doc.font("Invoice-Regular").fontSize(9);
-            const needed = (heading ? 15 : 0) + doc.heightOfString(body, { width: pageWidth }) + 12;
-            if (totalsY + needed > 760) {
-                doc.addPage();
-                totalsY = 60;
-            }
+            const bodyHeight = doc.heightOfString(body, { width: pageWidth });
+            const headingHeight = heading ? 14 : 0;
+            ensureSpace(headingHeight + bodyHeight + 12);
+
             if (heading) {
-                doc.fillColor("#000000").font("Invoice-Bold").fontSize(9).text(heading, 60, totalsY);
-                totalsY += 14;
+                doc.font("Invoice-Bold")
+                    .fontSize(9)
+                    .fillColor(C.text)
+                    .text(heading, PAGE_MARGIN_X, sectionY, { width: pageWidth });
+                sectionY += 13;
             }
-            doc.fillColor("#333333").font("Invoice-Regular").fontSize(9).text(body, 60, totalsY, {
-                width: pageWidth,
-            });
-            totalsY += doc.heightOfString(body, { width: pageWidth }) + 12;
+            doc.font("Invoice-Regular")
+                .fontSize(9)
+                .fillColor(C.textSecondary)
+                .text(body, PAGE_MARGIN_X, sectionY, { width: pageWidth });
+            sectionY += bodyHeight + 10;
         };
+
+        // Notes in subtle shaded card (matching React PDF)
+        if (invoice.notes) {
+            doc.font("Invoice-Regular").fontSize(9);
+            const notesBodyHeight = doc.heightOfString(invoice.notes, {
+                width: pageWidth - 20,
+            });
+            const boxHeight = 14 + notesBodyHeight + 16;
+            ensureSpace(boxHeight + 10);
+
+            doc.fillColor(C.notesBg)
+                .rect(PAGE_MARGIN_X, sectionY, pageWidth, boxHeight)
+                .fill();
+            doc.font("Invoice-Bold")
+                .fontSize(9)
+                .fillColor(C.text)
+                .text("Notizen", PAGE_MARGIN_X + 10, sectionY + 8, {
+                    width: pageWidth - 20,
+                });
+            doc.font("Invoice-Regular")
+                .fontSize(9)
+                .fillColor(C.textSecondary)
+                .text(invoice.notes, PAGE_MARGIN_X + 10, sectionY + 22, {
+                    width: pageWidth - 20,
+                });
+            sectionY += boxHeight + 12;
+        }
 
         if (company.is_small_business) {
             appendSection(
@@ -316,33 +652,87 @@ export async function generateZUGFeRDPDF(
             );
         }
 
-        if (invoice.payment_terms) {
-            appendSection("Zahlungsbedingungen:", invoice.payment_terms);
+        const paymentTermsText =
+            invoice.payment_terms ||
+            (typeof company.payment_terms_default === "string"
+                ? company.payment_terms_default
+                : "");
+        if (paymentTermsText) {
+            appendSection("Zahlungsbedingungen:", paymentTermsText);
         }
 
-        if (invoice.notes) {
-            appendSection("Notizen:", invoice.notes);
+        // ── GiroCode (vector QR, PDF/A-3b safe) + Bank Details ──────────────
+        const girocodePayload = resolveZugferdGirocodePayload(invoice, company);
+        const bankSummary = company.bank_iban
+            ? [
+                  company.bank_name ? `Bank: ${company.bank_name}` : "",
+                  `IBAN: ${company.bank_iban}`,
+                  company.bank_bic ? `BIC: ${company.bank_bic}` : "",
+                  `Verwendungszweck: ${invoice.invoice_number}`,
+              ]
+                  .filter(Boolean)
+                  .join("  |  ")
+            : "";
+
+        if (girocodePayload) {
+            const qrSize = 68;
+            const qrTextX = PAGE_MARGIN_X + qrSize + 12;
+            const qrTextWidth = pageWidth - qrSize - 12;
+            const qrSubtext =
+                "QR-Code mit Ihrer Banking-App scannen – Empfänger, Betrag und Verwendungszweck werden automatisch übernommen.";
+
+            doc.font("Invoice-Regular").fontSize(8);
+            const subtextHeight = doc.heightOfString(qrSubtext, {
+                width: qrTextWidth,
+            });
+            const bankHeight = bankSummary
+                ? doc.heightOfString(bankSummary, { width: qrTextWidth }) + 6
+                : 0;
+            const blockHeight = Math.max(qrSize, 13 + subtextHeight + bankHeight) + 12;
+            ensureSpace(blockHeight);
+
+            const qrY = sectionY;
+            // Solid white background + vector black QR modules (no transparency/SMask)
+            doc.fillColor("#ffffff")
+                .rect(PAGE_MARGIN_X, qrY, qrSize, qrSize)
+                .fill();
+            const qrLayout = buildVectorQrRects(
+                girocodePayload,
+                PAGE_MARGIN_X,
+                qrY,
+                qrSize,
+                2,
+            );
+            doc.fillColor(C.text);
+            for (const r of qrLayout.rects) {
+                doc.rect(r.x, r.y, r.width, r.height).fill();
+            }
+
+            let textY = qrY + 2;
+            doc.font("Invoice-Bold")
+                .fontSize(8.5)
+                .fillColor(C.text)
+                .text("Bequem bezahlen mit GiroCode", qrTextX, textY, {
+                    width: qrTextWidth,
+                });
+            textY += 13;
+            doc.font("Invoice-Regular")
+                .fontSize(8)
+                .fillColor(C.textMuted)
+                .text(qrSubtext, qrTextX, textY, { width: qrTextWidth });
+            textY += subtextHeight + 6;
+            if (bankSummary) {
+                doc.font("Invoice-Regular")
+                    .fontSize(8)
+                    .fillColor(C.textSecondary)
+                    .text(bankSummary, qrTextX, textY, { width: qrTextWidth });
+            }
+
+            sectionY += blockHeight;
+        } else if (bankSummary) {
+            appendSection("Bankverbindung:", bankSummary);
         }
 
-        if (company.bank_iban) {
-            const bankLines = [
-                company.bank_name ? `Bank: ${company.bank_name}` : "",
-                `IBAN: ${company.bank_iban}`,
-                company.bank_bic ? `BIC: ${company.bank_bic}` : "",
-                `Verwendungszweck: ${invoice.invoice_number}`,
-            ]
-                .filter(Boolean)
-                .join("  |  ");
-            appendSection("Bankverbindung:", bankLines);
-        }
-
-        // Print the same immutable identifiers and delivery address as the XML.
-        const identifiers = identifierSummary(invoice.e_invoice);
-        if (identifiers) {
-            doc.addPage();
-            doc.font("Invoice-Bold").fontSize(12).text("E-Rechnungsangaben / E-invoice details", 60, 50);
-            doc.font("Invoice-Regular").fontSize(9).text(identifiers, 60, 80, { width: pageWidth });
-        }
         // PDFKit adds the PDF/A identification and ICC output intent. Declare the
         // Factur-X extension schema as well as its values in the XMP packet.
         const properties = [
@@ -364,10 +754,14 @@ export async function generateZUGFeRDPDF(
     <pdfaSchema:schema>Factur-X PDF/A Extension Schema</pdfaSchema:schema>
     <pdfaSchema:namespaceURI>urn:factur-x:pdfa:CrossIndustryDocument:invoice:1p0#</pdfaSchema:namespaceURI>
     <pdfaSchema:prefix>fx</pdfaSchema:prefix>
-    <pdfaSchema:property><rdf:Seq>${properties.map(([name, description]) => `
+    <pdfaSchema:property><rdf:Seq>${properties
+        .map(
+            ([name, description]) => `
       <rdf:li rdf:parseType="Resource"><pdfaProperty:name>${name}</pdfaProperty:name>
         <pdfaProperty:valueType>Text</pdfaProperty:valueType><pdfaProperty:category>external</pdfaProperty:category>
-        <pdfaProperty:description>${description}</pdfaProperty:description></rdf:li>`).join("")}
+        <pdfaProperty:description>${description}</pdfaProperty:description></rdf:li>`,
+        )
+        .join("")}
     </rdf:Seq></pdfaSchema:property>
   </rdf:li></rdf:Bag></pdfaExtension:schemas>
 </rdf:Description>`);
