@@ -547,6 +547,8 @@ export const en = {
         "invoiceCreate.noItems": "No items added",
         "invoiceCreate.addItemsHint": "Add products or services to the invoice",
         "invoiceCreate.invoiceNumber": "Invoice Number",
+        "invoiceCreate.purchaseOrderRef": "Purchase Order Number (optional)",
+        "invoiceCreate.purchaseOrderRefPlaceholder": "e.g. PO-2026-1042",
         "invoiceCreate.invoiceDate": "Invoice Date",
         "invoiceCreate.notes": "Notes",
         "invoiceCreate.notesPlaceholder":
@@ -632,6 +634,7 @@ export const en = {
         "invoiceDetail.saveAsTemplate": "Save as template",
         "invoiceDetail.saveAsTemplateTitle": "Save as invoice template",
         "invoiceDetail.servicePeriod": "Service period",
+        "invoiceDetail.purchaseOrderRef": "Purchase Order No.",
 
         // Invoice PDF page
         "invoicePdf.loadError": "Error loading invoice",
@@ -646,6 +649,7 @@ export const en = {
         "invoicePdf.unknown": "Unknown",
         "invoicePdf.invoiceDate": "Invoice Date",
         "invoicePdf.dueDate": "Due Date",
+        "invoicePdf.purchaseOrderRef": "Purchase Order No.",
         "invoicePdf.currency": "Currency",
         "invoicePdf.description": "Description",
         "invoicePdf.quantity": "Qty",
@@ -843,6 +847,8 @@ export const en = {
         "offerCreate.createAnother": "Create Another",
         "offerCreate.saveError": "Error creating offer",
         "offerCreate.paymentTerms": "Payment Terms",
+        "offerCreate.purchaseOrderRef": "Purchase Order / Reference (optional)",
+        "offerCreate.purchaseOrderRefPlaceholder": "e.g. PO-2026-1042",
 
         // Recurring invoices page
         "recurring.title": "Recurring Invoices",

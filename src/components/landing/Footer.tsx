@@ -42,7 +42,7 @@ export default function Footer() {
                 { href: "/kleinunternehmer-rechnung", label: l("Kleinunternehmer-Rechnung (§ 19 UStG)", "Small-business invoice (§ 19 UStG)") },
                 { href: "/rechnungssoftware-fuer-freelancer", label: l("Rechnungssoftware für Freelancer", "Invoicing software for freelancers") },
                 { href: "/rechnung-fuer-kleinunternehmer-erstellen", label: l("Rechnung für Kleinunternehmer erstellen", "Create a small-business invoice") },
-                { href: "/kostenlose-rechnungssoftware", label: l("Kostenlose Rechnungssoftware im Vergleich", "Free invoicing software compared") },
+                { href: "/kostenlose-rechnungssoftware", label: l("Kostenlose Rechnungssoftware (Vollversion)", "Free invoicing software (full version)") },
             ],
         },
         {

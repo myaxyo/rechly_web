@@ -1,5 +1,11 @@
-import { writeClientWithMetadata, ClientMetadataUnavailableError } from "@/lib/server/clientMetadata";
-import { eInvoiceWrite, readEInvoiceData, IdentifierValidationError } from "@/lib/eRechnung/identifiers";
+import { ClientMetadataUnavailableError } from "@/lib/server/clientMetadata";
+import { IdentifierValidationError } from "@/lib/eRechnung/identifiers";
+import {
+    clientFailure,
+    mapClientDocument,
+    updateClientRecord,
+    type ClientDocument,
+} from "@/lib/server/clientWrite";
 import { NextRequest, NextResponse } from "next/server";
 import {
     createSessionClient,
@@ -37,7 +43,7 @@ export async function GET(
             );
         }
 
-        const doc = await databases.getDocument(
+        const doc = await databases.getDocument<ClientDocument>(
             DATABASE_ID,
             COLLECTIONS.CLIENTS,
             id
@@ -45,31 +51,13 @@ export async function GET(
 
         if (doc.userId !== user.$id) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
-        const client = {
-            id: doc.$id,
-            e_invoice: readEInvoiceData(doc.eInvoiceData),
-            name: doc.name,
-            contact_person: doc.contactPerson ?? undefined,
-            address_line1: doc.addressLine1,
-            address_line2: doc.addressLine2 ?? undefined,
-            postal_code: doc.postalCode,
-            city: doc.city,
-            country: doc.country || "Deutschland",
-            email: doc.email ?? undefined,
-            phone: doc.phone ?? undefined,
-            vat_id: doc.vatId ?? undefined,
-            tax_number: doc.taxNumber ?? undefined,
-            leitweg_id: doc.leitwegId ?? undefined,
-            registration_date: doc.registrationDate ?? undefined,
-            status: doc.status || "active",
-            created_at: new Date(doc.$createdAt).getTime(),
-            updated_at: new Date(doc.$updatedAt).getTime(),
-        };
-
-        return NextResponse.json(client);
+        return NextResponse.json(mapClientDocument(doc));
     } catch (error) {
         if (error instanceof IdentifierValidationError) return NextResponse.json({ error: error.message }, { status: 400 });
-        console.error("Error fetching client:", error);
+        console.error("Error fetching client:", {
+            code: (error as { code?: number } | null)?.code,
+            type: (error as { type?: string } | null)?.type,
+        });
         return NextResponse.json(
             { error: "Failed to fetch client" },
             { status: 500 }
@@ -106,66 +94,52 @@ export async function PUT(
             );
         }
 
-        const existing = await databases.getDocument(DATABASE_ID, COLLECTIONS.CLIENTS, id);
-        if (existing.userId !== user.$id) return NextResponse.json({ error: "Not found" }, { status: 404 });
-        const body = await request.json();
+        let body: unknown;
+        try {
+            body = await request.json();
+        } catch {
+            return NextResponse.json(
+                { error: "Ungültige JSON-Anfrage." },
+                { status: 400 }
+            );
+        }
 
-        // Ownership is checked before any write or schema repair.
-        const data = {
-            ...eInvoiceWrite(body.e_invoice),
-            clientType: body.client_type || "company",
-            name: body.name,
-            contactPerson: body.contact_person || null,
-            addressLine1: body.address_line1,
-            addressLine2: body.address_line2 || null,
-            postalCode: body.postal_code,
-            city: body.city,
-            country: body.country || "Deutschland",
-            email: body.email || null,
-            phone: body.phone || null,
-            vatId: body.vat_id || null,
-            taxNumber: body.tax_number || null,
-            leitwegId: body.leitweg_id || null,
-            registrationDate: body.registration_date || null,
-            status: body.status || "active",
-        };
-        const doc = await writeClientWithMetadata(databases, data, (values) => databases.updateDocument(
-            DATABASE_ID, COLLECTIONS.CLIENTS, id, values,
-        ));
-
-        const client = {
-            id: doc.$id,
-            e_invoice: readEInvoiceData(doc.eInvoiceData),
-            client_type: doc.clientType || "company",
-            name: doc.name,
-            contact_person: doc.contactPerson ?? undefined,
-            address_line1: doc.addressLine1,
-            address_line2: doc.addressLine2 ?? undefined,
-            postal_code: doc.postalCode,
-            city: doc.city,
-            country: doc.country || "Deutschland",
-            email: doc.email ?? undefined,
-            phone: doc.phone ?? undefined,
-            vat_id: doc.vatId ?? undefined,
-            tax_number: doc.taxNumber ?? undefined,
-            leitweg_id: doc.leitwegId ?? undefined,
-            registration_date: doc.registrationDate ?? undefined,
-            status: doc.status || "active",
-            created_at: new Date(doc.$createdAt).getTime(),
-            updated_at: new Date(doc.$updatedAt).getTime(),
-        };
+        const client = await updateClientRecord(
+            databases,
+            user.$id,
+            id,
+            body,
+            DATABASE_ID,
+            COLLECTIONS.CLIENTS,
+        );
 
         return NextResponse.json(client);
     } catch (error) {
-        if (error instanceof IdentifierValidationError) return NextResponse.json({ error: error.message }, { status: 400 });
         if (error instanceof ClientMetadataUnavailableError) {
             console.error("Customer metadata schema unavailable: verify clients.eInvoiceData or run scripts/migrate-einvoice.mjs with an operator key.");
-            return NextResponse.json({ error: error.message, code: "client_metadata_unavailable" }, { status: 503, headers: { "Retry-After": "5" } });
+            return NextResponse.json(
+                { error: error.message, code: "client_metadata_unavailable" },
+                { status: 503, headers: { "Retry-After": "5" } },
+            );
         }
-        console.error("Error updating client:", error);
+        const failure = clientFailure(error);
+        const backend = error as { code?: number; type?: string } | null;
+        console.error("Error updating client:", {
+            status: failure.status,
+            field: failure.field,
+            backendCode: backend?.code,
+            backendType: backend?.type,
+        });
         return NextResponse.json(
-            { error: "Failed to update client" },
-            { status: 500 }
+            {
+                error: failure.message,
+                ...(failure.field ? { field: failure.field } : {}),
+                ...(failure.code ? { code: failure.code } : {}),
+            },
+            {
+                status: failure.status,
+                ...(failure.status === 503 ? { headers: { "Retry-After": "5" } } : {}),
+            },
         );
     }
 }

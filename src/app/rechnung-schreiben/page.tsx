@@ -145,25 +145,37 @@ export default function RechnungSchreibenPage() {
                     href: "/tools/rechnungsgenerator",
                     title: "Kostenloser Rechnungsgenerator",
                     description:
-                        "Erstelle deine Rechnung direkt im Browser ohne Anmeldung als druckfertiges PDF.",
+                        "Erstellen Sie Ihre Rechnung direkt im Browser ohne Anmeldung als druckfertiges PDF.",
                 },
                 {
-                    href: "/rechnungsvorlage",
-                    title: "Rechnungsvorlage",
+                    href: "/tools/ust-idnr-pruefen",
+                    title: "USt-IdNr. prüfen (VIES)",
                     description:
-                        "Wenn du zuerst eine Vorlage sehen willst, bevor du auf ein Tool umsteigst.",
+                        "Umsatzsteuer-IDs europäischer Geschäftspartner kostenlos live über EU-VIES prüfen.",
+                },
+                {
+                    href: "/tools/girocode-generator",
+                    title: "GiroCode Generator für Rechnungen",
+                    description:
+                        "SEPA-QR-Code kostenlos als PNG erzeugen und direkt auf Ihre Rechnung drucken.",
+                },
+                {
+                    href: "/e-rechnung-software",
+                    title: "E-Rechnung-Software (XRechnung & ZUGFeRD)",
+                    description:
+                        "XRechnung und ZUGFeRD kostenlos erstellen – im Browser oder offline.",
+                },
+                {
+                    href: "/desktop",
+                    title: "Rechly Desktop (100 % offline)",
+                    description:
+                        "Rechnungen lokal auf Windows und macOS schreiben – ohne Cloud und ohne Abo.",
                 },
                 {
                     href: "/kleinunternehmer-rechnung",
                     title: "Kleinunternehmer-Rechnung",
                     description:
-                        "Alle Details zur Rechnung ohne Umsatzsteuer nach §19 UStG.",
-                },
-                {
-                    href: "/e-rechnung-software",
-                    title: "E-Rechnung-Software",
-                    description:
-                        "XRechnung und ZUGFeRD: was die E-Rechnungspflicht für dich bedeutet.",
+                        "Alle Details zur Rechnung ohne Umsatzsteuer nach § 19 UStG.",
                 },
             ]}
         />

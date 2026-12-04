@@ -86,15 +86,33 @@ export default function ERechnungSoftwarePage() {
             clusterLinks={[
                 {
                     href: "/tools/e-rechnung-viewer",
-                    title: "Kostenloser E-Rechnung Viewer",
+                    title: "Kostenloser E-Rechnung & XRechnung Viewer",
                     description:
-                        "Öffne, prüfe und visualisiere XRechnung XML und ZUGFeRD PDFs direkt im Browser.",
+                        "Öffnen und prüfen Sie XRechnung-XML und ZUGFeRD-PDFs kostenlos direkt im Browser ohne Upload.",
+                },
+                {
+                    href: "/tools/ust-idnr-pruefen",
+                    title: "USt-IdNr. prüfen (VIES) – kostenlos",
+                    description:
+                        "Umsatzsteuer-IDs von B2B-Kunden in Deutschland und der EU live über EU-VIES prüfen.",
+                },
+                {
+                    href: "/tools/girocode-generator",
+                    title: "GiroCode Generator für Rechnungen",
+                    description:
+                        "SEPA-QR-Code (EPC-QR) als PNG für schnelle Überweisungen auf Ihrer Rechnung erstellen.",
                 },
                 {
                     href: "/tools/leitweg-id-pruefen",
                     title: "Leitweg-ID Prüfer",
                     description:
-                        "Prüfe das Format und die Prüfziffer deiner Leitweg-ID vor dem Rechnungsversand.",
+                        "Format und Prüfziffer Ihrer Leitweg-ID vor dem Rechnungsversand an Behörden prüfen.",
+                },
+                {
+                    href: "/desktop",
+                    title: "Rechly Desktop (E-Rechnung 100 % offline)",
+                    description:
+                        "XRechnung 3.0 und ZUGFeRD 2.3 lokal auf Windows und macOS ohne Cloud erstellen.",
                 },
                 {
                     href: "/lexikon/e-rechnung-pflicht",

@@ -95,7 +95,11 @@ export function buildInvoiceContent(body: Body, items: InvoiceItemInput[], ident
         totalVat: totals.totalVAT,
         totalGross: totals.totalGross,
         notes: body.notes || null,
-        purchaseOrderRef: body.purchase_order_ref || null,
+        purchaseOrderRef:
+            typeof body.purchase_order_ref === "string" &&
+            body.purchase_order_ref.trim()
+                ? body.purchase_order_ref.trim()
+                : null,
         deliveryDate: deliveryDateEnd ?? deliveryDateStart ?? legacyDeliveryDate ?? null,
         paymentTerms: body.payment_terms || null,
     };

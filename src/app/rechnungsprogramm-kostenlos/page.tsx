@@ -4,14 +4,16 @@ import { createPageMetadata } from "@/lib/seo";
 const path = "/rechnungsprogramm-kostenlos";
 
 export const metadata = createPageMetadata({
-    title: "Rechnungsprogramm kostenlos – Vollversion ohne Abo",
+    title: "Rechnungsprogramm kostenlos: Vollversion, Offline & ohne Abo",
     description:
-        "Rechnungsprogramm kostenlos als Vollversion: Rechnungen, Kunden und E-Rechnung (XRechnung, ZUGFeRD) ohne Abo und ohne Rechnungslimit verwalten.",
+        "Rechnungsprogramm kostenlos als echte Vollversion ohne Abo: Open Source, XRechnung & ZUGFeRD, DATEV-Export und 100 % Offline Desktop-App ohne Limit.",
     path,
     type: "article",
     keywords: [
         "Rechnungsprogramm kostenlos",
+        "Rechnungsprogramm kostenlos Vollversion",
         "Rechnungsprogramme kostenlos Vollversion",
+        "Rechnungsprogramm offline",
         "gratis Rechnungsprogramm Vollversion",
         "Rechnungsprogramm Freeware",
         "Rechnung online kostenlos",
@@ -106,9 +108,21 @@ export default function RechnungsprogrammKostenlosPage() {
                 },
                 {
                     href: "/kostenlose-rechnungssoftware",
-                    title: "Kostenlose Rechnungssoftware",
+                    title: "Kostenlose Rechnungssoftware Vollversion",
                     description:
-                        "Testphase, Freemium oder echte Vollversion? Der ehrliche Vergleich der Gratis-Modelle.",
+                        "Echte Open-Source-Vollversion statt Testphase oder Freemium-Limit.",
+                },
+                {
+                    href: "/lexoffice-alternative",
+                    title: "lexoffice Alternative ohne Abo",
+                    description:
+                        "Direkter Umzug aus Lexware Office inklusive E-Rechnung und DATEV-Export.",
+                },
+                {
+                    href: "/open-source",
+                    title: "Open Source Rechnungsprogramm (AGPL-3.0)",
+                    description:
+                        "Offener Quellcode, selbst hostbar und dauerhaft ohne Anbieter-Lock-in.",
                 },
             ]}
         />

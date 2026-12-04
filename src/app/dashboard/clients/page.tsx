@@ -329,8 +329,20 @@ export default function ClientsPage() {
         setEditingClient(client);
         setValues({
             ...emptyForm,
-            ...client,
             client_type: client.client_type || "company",
+            name: client.name || "",
+            contact_person: client.contact_person || "",
+            address_line1: client.address_line1 || "",
+            address_line2: client.address_line2 || "",
+            postal_code: client.postal_code || "",
+            city: client.city || "",
+            country: client.country || "Deutschland",
+            email: client.email || "",
+            phone: client.phone || "",
+            vat_id: client.vat_id || "",
+            tax_number: client.tax_number || "",
+            leitweg_id: client.leitweg_id || "",
+            e_invoice: client.e_invoice,
         });
         setErrors({});
         setVatCheck({ status: "idle" });
@@ -358,7 +370,10 @@ export default function ClientsPage() {
             setModalOpen(false);
         } catch (error) {
             console.error("Error saving client:", error);
-            const errorMsg = error instanceof Error ? error.message : t("clients.saveError");
+            const errorMsg =
+                error instanceof Error && error.message.trim()
+                    ? error.message
+                    : t("clients.saveError");
             toast.error(errorMsg);
         } finally {
             setSubmitting(false);

@@ -4,17 +4,18 @@ import { createPageMetadata } from "@/lib/seo";
 const path = "/kostenlose-rechnungssoftware";
 
 export const metadata = createPageMetadata({
-    title: "Kostenlose Rechnungssoftware: Modelle im Vergleich",
+    title: "Kostenlose Rechnungssoftware Vollversion: Offline & ohne Abo",
     description:
-        "Kostenlose Rechnungssoftware im Vergleich: Testphase, Freemium oder echte Vollversion ohne Limit – mit E-Rechnung, DATEV und Desktop-App.",
+        "Kostenlose Rechnungssoftware als echte Vollversion ohne Abo und ohne Rechnungslimit: Open Source, XRechnung/ZUGFeRD, DATEV-Export & 100 % Offline Desktop-App.",
     path,
     type: "article",
     keywords: [
         "kostenlose Rechnungssoftware",
+        "Rechnungsprogramm kostenlos Vollversion",
+        "Rechnungsprogramm offline",
+        "Open Source Rechnungsprogramm",
         "Rechnungssoftware kostenlos Vollversion",
         "gratis Rechnungsprogramm Vollversion",
-        "Rechnungsprogramme kostenlos Vollversion",
-        "Rechnungsprogramm Freeware Vollversion",
         "Rechnungssoftware ohne Abo",
     ],
 });
@@ -23,15 +24,15 @@ export default function KostenloseRechnungssoftwarePage() {
     return (
         <KeywordLandingPage
             path={path}
-            eyebrow="KOSTENLOSE RECHNUNGSSOFTWARE"
-            title="Kostenlose Rechnungssoftware: Vollversion statt Lockangebot"
-            intro="„Kostenlos“ bedeutet bei Rechnungssoftware meist eines von drei Dingen: eine zeitlich begrenzte Testphase, eine Gratis-Stufe mit hartem Rechnungslimit – oder tatsächlich freie Software. Der Unterschied entscheidet darüber, ob Sie in sechs Monaten zahlen oder nicht."
-            summary="Diese Seite ordnet die typischen Gratis-Modelle deutscher Anbieter ein und zeigt, warum Rechly als Open-Source-Software strukturell eine echte kostenlose Vollversion sein kann: Rechnungen, Angebote, wiederkehrende Rechnungen, E-Rechnung, Bankabgleich und DATEV-Export – ohne Rechnungslimit und ohne Ablaufdatum."
+            eyebrow="KOSTENLOSE VOLLVERSION · OFFLINE & OPEN SOURCE"
+            title="Kostenlose Rechnungssoftware: Echte Vollversion, Open Source & offline – ohne Abo"
+            intro="„Kostenlos“ bedeutet bei vielen Anbietern eine kurze Testphase oder ein hartes Rechnungslimit. Rechly ist eine dauerhaft kostenlose Vollversion (Open Source unter AGPL-3.0) – ohne Abo, ohne Limits, mit XRechnung/ZUGFeRD und als 100 % Offline Desktop-App für Windows und macOS."
+            summary="Sie erhalten alle Kernfunktionen für Freelancer und kleine Unternehmen ohne Ablaufdatum: Rechnungen, Angebote, wiederkehrende Rechnungen, E-Rechnung, Bankabgleich und DATEV-Export – im Browser oder lokal ohne Cloud."
             keywordPills={[
-                "kostenlose Rechnungssoftware",
                 "Rechnungsprogramm kostenlos Vollversion",
-                "gratis Rechnungsprogramm Vollversion",
-                "Rechnungssoftware Freeware",
+                "Rechnungsprogramm offline",
+                "Open Source Rechnungsprogramm",
+                "Rechnungssoftware ohne Abo",
                 "E-Rechnung kostenlos",
             ]}
             sections={[
@@ -39,92 +40,92 @@ export default function KostenloseRechnungssoftwarePage() {
                     title: "Die drei Gratis-Modelle am deutschen Markt",
                     body: [
                         "Klassische Anbieter wie Lexware Office oder sevdesk arbeiten mit Testphasen: 14 bis 30 Tage kostenlos, danach beginnt das Abo. Freemium-Anbieter setzen stattdessen Limits – etwa eine Handvoll Rechnungen pro Monat oder gesperrte Funktionen wie Zahlungsabgleich und Exporte.",
-                        "Das dritte Modell ist Open Source: Die Software selbst ist frei, das Geschäftsmodell hängt nicht daran, dich nach der zehnten Rechnung zur Kasse zu bitten. Rechly gehört zu dieser Kategorie.",
+                        "Das dritte Modell ist Open Source: Die Software selbst ist frei und nicht darauf ausgelegt, Sie nach der zehnten Rechnung zur Kasse zu bitten. Rechly gehört zu dieser Kategorie.",
                     ],
                     bullets: [
-                        "Testphase: kostenlos bis zum Stichtag, dann Abo",
+                        "Testphase: kostenlos bis zum Stichtag, danach monatliches Abo",
                         "Freemium: dauerhaft gratis, aber mit Rechnungslimit oder Funktionssperren",
-                        "Open Source: Vollversion ohne künstliche Grenzen",
+                        "Open Source (Rechly): echte Vollversion ohne Abo und ohne künstliche Grenzen",
                     ],
                 },
                 {
-                    title: "Woran du eine echte Vollversion erkennst",
+                    title: "Woran Sie eine echte kostenlose Vollversion erkennen",
                     body: [
-                        "Entscheidend ist nicht das Preisschild am ersten Tag, sondern was passiert, wenn dein Geschäft wächst. Prüfe drei Punkte, bevor du deine Rechnungsdaten in ein Tool gibst.",
+                        "Entscheidend ist nicht das Preisschild am ersten Tag, sondern was passiert, wenn Ihr Geschäft wächst. Prüfen Sie drei Punkte, bevor Sie Ihre Rechnungsdaten in ein Tool eingeben.",
                     ],
                     bullets: [
                         "Gibt es ein Limit für Rechnungen, Kunden oder Belege?",
-                        "Sind Exporte (PDF, DATEV, E-Rechnung) im Gratis-Umfang enthalten – oder das Druckmittel fürs Upgrade?",
-                        "Kommst du an deine Daten heran, wenn du wechseln willst?",
+                        "Sind Exporte (PDF, DATEV, XRechnung/ZUGFeRD) im Gratis-Umfang enthalten – oder hinter einer Bezahlschranke?",
+                        "Können Sie offline arbeiten und Ihre Daten jederzeit vollständig exportieren?",
                     ],
                 },
                 {
-                    title: "Was in Rechly kostenlos enthalten ist",
+                    title: "Was in Rechly kostenlos enthalten ist (Web & Offline Desktop-App)",
                     body: [
-                        "Rechly deckt den kompletten Rechnungsprozess für Freelancer, Selbstständige und kleine Unternehmen ab – auf Deutsch, nach deutschen Regeln, im Web und als Desktop-App mit 100 % Offline-Modus.",
+                        "Rechly deckt den kompletten Rechnungsprozess für Freelancer, Selbstständige und kleine Unternehmen ab – auf Deutsch, nach deutschen Regeln (§ 14 UStG / § 19 UStG), im Web und als Desktop-App mit 100 % Offline-Modus.",
                     ],
                     bullets: [
                         "Rechnungen, Angebote und wiederkehrende Rechnungen mit fortlaufenden Nummern",
-                        "E-Rechnung: XRechnung und ZUGFeRD",
-                        "Rechnungskorrekturen und Gutschriften nach §14 UStG",
-                        "Ausgaben mit Beleg-Scan, Bankabgleich per CSV-Import",
+                        "E-Rechnung: XRechnung 3.0 und ZUGFeRD 2.3 (PDF/A-3b)",
+                        "Rechnungskorrekturen und Gutschriften nach § 14 UStG",
+                        "Ausgaben, Belegverwaltung und Bankabgleich per CSV-Import",
                         "DATEV-Export für die Übergabe an die Steuerberatung",
-                        "Kleinunternehmer-Unterstützung nach §19 UStG",
+                        "Kleinunternehmer-Unterstützung nach § 19 UStG",
                     ],
                 },
                 {
-                    title: "Wo Open Source zusätzlich Vertrauen schafft",
+                    title: "Warum Open Source & Offline-Betrieb dauerhaft Sicherheit geben",
                     body: [
-                        "Bei Rechnungsdaten geht es um dein Geschäft und um personenbezogene Daten deiner Kunden. Offener Quellcode bedeutet: nachvollziehbare Datenverarbeitung statt Blackbox, Hosting in der EU (Frankfurt) und kein Anbieter-Lock-in.",
-                        "Wenn ein Anbieter sein Gratis-Modell ändert, sitzt du bei proprietärer Software fest. Bei offener Software bleibt dir das Produkt erhalten.",
+                        "Bei Rechnungsdaten geht es um Ihr Geschäft und um personenbezogene Daten Ihrer Kunden. Offener Quellcode (AGPL-3.0) bedeutet: nachvollziehbare Datenverarbeitung statt Blackbox, EU-Hosting in der Web-Version, 100 % lokale SQLite-Speicherung in Rechly Desktop und kein Anbieter-Lock-in.",
+                        "Wenn ein proprietärer Anbieter sein Gratis-Modell streicht, sitzen Sie fest. Bei Open-Source-Software bleibt Ihnen Ihre Arbeitsumgebung erhalten.",
                     ],
                 },
             ]}
             faqs={[
                 {
                     question:
-                        "Gibt es wirklich Rechnungssoftware, die dauerhaft kostenlos ist?",
-                    answer: "Ja, aber selten als Vollversion. Die meisten Gratis-Angebote sind Testphasen oder limitierte Freemium-Stufen. Rechly ist als Open-Source-Projekt dauerhaft kostenlos nutzbar – ohne Rechnungslimit.",
+                        "Gibt es wirklich Rechnungssoftware als kostenlose Vollversion ohne Abo?",
+                    answer: "Ja. Während die meisten Gratis-Angebote Testphasen oder limitierte Freemium-Stufen sind, ist Rechly als Open-Source-Projekt (AGPL-3.0) dauerhaft kostenlos als Vollversion nutzbar – ohne Rechnungslimit und ohne Abo.",
                 },
                 {
                     question:
-                        "Ist eine kostenlose Vollversion für Unternehmen seriös?",
-                    answer: "Open-Source-Software ist im Unternehmensumfeld Standard – von Linux bis nginx. Entscheidend sind nachvollziehbare Entwicklung, EU-Hosting und die Möglichkeit, jederzeit an die eigenen Daten zu kommen.",
+                        "Funktioniert das Rechnungsprogramm auch komplett offline ohne Cloud?",
+                    answer: "Ja. Mit Rechly Desktop (kostenlos für Windows und macOS) speichern Sie alle Rechnungen, Kunden und Belege lokal auf Ihrem eigenen Rechner – komplett ohne Internetverbindung und ohne Benutzerkonto.",
                 },
                 {
                     question:
                         "Kann ich später von einer anderen Software zu Rechly wechseln?",
-                    answer: "Ja. Kunden und Produkte lassen sich per CSV importieren, Bankumsätze ebenfalls. Deine bestehenden Rechnungsnummernkreise kannst du fortführen.",
+                    answer: "Ja. Kunden, Produkte und Belege aus Lexware Office, sevdesk, DATEV oder CSV lassen sich importieren, und bestehende Rechnungsnummernkreise können Sie nahtlos fortführen.",
                 },
                 {
                     question: "Ist die E-Rechnung im kostenlosen Umfang enthalten?",
-                    answer: "Ja. XRechnung- und ZUGFeRD-Export gehören zum Kern von Rechly und sind kein Bezahl-Feature – gerade wegen der E-Rechnungspflicht im B2B-Geschäft.",
+                    answer: "Ja. XRechnung- und ZUGFeRD-Export gehören zum kostenlosen Kern von Rechly – gerade wegen der E-Rechnungspflicht im deutschen B2B-Geschäft.",
                 },
             ]}
             clusterLinks={[
                 {
                     href: "/desktop",
-                    title: "Rechly Desktop Vollversion (Windows & Mac)",
+                    title: "Rechly Desktop Vollversion (100 % offline, Win & Mac)",
                     description:
                         "Kostenloses Offline-Rechnungsprogramm ohne Cloud und ohne Abo direkt herunterladen.",
                 },
                 {
-                    href: "/rechnungsprogramm-kostenlos",
-                    title: "Rechnungsprogramm kostenlos",
+                    href: "/open-source",
+                    title: "Open Source Rechnungsprogramm (AGPL-3.0)",
                     description:
-                        "Der Einstiegs-Guide: wann ein kostenloses Rechnungsprogramm sinnvoll ist.",
-                },
-                {
-                    href: "/rechnung-schreiben",
-                    title: "Rechnung schreiben",
-                    description:
-                        "Schritt-für-Schritt-Anleitung mit allen Pflichtangaben nach §14 UStG.",
+                        "Quellcode einsehen, selbst hosten und dauerhaft unabhängig bleiben.",
                 },
                 {
                     href: "/lexoffice-alternative",
-                    title: "lexoffice Alternative",
+                    title: "lexoffice Alternative ohne Abo",
                     description:
-                        "Der direkte Vergleich mit dem bekanntesten Abo-Anbieter.",
+                        "Der direkte Vergleich mit Lexware Office inklusive 2-Minuten-Datenimport.",
+                },
+                {
+                    href: "/tools/ust-idnr-pruefen",
+                    title: "Kostenloser USt-IdNr. Prüfer (VIES)",
+                    description:
+                        "Umsatzsteuer-IDs von Geschäftspartnern direkt online über EU-VIES prüfen.",
                 },
             ]}
         />

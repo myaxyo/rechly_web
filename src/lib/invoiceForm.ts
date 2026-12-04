@@ -65,6 +65,7 @@ export interface BuildInvoiceFormDataArgs {
     dueDate: string;
     notes?: string;
     paymentTerms?: string;
+    purchaseOrderRef?: string;
     /** Optional overall service period (YYYY-MM-DD). */
     deliveryDateStart?: string;
     deliveryDateEnd?: string;
@@ -83,6 +84,7 @@ export function buildInvoiceFormData({
     dueDate,
     notes,
     paymentTerms,
+    purchaseOrderRef,
     deliveryDateStart,
     deliveryDateEnd,
     lineItems,
@@ -121,6 +123,7 @@ export function buildInvoiceFormData({
         due_date: dueDate,
         notes: notes || undefined,
         payment_terms: paymentTerms || undefined,
+        purchase_order_ref: purchaseOrderRef?.trim() || undefined,
         ...(deliveryDateStart ? { delivery_date_start: deliveryDateStart } : {}),
         ...(deliveryDateEnd ? { delivery_date_end: deliveryDateEnd } : {}),
         items,
