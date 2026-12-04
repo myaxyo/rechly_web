@@ -60,7 +60,7 @@ export const updateClient = async (
         return await apiPut<Client>(
             `/api/clients/${id}`,
             data,
-            "Failed to update client",
+            "Der Kunde konnte nicht aktualisiert werden.",
         );
     } catch (error) {
         logger.error("Error updating client:", error);
