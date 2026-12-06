@@ -3,7 +3,14 @@ import { createAdminClient, getLoggedInUser } from "@/lib/appwrite-server";
 import { isMcpEnabled } from "@/lib/features";
 import { rateLimit } from "@/lib/server/security";
 import { resolveClient } from "@/lib/mcp/oauth";
-import { createPersonalToken, listUserTokens, parseScopes } from "@/lib/mcp/store";
+import {
+    createPersonalToken,
+    listUserTokens,
+    PERSONAL_TOKEN_EXPIRY_DAYS,
+    parseScopes,
+    revokeAllUserTokens,
+    type PersonalTokenExpiryDays,
+} from "@/lib/mcp/store";
 
 export const dynamic = "force-dynamic";
 
@@ -51,11 +58,41 @@ export async function POST(request: NextRequest) {
 
     const label = typeof body.label === "string" && body.label.trim() ? body.label.trim() : "Personal token";
     const scopes = parseScopes(typeof body.scope === "string" ? body.scope : "read");
+    const rawExpiry = body.expires_in_days;
+    let expiresInDays: PersonalTokenExpiryDays | null = null;
+    if (rawExpiry !== undefined && rawExpiry !== null) {
+        if (
+            typeof rawExpiry !== "number"
+            || !PERSONAL_TOKEN_EXPIRY_DAYS.includes(rawExpiry as PersonalTokenExpiryDays)
+        ) {
+            return NextResponse.json({ error: "Invalid token expiry" }, { status: 400 });
+        }
+        expiresInDays = rawExpiry as PersonalTokenExpiryDays;
+    }
     try {
         const { databases } = await createAdminClient();
-        const created = await createPersonalToken(databases, user.$id, label, scopes);
-        return NextResponse.json({ id: created.id, token: created.token, scope: scopes.join(" ") }, { status: 201 });
+        const created = await createPersonalToken(databases, user.$id, label, scopes, expiresInDays);
+        return NextResponse.json({
+            id: created.id,
+            token: created.token,
+            scope: scopes.join(" "),
+            expires_at: created.expiresAt,
+        }, { status: 201 });
     } catch {
         return NextResponse.json({ error: "Failed to create token" }, { status: 500 });
+    }
+}
+
+/** Emergency stop from the settings danger zone: revoke all active grants. */
+export async function DELETE() {
+    if (!isMcpEnabled()) return NextResponse.json({ error: "Not found" }, { status: 404 });
+    const user = await getLoggedInUser();
+    if (!user) return NextResponse.json({ error: "Not authenticated" }, { status: 401 });
+    try {
+        const { databases } = await createAdminClient();
+        const revoked = await revokeAllUserTokens(databases, user.$id);
+        return NextResponse.json({ success: true, revoked });
+    } catch {
+        return NextResponse.json({ error: "Failed to revoke connections" }, { status: 500 });
     }
 }

@@ -9,6 +9,7 @@ import {
     listUserTokens,
     registerClient,
     resolveBearerToken,
+    revokeAllUserTokens,
     revokeToken,
     rotateRefreshToken,
     type McpDatabase,
@@ -89,6 +90,30 @@ describe("personal tokens", () => {
         assert.equal(await revokeToken(db, "user-b", id), false);
         assert.equal(await revokeToken(db, "user-a", id), true);
         assert.equal(await resolveBearerToken(db, token), null);
+    });
+
+    it("stores an expiry only for supported lifetimes", async () => {
+        const { db } = fakeDb();
+        const before = Date.now();
+        const created = await createPersonalToken(db, "user-a", "ninety", ["read"], 90);
+        assert.ok(created.expiresAt);
+        const expires = new Date(created.expiresAt).getTime();
+        assert.ok(expires > before + 89 * 86_400_000 && expires < before + 91 * 86_400_000);
+        await assert.rejects(
+            () => createPersonalToken(db, "user-a", "bad", ["read"], 7 as never),
+            /Invalid personal token expiry/,
+        );
+    });
+
+    it("revokes every usable credential for the owner only", async () => {
+        const { db } = fakeDb();
+        const first = await createPersonalToken(db, "user-a", "one", ["read"]);
+        const second = await createPersonalToken(db, "user-a", "two", ["read", "write"]);
+        const other = await createPersonalToken(db, "user-b", "other", ["read"]);
+        await revokeToken(db, "user-a", first.id);
+        assert.equal(await revokeAllUserTokens(db, "user-a"), 1);
+        assert.equal(await resolveBearerToken(db, second.token), null);
+        assert.equal((await resolveBearerToken(db, other.token))?.userId, "user-b");
     });
 
     it("lists tokens without exposing hashes", async () => {
@@ -363,6 +388,34 @@ describe("write tools", () => {
         await assert.rejects(
             () => createInvoiceDraft(db as never, "user-b", { client_id: "client-1", items: [{ description: "X", quantity: 1, price: 1, tax_rate_percent: 19 }] }),
         );
+    });
+});
+
+describe("dashboard MCP management", () => {
+    it("exposes activity for exactly one user, newest first", async () => {
+        const { listUserAuditActivity, logToolCall } = await import("../src/lib/mcp/audit");
+        const { db } = fakeDb();
+        const anyDb = db as never;
+        await logToolCall(anyDb, { userId: "user-a", tool: "create_client", tokenKind: "personal", clientId: null, success: true, targetId: "client-1" });
+        await logToolCall(anyDb, { userId: "user-b", tool: "create_invoice", tokenKind: "oauth_access", clientId: "client-b", success: true, targetId: "inv-b" });
+        await logToolCall(anyDb, { userId: "user-a", tool: "get_invoice_pdf", tokenKind: "oauth_access", clientId: "client-a", success: false, targetId: "inv-a" });
+        const rows = await listUserAuditActivity(db as never, "user-a", 1);
+        assert.equal(rows.length, 1);
+        assert.equal(rows[0].tool, "get_invoice_pdf");
+        assert.equal(rows[0].success, false);
+    });
+
+    it("dashboard page carries expiry, activity, danger zone and all setup paths", () => {
+        const component = readFileSync("src/components/mcp/AiConnectionsTab.tsx", "utf8");
+        for (const required of [
+            "expires_in_days", "/api/mcp/activity", "revokeAll", "Recent MCP actions", "Letzte MCP-Aktionen",
+            "ChatGPT", "Muse", "Grok", "Gemini", "get_invoice_pdf", "set_invoice_status",
+        ]) {
+            assert.match(component, new RegExp(required.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+        }
+        const tokensRoute = readFileSync("src/app/api/mcp/tokens/route.ts", "utf8");
+        assert.match(tokensRoute, /export async function DELETE/);
+        assert.match(tokensRoute, /PERSONAL_TOKEN_EXPIRY_DAYS/);
     });
 });
 

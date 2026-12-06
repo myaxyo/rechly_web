@@ -122,12 +122,24 @@ export async function resolveBearerToken(
     };
 }
 
+export const PERSONAL_TOKEN_EXPIRY_DAYS = [30, 90, 365] as const;
+export type PersonalTokenExpiryDays = (typeof PERSONAL_TOKEN_EXPIRY_DAYS)[number];
+
 export async function createPersonalToken(
     db: McpDatabase,
     userId: string,
     label: string,
     scopes: McpScope[],
-): Promise<{ id: string; token: string }> {
+    expiresInDays?: PersonalTokenExpiryDays | null,
+): Promise<{ id: string; token: string; expiresAt: string | null }> {
+    if (
+        expiresInDays !== undefined
+        && expiresInDays !== null
+        && !PERSONAL_TOKEN_EXPIRY_DAYS.includes(expiresInDays)
+    ) {
+        throw new Error("Invalid personal token expiry.");
+    }
+    const expiresAt = expiresInDays ? inMs(expiresInDays * 24 * 60 * 60_000) : null;
     const token = generateSecret("rchly_mcp_pat_");
     const doc = await db.createDocument(MCP_DATABASE_ID, MCP_TOKENS, ID.unique(), {
         userId,
@@ -135,9 +147,29 @@ export async function createPersonalToken(
         kind: "personal",
         label: label.slice(0, 100) || "Personal token",
         scopes: scopes.join(" "),
+        ...(expiresAt ? { expiresAt } : {}),
         revoked: false,
     });
-    return { id: doc.$id, token };
+    return { id: doc.$id, token, expiresAt };
+}
+
+/**
+ * Revokes every usable personal and OAuth credential for a user. Used by
+ * the dashboard danger zone after device loss or suspected compromise.
+ * Authorization codes are short-lived and deliberately left to expire.
+ */
+export async function revokeAllUserTokens(db: McpDatabase, userId: string): Promise<number> {
+    const res = await db.listDocuments(MCP_DATABASE_ID, MCP_TOKENS, [
+        Query.equal("userId", userId),
+        Query.limit(1000),
+    ]);
+    const active = (res.documents as unknown as McpTokenDoc[]).filter(
+        (doc) => doc.kind !== "code" && !doc.revoked && !isExpired(doc),
+    );
+    for (const doc of active) {
+        await db.updateDocument(MCP_DATABASE_ID, MCP_TOKENS, doc.$id, { revoked: true });
+    }
+    return active.length;
 }
 
 export interface TokenListItem {

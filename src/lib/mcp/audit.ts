@@ -1,4 +1,4 @@
-import { ID, type Databases } from "node-appwrite";
+import { ID, Query, type Databases, type Models } from "node-appwrite";
 
 /**
  * Audit trail for state-changing MCP tool calls (and PDF exports):
@@ -17,6 +17,47 @@ export interface AuditEntry {
     clientId: string | null;
     success: boolean;
     targetId?: string | null;
+}
+
+export interface AuditActivityItem {
+    id: string;
+    tool: string;
+    tokenKind: string | null;
+    clientId: string | null;
+    success: boolean;
+    targetId: string | null;
+    createdAt: string;
+}
+
+interface AuditDocument extends Models.Document {
+    tool: string;
+    tokenKind?: string | null;
+    clientId?: string | null;
+    success: boolean;
+    targetId?: string | null;
+}
+
+/** Newest audited actions for exactly one user; safe to show in settings. */
+export async function listUserAuditActivity(
+    databases: Pick<Databases, "listDocuments">,
+    userId: string,
+    limit = 30,
+): Promise<AuditActivityItem[]> {
+    const boundedLimit = Math.min(Math.max(Math.floor(limit) || 30, 1), 100);
+    const result = await databases.listDocuments(DATABASE_ID, MCP_AUDIT, [
+        Query.equal("userId", userId),
+        Query.orderDesc("$createdAt"),
+        Query.limit(boundedLimit),
+    ]);
+    return (result.documents as unknown as AuditDocument[]).map((doc) => ({
+        id: doc.$id,
+        tool: doc.tool,
+        tokenKind: doc.tokenKind ?? null,
+        clientId: doc.clientId ?? null,
+        success: Boolean(doc.success),
+        targetId: doc.targetId ?? null,
+        createdAt: doc.$createdAt,
+    }));
 }
 
 export async function logToolCall(
