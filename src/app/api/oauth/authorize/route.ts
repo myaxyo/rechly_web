@@ -29,12 +29,15 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: "invalid_request" }, { status: 400 });
     }
 
+    // Pass the caller's response_type / PKCE method through to validation
+    // instead of silently normalizing them: unsupported values (implicit
+    // "token", PKCE "plain") must be rejected, not upgraded.
     const params = new URLSearchParams({
-        response_type: "code",
+        response_type: typeof body.response_type === "string" ? body.response_type : "code",
         client_id: String(body.client_id ?? ""),
         redirect_uri: String(body.redirect_uri ?? ""),
         code_challenge: String(body.code_challenge ?? ""),
-        code_challenge_method: "S256",
+        code_challenge_method: typeof body.code_challenge_method === "string" ? body.code_challenge_method : "S256",
     });
     if (typeof body.scope === "string") params.set("scope", body.scope);
     if (typeof body.state === "string") params.set("state", body.state);

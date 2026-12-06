@@ -162,6 +162,22 @@ describe("redirect URIs and authorize params", () => {
     it("requires an S256 challenge at authorize", () => {
         const bad = parseAuthorizeParams(new URLSearchParams({ client_id: "c1", redirect_uri: "https://example.com/cb" }));
         assert.equal(bad.ok, false);
+        const challenge = "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM";
+        const plain = parseAuthorizeParams(new URLSearchParams({
+            client_id: "c1", redirect_uri: "https://example.com/cb",
+            code_challenge: challenge, code_challenge_method: "plain",
+        }));
+        assert.equal(plain.ok, false, "PKCE plain must be rejected, not normalized");
+        const implicit = parseAuthorizeParams(new URLSearchParams({
+            response_type: "token", client_id: "c1", redirect_uri: "https://example.com/cb",
+            code_challenge: challenge, code_challenge_method: "S256",
+        }));
+        assert.equal(implicit.ok, false, "implicit response_type must be rejected");
+        // The consent API must forward caller-supplied values into this same
+        // validation instead of hardcoding the secure ones (external test C15).
+        const routeSource = readFileSync("src/app/api/oauth/authorize/route.ts", "utf8");
+        assert.match(routeSource, /body\.response_type/);
+        assert.match(routeSource, /body\.code_challenge_method/);
         const good = parseAuthorizeParams(new URLSearchParams({
             client_id: "c1", redirect_uri: "https://example.com/cb",
             code_challenge: "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM", code_challenge_method: "S256",
