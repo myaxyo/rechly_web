@@ -64,7 +64,7 @@ await ensureCollection("mcp_tokens", "MCP Tokens");
 await ensureString("mcp_tokens", "userId", 36, true);
 await ensureString("mcp_tokens", "tokenHash", 64, true);
 await ensureString("mcp_tokens", "kind", 20, true);
-await ensureString("mcp_tokens", "clientId", 64, false);
+await ensureString("mcp_tokens", "clientId", 512, false);
 await ensureString("mcp_tokens", "label", 100, false);
 await ensureString("mcp_tokens", "scopes", 50, true);
 await ensureString("mcp_tokens", "expiresAt", 40, false);

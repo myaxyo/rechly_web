@@ -30,6 +30,7 @@ export default function AiConnectionsTab() {
     const { t, language } = useLanguage();
     const [items, setItems] = useState<ConnectionItem[] | null>(null);
     const [label, setLabel] = useState("");
+    const [scope, setScope] = useState("read");
     const [busy, setBusy] = useState(false);
     const [newToken, setNewToken] = useState<string | null>(null);
     const [copied, setCopied] = useState(false);
@@ -53,7 +54,7 @@ export default function AiConnectionsTab() {
         try {
             const created = await apiPost<{ id: string; token: string }>(
                 "/api/mcp/tokens",
-                { label: label.trim() || undefined, scope: "read" },
+                { label: label.trim() || undefined, scope },
                 "create failed",
             );
             setNewToken(created.token);
@@ -165,6 +166,15 @@ export default function AiConnectionsTab() {
                             className="max-w-sm"
                             maxLength={100}
                         />
+                        <select
+                            aria-label="Scope"
+                            value={scope}
+                            onChange={(e) => setScope(e.target.value)}
+                            className="h-9 rounded-md border bg-background px-2 text-sm"
+                        >
+                            <option value="read">{t("mcp.scopeRead")}</option>
+                            <option value="read write">{t("mcp.scopeWrite")}</option>
+                        </select>
                         <Button type="button" disabled={busy} onClick={() => void createToken()}>
                             {busy ? <Loader2 className="animate-spin" /> : <Plus />}
                             {t("mcp.createToken")}

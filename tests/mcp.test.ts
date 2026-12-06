@@ -15,11 +15,20 @@ import {
 } from "../src/lib/mcp/store";
 import {
     authorizationServerMetadata,
+    fetchCimdClient,
+    isExpectedResource,
     isValidRedirectUri,
     parseAuthorizeParams,
     protectedResourceMetadata,
 } from "../src/lib/mcp/oauth";
 import { getInvoice, getStats, listInvoices } from "../src/lib/mcp/queries";
+import { signFileLink, verifyFileLink } from "../src/lib/mcp/fileLinks";
+
+// The write layer transitively loads the Appwrite server config, which
+// validates these env vars on import (same pattern as invoiceWrite.test).
+process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT ??= "http://localhost/v1";
+process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID ??= "test";
+const writes = import("../src/lib/mcp/writes");
 
 /** Minimal in-memory Databases fake: understands equal/limit/order queries. */
 function fakeDb() {
@@ -207,21 +216,123 @@ describe("polish regressions (external review)", () => {
         assert.equal(stats.paid_amount, 0.3);
     });
 
-    it("only the read scope is advertised and granted while no write tools exist", async () => {
+    it("read+write scopes are advertised and granted (write tools ship together)", async () => {
         const meta = authorizationServerMetadata("https://rechly.de");
-        assert.deepEqual(meta.scopes_supported, ["read"]);
+        assert.deepEqual(meta.scopes_supported, ["read", "write"]);
         const { db } = fakeDb();
         const client = await registerClient(db, "Claude", ["https://example.com/cb"]);
         const verifier = "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk";
         const challenge = createHash("sha256").update(verifier).digest("base64url");
         const { parseScopes } = await import("../src/lib/mcp/store");
-        assert.deepEqual(parseScopes("read write"), ["read"]);
+        assert.deepEqual(parseScopes("read write"), ["read", "write"]);
+        assert.deepEqual(parseScopes("read bogus"), ["read"]);
+        assert.deepEqual(parseScopes(null), ["read"]);
         const code = await createAuthCode(db, {
             userId: "user-a", clientId: client.clientId, redirectUri: "https://example.com/cb",
             codeChallenge: challenge, scopes: parseScopes("read write"),
         });
         const issued = await consumeAuthCode(db, code, { clientId: client.clientId, redirectUri: "https://example.com/cb", codeVerifier: verifier });
-        assert.deepEqual(issued?.scopes, ["read"]);
+        assert.deepEqual(issued?.scopes, ["read", "write"]);
+    });
+});
+
+describe("CIMD clients + resource binding (ChatGPT)", () => {
+    const doc = (overrides: Record<string, unknown> = {}) => ({
+        client_id: "https://chatgpt.example/oauth/client.json",
+        client_name: "ChatGPT",
+        redirect_uris: ["https://chatgpt.example/callback"],
+        token_endpoint_auth_methods: ["none", "private_key_jwt"],
+        ...overrides,
+    });
+    const okFetch = (body: unknown) => (async () => ({ ok: true, text: async () => JSON.stringify(body) })) as unknown as typeof fetch;
+
+    it("resolves a valid metadata document and caches it", async () => {
+        let calls = 0;
+        const counting = (async () => { calls += 1; return { ok: true, text: async () => JSON.stringify(doc()) }; }) as unknown as typeof fetch;
+        const url = "https://chatgpt.example/oauth/client.json";
+        assert.equal((await fetchCimdClient(url, counting))?.clientName, "ChatGPT");
+        assert.equal((await fetchCimdClient(url, counting))?.clientId, url);
+        assert.equal(calls, 1);
+    });
+
+    it("rejects identity mismatch, secret-only clients, and private hosts", async () => {
+        assert.equal(await fetchCimdClient("https://x.example/c.json", okFetch(doc({ client_id: "https://other.example/c.json" }))), null);
+        assert.equal(await fetchCimdClient("https://secret.example/oauth/client.json", okFetch(doc({ client_id: "https://secret.example/oauth/client.json", token_endpoint_auth_methods: ["client_secret_post"] }))), null);
+        let fetched = false;
+        const spy = (async () => { fetched = true; return { ok: true, text: async () => "{}" }; }) as unknown as typeof fetch;
+        assert.equal(await fetchCimdClient("https://169.254.169.254/client.json", spy), null);
+        assert.equal(fetched, false);
+    });
+
+    it("binds the OAuth resource indicator to this MCP endpoint", () => {
+        assert.equal(isExpectedResource(null, "https://rechly.de"), true);
+        assert.equal(isExpectedResource("https://rechly.de/api/mcp", "https://rechly.de"), true);
+        assert.equal(isExpectedResource("https://rechly.de/api/mcp/", "https://rechly.de"), true);
+        assert.equal(isExpectedResource("https://evil.example/mcp", "https://rechly.de"), false);
+    });
+});
+
+describe("signed file links", () => {
+    it("round-trips, and rejects tampering and expiry", () => {
+        const token = signFileLink("test-secret", "user-a", "inv-1", 1_000_000);
+        assert.deepEqual(verifyFileLink("test-secret", token, 1_000_001), { userId: "user-a", invoiceId: "inv-1" });
+        assert.equal(verifyFileLink("other-secret", token, 1_000_001), null);
+        assert.equal(verifyFileLink("test-secret", token, 1_000_000 + 16 * 60_000), null);
+        assert.equal(verifyFileLink("test-secret", `${token}x`, 1_000_001), null);
+    });
+});
+
+describe("write tools", () => {
+    it("validates product/expense inputs and computes expense VAT split", async () => {
+        const { createExpenseRecord, createProductRecord, McpWriteError } = await writes;
+        const { db } = fakeDb();
+        const anyDb = db as never;
+        await assert.rejects(() => createProductRecord(anyDb, "user-a", { name: "X", price: -1, tax_rate_percent: 19 }), McpWriteError);
+        const product = await createProductRecord(anyDb, "user-a", { name: "Beratung", price: 100, tax_rate_percent: 19 });
+        assert.ok(product.id);
+        const expense = await createExpenseRecord(anyDb, "user-a", { vendor_name: "Hetzner", amount_gross: 119, date: "2026-01-15" });
+        assert.equal(expense.amount_gross, 119);
+        await assert.rejects(
+            () => createExpenseRecord(anyDb, "user-a", { vendor_name: "X", amount_gross: 10, date: "15.01.2026" }),
+            McpWriteError,
+        );
+    });
+
+    it("status changes need a valid transition and respect ownership", async () => {
+        const { setInvoiceStatus, McpWriteError } = await writes;
+        const { db } = fakeDb();
+        const anyDb = db as unknown as { createDocument: (a: string, b: string, c: string, d: Record<string, unknown>) => Promise<unknown> };
+        await anyDb.createDocument("rechly-db", "invoices", "inv-1", { userId: "user-a", status: "sent", invoiceNumber: "RE-1", totalGross: 119 });
+        const preview = await setInvoiceStatus(db as never, "user-a", "inv-1", "paid", false);
+        assert.equal(preview.applied, false);
+        assert.equal(preview.currentStatus, "sent");
+        const applied = await setInvoiceStatus(db as never, "user-a", "inv-1", "paid", true);
+        assert.equal(applied.applied, true);
+        await assert.rejects(() => setInvoiceStatus(db as never, "user-a", "inv-1", "sent", true), McpWriteError);
+        await assert.rejects(() => setInvoiceStatus(db as never, "user-b", "inv-1", "cancelled", true), /not found/i);
+    });
+
+    it("creates a draft invoice with sequential number through the shared path", async () => {
+        const { createInvoiceDraft } = await writes;
+        const { db, tables } = fakeDb();
+        const anyDb = db as unknown as { createDocument: (a: string, b: string, c: string, d: Record<string, unknown>) => Promise<unknown> };
+        await anyDb.createDocument("rechly-db", "clients", "client-1", { userId: "user-a", name: "Ada GmbH" });
+        await anyDb.createDocument("rechly-db", "user_company", "company-1", { userId: "user-a", name: "Me", nextInvoiceNumber: 7 });
+        const created = await createInvoiceDraft(db as never, "user-a", {
+            client_id: "client-1",
+            items: [{ description: "Work", quantity: 2, price: 50, tax_rate_percent: 19 }],
+        });
+        assert.equal(created.status, "draft");
+        assert.ok(created.invoiceNumber.length > 0);
+        const second = await createInvoiceDraft(db as never, "user-a", {
+            client_id: "client-1",
+            items: [{ description: "More", quantity: 1, price: 10, tax_rate_percent: 19 }],
+        });
+        assert.notEqual(second.invoiceNumber, created.invoiceNumber);
+        assert.equal(tables.get("invoice_items")!.size, 2);
+        await assert.rejects(
+            () => createInvoiceDraft(db as never, "user-b", { client_id: "client-1", items: [{ description: "X", quantity: 1, price: 1, tax_rate_percent: 19 }] }),
+        );
     });
 });
 

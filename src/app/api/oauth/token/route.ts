@@ -2,7 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createAdminClient } from "@/lib/appwrite-server";
 import { isMcpEnabled } from "@/lib/features";
 import { clientIp, rateLimit } from "@/lib/server/security";
-import { consumeAuthCode, getClient, rotateRefreshToken, type IssuedTokens } from "@/lib/mcp/store";
+import { getIssuer, isExpectedResource, resolveClient } from "@/lib/mcp/oauth";
+import { consumeAuthCode, rotateRefreshToken, type IssuedTokens } from "@/lib/mcp/store";
 
 export const dynamic = "force-dynamic";
 
@@ -40,8 +41,12 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: "server_error" }, { status: 500 });
     }
 
-    const client = await getClient(databases, clientId).catch(() => null);
+    const client = await resolveClient(databases, clientId).catch(() => null);
     if (!client) return NextResponse.json({ error: "invalid_client" }, { status: 400 });
+
+    if (!isExpectedResource(get("resource") || null, getIssuer())) {
+        return NextResponse.json({ error: "invalid_target" }, { status: 400 });
+    }
 
     const grantType = get("grant_type");
     if (grantType === "authorization_code") {

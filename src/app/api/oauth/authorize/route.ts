@@ -2,8 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createAdminClient, getLoggedInUser } from "@/lib/appwrite-server";
 import { isMcpEnabled } from "@/lib/features";
 import { rateLimit } from "@/lib/server/security";
-import { getIssuer, parseAuthorizeParams } from "@/lib/mcp/oauth";
-import { createAuthCode, getClient, parseScopes } from "@/lib/mcp/store";
+import { getIssuer, isExpectedResource, parseAuthorizeParams, resolveClient } from "@/lib/mcp/oauth";
+import { createAuthCode, parseScopes } from "@/lib/mcp/store";
 
 export const dynamic = "force-dynamic";
 
@@ -38,10 +38,14 @@ export async function POST(request: NextRequest) {
     });
     if (typeof body.scope === "string") params.set("scope", body.scope);
     if (typeof body.state === "string") params.set("state", body.state);
+    if (typeof body.resource === "string") params.set("resource", body.resource);
 
     const parsed = parseAuthorizeParams(params);
     if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
     const { clientId, redirectUri, codeChallenge, scope, state } = parsed.value;
+    if (!isExpectedResource(parsed.value.resource, getIssuer())) {
+        return NextResponse.json({ error: "invalid_target" }, { status: 400 });
+    }
 
     let databases;
     try {
@@ -50,7 +54,7 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: "server_error" }, { status: 500 });
     }
 
-    const client = await getClient(databases, clientId).catch(() => null);
+    const client = await resolveClient(databases, clientId).catch(() => null);
     if (!client || !client.redirectUris.includes(redirectUri)) {
         return NextResponse.json({ error: "invalid_request" }, { status: 400 });
     }

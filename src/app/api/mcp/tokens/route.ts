@@ -2,7 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createAdminClient, getLoggedInUser } from "@/lib/appwrite-server";
 import { isMcpEnabled } from "@/lib/features";
 import { rateLimit } from "@/lib/server/security";
-import { createPersonalToken, getClient, listUserTokens, parseScopes } from "@/lib/mcp/store";
+import { resolveClient } from "@/lib/mcp/oauth";
+import { createPersonalToken, listUserTokens, parseScopes } from "@/lib/mcp/store";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +24,7 @@ export async function GET() {
         const names = new Map<string, string>();
         for (const item of items) {
             if (item.clientId && !names.has(item.clientId)) {
-                const client = await getClient(databases, item.clientId).catch(() => null);
+                const client = await resolveClient(databases, item.clientId).catch(() => null);
                 if (client) names.set(client.clientId, client.clientName);
             }
         }

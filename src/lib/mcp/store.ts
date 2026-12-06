@@ -17,10 +17,10 @@ export const MCP_DATABASE_ID = "rechly-db";
 export const MCP_TOKENS = "mcp_tokens";
 export const MCP_CLIENTS = "mcp_oauth_clients";
 
-// Only scopes that exist today are advertised/granted. "write" joins this
-// list when the first write tool ships, so a token granted now can never
-// silently gain write power later.
-export const MCP_SCOPES = ["read"] as const;
+// Scopes are only advertised/granted while tools exist for them: "write"
+// joined together with the first write tools, never ahead of them, so an
+// older token can never silently gain write power.
+export const MCP_SCOPES = ["read", "write"] as const;
 export type McpScope = (typeof MCP_SCOPES)[number];
 
 export type McpTokenKind = "personal" | "code" | "oauth_access" | "oauth_refresh";
@@ -229,7 +229,7 @@ export async function registerClient(
 }
 
 export async function getClient(db: McpDatabase, clientId: string): Promise<McpClient | null> {
-    if (!clientId || clientId.length > 64) return null;
+    if (!clientId || clientId.length > 512) return null;
     try {
         const doc = (await db.getDocument(MCP_DATABASE_ID, MCP_CLIENTS, clientId)) as unknown as McpClientDoc;
         const redirectUris = JSON.parse(doc.redirectUris);

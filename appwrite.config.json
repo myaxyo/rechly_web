@@ -1898,7 +1898,7 @@
                         "type": "string",
                         "required": false,
                         "array": false,
-                        "size": 64,
+                        "size": 512,
                         "default": null,
                         "encrypt": false
                     },

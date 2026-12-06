@@ -1,5 +1,12 @@
 import { ID, Permission, Query, Role, type Databases } from "node-appwrite";
 import { COLLECTIONS, DATABASE_ID } from "@/lib/appwrite-server";
+import {
+    DEFAULT_NUMBER_PATTERN,
+    DEFAULT_NUMBER_PREFIX,
+    formatInvoiceNumber,
+    suggestNextSequence,
+    validateNumberPattern,
+} from "@/lib/invoiceNumbering";
 import { parseGTIN, readEInvoiceData, snapshotIdentifiers, type EInvoiceData } from "@/lib/eRechnung/identifiers";
 import { calculateInvoiceTotals, calculateLineItemTotals } from "@/lib/currencyUtils";
 import { allDocuments } from "@/lib/server/pagination";
@@ -156,6 +163,154 @@ export async function createItemDocuments(
         }
     }
     return created;
+}
+
+/** Resolve effective pattern/prefix from a company doc with safe defaults. */
+export function resolveNumberFormat(company: unknown, dateISO: string, seq: number): string {
+    const c = (company ?? {}) as Record<string, unknown>;
+    const rawPattern = typeof c.invoiceNumberPattern === "string" ? c.invoiceNumberPattern : undefined;
+    const pattern = rawPattern && validateNumberPattern(rawPattern) === null ? rawPattern : DEFAULT_NUMBER_PATTERN;
+    const prefix =
+        typeof c.invoiceNumberPrefix === "string" && c.invoiceNumberPrefix.trim()
+            ? c.invoiceNumberPrefix.trim().slice(0, 32)
+            : DEFAULT_NUMBER_PREFIX;
+    return formatInvoiceNumber({ pattern, prefix, dateISO, seq });
+}
+
+/**
+ * Allocate the next free invoice number for sequential numbering.
+ * Check-then-create with bounded retries; a post-create duplicate check
+ * repairs the rare concurrent-allocation race by renumbering this invoice.
+ */
+export async function allocateInvoiceNumber(
+    databases: Databases,
+    userId: string,
+    company: unknown,
+    issueDate: string,
+): Promise<{ number: string; seq: number }> {
+    const c = (company ?? {}) as Record<string, unknown>;
+    let seq =
+        typeof c.nextInvoiceNumber === "number" && Number.isInteger(c.nextInvoiceNumber) && (c.nextInvoiceNumber as number) > 0
+            ? (c.nextInvoiceNumber as number)
+            : 1;
+    for (let attempt = 0; attempt < 50; attempt++) {
+        const candidate = resolveNumberFormat(company, issueDate, seq);
+        const existing = await databases.listDocuments(DATABASE_ID, COLLECTIONS.INVOICES, [
+            Query.equal("userId", userId),
+            Query.equal("invoiceNumber", candidate),
+            Query.limit(1),
+        ]);
+        if (existing.total === 0) return { number: candidate, seq };
+        seq += 1;
+    }
+    throw Object.assign(new Error("Keine freie Rechnungsnummer gefunden. Bitte Prefix oder Startnummer anpassen."), { code: 409 });
+}
+
+/**
+ * Create a new draft invoice with its line items. Shared by
+ * POST /api/invoices and the MCP create_invoice tool so numbering,
+ * identifier snapshots, and schema fallbacks behave identically.
+ * Drafts receive their sequential number at creation (same as the web UI).
+ */
+export async function createInvoiceRecord(
+    databases: Databases,
+    userId: string,
+    body: Record<string, unknown>,
+): Promise<{ id: string; invoiceNumber: string }> {
+    const { identifiers, companyDoc, items } = await resolveInvoiceSource(databases, userId, body);
+    const issueDate: string =
+        typeof body.issue_date === "string" && body.issue_date ? body.issue_date : new Date().toISOString().slice(0, 10);
+
+    let invoiceNumber: string = typeof body.invoice_number === "string" ? body.invoice_number.trim() : "";
+    let allocatedSeq = 0;
+    if (!invoiceNumber) {
+        const allocated = await allocateInvoiceNumber(databases, userId, companyDoc, issueDate);
+        invoiceNumber = allocated.number;
+        allocatedSeq = allocated.seq;
+    } else if (await numberExists(databases, userId, invoiceNumber)) {
+        throw new InvoiceWriteError(NUMBER_TAKEN_MESSAGE, 409);
+    }
+
+    const { fields, deliveryDateStart, deliveryDateEnd } = buildInvoiceContent(body, items, identifiers);
+    const invoiceId = ID.unique();
+    const invoiceData: Record<string, unknown> = {
+        userId,
+        ...fields,
+        invoiceNumber,
+        issueDate,
+        status: "draft",
+    };
+    const invoicePeriodAttrs: Record<string, unknown> = {
+        ...(deliveryDateStart ? { deliveryDateStart } : {}),
+        ...(deliveryDateEnd ? { deliveryDateEnd } : {}),
+    };
+    const optionalAttrs: Record<string, unknown> = { correctionType: null, correctsInvoiceId: null };
+    const permissions = ownerPermissions(userId);
+
+    try {
+        await databases.createDocument(
+            DATABASE_ID, COLLECTIONS.INVOICES, invoiceId,
+            { ...invoiceData, ...invoicePeriodAttrs, ...optionalAttrs },
+            permissions,
+        );
+    } catch (createError) {
+        const errMsg = (createError as { message?: string })?.message || "";
+        const errCode = (createError as { code?: number })?.code;
+        if (errMsg.includes("Unknown attribute")) {
+            try {
+                await databases.createDocument(DATABASE_ID, COLLECTIONS.INVOICES, invoiceId, { ...invoiceData, ...optionalAttrs }, permissions);
+            } catch (retryError) {
+                const retryMsg = (retryError as { message?: string })?.message || "";
+                if (!retryMsg.includes("Unknown attribute")) throw retryError;
+                await databases.createDocument(DATABASE_ID, COLLECTIONS.INVOICES, invoiceId, invoiceData, permissions);
+            }
+        } else if (errCode === 409) {
+            return { id: invoiceId, invoiceNumber };
+        } else {
+            throw createError;
+        }
+    }
+
+    await createItemDocuments(databases, userId, buildItemDocuments(invoiceId, items));
+
+    if (allocatedSeq > 0) {
+        try {
+            const companyDocs = await databases.listDocuments(DATABASE_ID, COLLECTIONS.COMPANY_INFO, [
+                Query.equal("userId", userId),
+                Query.limit(1),
+            ]);
+            const current = companyDocs.documents[0];
+            if (current && (typeof current.nextInvoiceNumber !== "number" || current.nextInvoiceNumber <= allocatedSeq)) {
+                await databases.updateDocument(DATABASE_ID, COLLECTIONS.COMPANY_INFO, current.$id, {
+                    nextInvoiceNumber: allocatedSeq + 1,
+                });
+            }
+        } catch {
+            // Best effort: the uniqueness check keeps numbering correct anyway.
+        }
+    }
+
+    try {
+        const sameNumber = await databases.listDocuments(DATABASE_ID, COLLECTIONS.INVOICES, [
+            Query.equal("userId", userId),
+            Query.equal("invoiceNumber", invoiceNumber),
+            Query.limit(10),
+        ]);
+        const conflicts = sameNumber.documents.filter((d) => d.$id !== invoiceId);
+        if (conflicts.length > 0) {
+            const numbers = conflicts.map((d) => String((d as unknown as { invoiceNumber?: unknown }).invoiceNumber ?? ""));
+            const seq = suggestNextSequence([...numbers, invoiceNumber]);
+            const repaired = resolveNumberFormat(companyDoc, issueDate, seq);
+            if (!(await numberExists(databases, userId, repaired, invoiceId))) {
+                await databases.updateDocument(DATABASE_ID, COLLECTIONS.INVOICES, invoiceId, { invoiceNumber: repaired });
+                invoiceNumber = repaired;
+            }
+        }
+    } catch {
+        // Best effort; the number was unique at creation time.
+    }
+
+    return { id: invoiceId, invoiceNumber };
 }
 
 /** True when another invoice of the user already carries this number. */

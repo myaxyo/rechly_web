@@ -1,9 +1,11 @@
 # MCP connector (ChatGPT / Claude / Grok)
 
 Rechly can expose a remote [MCP](https://modelcontextprotocol.io) server so
-users can work with their invoicing data from an AI chat: ask which invoices
-are unpaid, look up clients and products, or check statistics. The connector
-is read-only in this version.
+users can fully work with their invoicing from an AI chat: ask which invoices
+are unpaid, create clients, products and draft invoices, change invoice
+status, record expenses, and fetch invoice PDFs — the AI app (ChatGPT,
+Claude, Grok) provides the intelligence; Rechly provides the tools. Write
+operations require the `write` scope, granted explicitly at consent time.
 
 ## Enabling it on an instance
 
@@ -43,15 +45,31 @@ shown once at creation.
 
 ## Tools
 
-All tools are read-only and scoped to the connected user: `whoami`,
-`list_invoices`, `get_invoice`, `list_clients`, `list_products`,
-`list_offers`, `list_expenses`, `get_stats`.
+Read tools (scope `read`): `whoami`, `list_invoices`, `get_invoice`,
+`list_clients`, `list_products`, `list_offers`, `list_expenses`,
+`get_stats`, `get_invoice_pdf` (returns an expiring signed download link —
+15 minutes — plus the PDF file itself for typical sizes, generated on the
+server; never the long-lived customer share link).
+
+Write tools (scope `write`): `create_client`, `create_product`,
+`create_invoice` (always a draft; the sequential number is allocated exactly
+as in the web UI), `create_expense`, and `set_invoice_status`
+(draft→sent/paid/cancelled, sent→paid/cancelled; paid/cancelled are final).
+Status changes always run preview-first: without `confirm` the tool only
+reports what would happen, so the assistant must show invoice number and
+amount and get explicit agreement before applying.
 
 ## Security notes
 
 - Authorization codes are single-use, PKCE-bound (S256), and expire after
   10 minutes. Access tokens live 1 hour; refresh tokens rotate on every use
   (30 days). Revoking in settings kills the whole grant immediately.
+- ChatGPT-first compatibility: both dynamic client registration and CIMD
+  (Client ID Metadata Documents, ChatGPT's stable client identity) are
+  supported; the RFC 8707 `resource` indicator must name this MCP endpoint.
+  CIMD documents are fetched with the same SSRF guards as user-configured
+  AI endpoints (private/loopback/metadata hosts blocked, size/time caps).
+  Only public-client token exchange (`none` + PKCE) is accepted.
 - Credentials live in the `mcp_tokens` / `mcp_oauth_clients` collections with
   no collection-level permissions; only the server admin key can reach them.
 - Tool results contain user data (names, notes). Tool descriptions tell the

@@ -1,4 +1,5 @@
-import { MCP_SCOPES } from "./store";
+import { getClient, MCP_SCOPES, type McpClient, type McpDatabase } from "./store";
+import { isPrivateOrLoopbackHost } from "@/lib/server/security";
 
 /**
  * Pure OAuth helpers for the MCP authorization server: issuer derived only
@@ -51,6 +52,7 @@ export function authorizationServerMetadata(issuer: string) {
         registration_endpoint: `${issuer}/api/oauth/register`,
         revocation_endpoint: `${issuer}/api/oauth/revoke`,
         scopes_supported: [...MCP_SCOPES],
+        client_id_metadata_document_supported: true,
         response_types_supported: ["code"],
         grant_types_supported: ["authorization_code", "refresh_token"],
         code_challenge_methods_supported: ["S256"],
@@ -79,6 +81,91 @@ export interface AuthorizeParams {
     codeChallenge: string;
     scope: string | null;
     state: string | null;
+    resource: string | null;
+}
+
+/** RFC 8707: the resource indicator, when sent, must name this MCP endpoint. */
+export function isExpectedResource(value: string | null | undefined, issuer: string | null): boolean {
+    if (!value) return true;
+    if (!issuer) return false;
+    const normalize = (u: string) => u.replace(/\/+$/, "");
+    return normalize(value) === normalize(getMcpResourceUrl(issuer));
+}
+
+// ---------------------------------------------------------------------------
+// Client ID Metadata Documents (CIMD) — ChatGPT's preferred registration
+// ---------------------------------------------------------------------------
+
+const cimdCache = new Map<string, { client: McpClient; at: number }>();
+const CIMD_CACHE_MS = 5 * 60_000;
+const CIMD_MAX_BYTES = 32 * 1024;
+
+export function isCimdClientId(clientId: string): boolean {
+    return clientId.startsWith("https://");
+}
+
+/**
+ * Fetch + validate a CIMD document. The client_id IS the document URL.
+ * Fetching attacker-named URLs is an SSRF surface, so this goes through
+ * the same private/loopback/metadata block as user-configured AI URLs,
+ * with a hard timeout and size cap, and the document must name itself.
+ */
+export async function fetchCimdClient(
+    clientIdUrl: string,
+    fetchFn: typeof fetch = fetch,
+): Promise<McpClient | null> {
+    const cached = cimdCache.get(clientIdUrl);
+    if (cached && Date.now() - cached.at < CIMD_CACHE_MS) return cached.client;
+
+    let url: URL;
+    try {
+        url = new URL(clientIdUrl);
+    } catch {
+        return null;
+    }
+    if (url.protocol !== "https:" || isPrivateOrLoopbackHost(url.hostname) || url.hash) return null;
+
+    try {
+        const res = await fetchFn(url.toString(), {
+            headers: { Accept: "application/json" },
+            signal: AbortSignal.timeout(5_000),
+            redirect: "error",
+        });
+        if (!res.ok) return null;
+        const text = await res.text();
+        if (text.length > CIMD_MAX_BYTES) return null;
+        const doc = JSON.parse(text) as Record<string, unknown>;
+        if (doc.client_id !== clientIdUrl) return null;
+        const redirectUris = Array.isArray(doc.redirect_uris)
+            ? doc.redirect_uris.filter((u): u is string => typeof u === "string" && isValidRedirectUri(u))
+            : [];
+        if (redirectUris.length === 0) return null;
+        // Public-client PKCE flow only; a document demanding another token
+        // auth method (e.g. client_secret) is not acceptable here. The field
+        // may list several methods the client can use — "none" must be one.
+        const methods = [
+            ...(typeof doc.token_endpoint_auth_method === "string" ? [doc.token_endpoint_auth_method] : []),
+            ...(Array.isArray(doc.token_endpoint_auth_methods)
+                ? doc.token_endpoint_auth_methods.filter((m): m is string => typeof m === "string")
+                : []),
+        ];
+        if (methods.length > 0 && !methods.includes("none")) return null;
+        const client: McpClient = {
+            clientId: clientIdUrl,
+            clientName: typeof doc.client_name === "string" && doc.client_name ? doc.client_name.slice(0, 200) : "AI app",
+            redirectUris,
+        };
+        cimdCache.set(clientIdUrl, { client, at: Date.now() });
+        return client;
+    } catch {
+        return null;
+    }
+}
+
+/** Resolve DCR-registered and CIMD (URL) clients through one entry point. */
+export async function resolveClient(db: McpDatabase, clientId: string): Promise<McpClient | null> {
+    if (isCimdClientId(clientId)) return fetchCimdClient(clientId);
+    return getClient(db, clientId);
 }
 
 /**
@@ -107,6 +194,7 @@ export function parseAuthorizeParams(
             codeChallenge,
             scope: params.get("scope"),
             state: params.get("state"),
+            resource: params.get("resource"),
         },
     };
 }

@@ -76,7 +76,7 @@ async function handle(request: NextRequest): Promise<Response> {
         name = user.name ?? null;
     } catch { /* identity stays minimal */ }
 
-    const server = createMcpServer(databases);
+    const server = createMcpServer(databases, { issuer });
     const transport = new WebStandardStreamableHTTPServerTransport({
         sessionIdGenerator: undefined, // stateless
         enableJsonResponse: true,

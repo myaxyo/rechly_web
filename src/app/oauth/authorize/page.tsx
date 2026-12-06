@@ -3,8 +3,8 @@ import AuthShell from "@/components/auth/AuthShell";
 import AuthorizeFlow from "@/components/mcp/AuthorizeFlow";
 import { createAdminClient, getLoggedInUser } from "@/lib/appwrite-server";
 import { isMcpEnabled } from "@/lib/features";
-import { parseAuthorizeParams } from "@/lib/mcp/oauth";
-import { getClient, parseScopes } from "@/lib/mcp/store";
+import { getIssuer, isExpectedResource, parseAuthorizeParams, resolveClient } from "@/lib/mcp/oauth";
+import { parseScopes } from "@/lib/mcp/store";
 
 export const dynamic = "force-dynamic";
 
@@ -27,12 +27,12 @@ export default async function AuthorizePage({
     }
 
     const parsed = parseAuthorizeParams(params);
-    let invalid = !parsed.ok;
+    let invalid = !parsed.ok || (parsed.ok && !isExpectedResource(parsed.value.resource, getIssuer()));
     let clientName = "";
     if (parsed.ok) {
         try {
             const { databases } = await createAdminClient();
-            const client = await getClient(databases, parsed.value.clientId);
+            const client = await resolveClient(databases, parsed.value.clientId);
             if (!client || !client.redirectUris.includes(parsed.value.redirectUri)) {
                 invalid = true;
             } else {
@@ -61,6 +61,7 @@ export default async function AuthorizePage({
                         scope: parsed.value.scope,
                         state: parsed.value.state,
                         scopes: parseScopes(parsed.value.scope),
+                        resource: parsed.value.resource,
                     }}
                     signedInEmail={user?.email ?? null}
                 />

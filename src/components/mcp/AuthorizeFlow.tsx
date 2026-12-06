@@ -17,6 +17,7 @@ export interface AuthorizeRequestView {
     codeChallenge: string;
     scope: string | null;
     state: string | null;
+    resource: string | null;
     scopes: string[];
 }
 
@@ -63,6 +64,7 @@ export default function AuthorizeFlow({
                     code_challenge: request.codeChallenge,
                     scope: request.scope,
                     state: request.state,
+                    resource: request.resource,
                     decision,
                 }),
             });
