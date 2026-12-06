@@ -20,6 +20,7 @@ import { formatCurrency } from "@/lib/currencyUtils";
 import { formatDateGerman } from "@/lib/dateUtils";
 import { isTermineEnabled, isWorkspaceEnabled } from "@/lib/features";
 import type { DashboardAnalytics, UserCompany } from "@/types";
+import McpAnnouncement from "@/components/dashboard/McpAnnouncement";
 
 export default function DashboardPage() {
     const router = useRouter();
@@ -236,6 +237,8 @@ export default function DashboardPage() {
                     {t("dashboard.newInvoice")}
                 </Button>
             </section>
+
+            <McpAnnouncement />
 
             {!loading && invoices.length === 0 && (
                 <section className="dashboard-getting-started" aria-label={l("Erste Schritte", "Getting started")}>

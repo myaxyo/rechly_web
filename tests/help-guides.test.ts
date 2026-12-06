@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { HELP_GUIDES, getHelpGuide } from "../src/lib/help/guides";
 
 const EXPECTED_PLATFORM_SLUGS = [
@@ -74,6 +75,21 @@ test("help guide internal links point to real guides and anchors", () => {
             }
         }
     }
+});
+
+test("dashboard makes the MCP feature discoverable without showing it when disabled", () => {
+    const announcement = readFileSync("src/components/dashboard/McpAnnouncement.tsx", "utf8");
+    assert.match(announcement, /isMcpEnabled\(\)/);
+    assert.match(announcement, /rechly-mcp-announcement-dismissed-v1/);
+    assert.match(announcement, /\/dashboard\/settings\?tab=connections/);
+    assert.match(announcement, /\/hilfe\/mcp-prompt-bibliothek/);
+    const dashboard = readFileSync("src/app/dashboard/page.tsx", "utf8");
+    assert.match(dashboard, /<McpAnnouncement \/>/);
+    const shell = readFileSync("src/components/dashboard/DashboardShellNew.tsx", "utf8");
+    assert.match(shell, /mcpEnabled \? \[\{ key: "\/dashboard\/settings\?tab=connections"/);
+    const palette = readFileSync("src/components/dashboard/CommandPalette.tsx", "utf8");
+    assert.match(palette, /key: "mcp-connections"/);
+    assert.match(palette, /ChatGPT, Muse, Grok, Gemini/);
 });
 
 test("prompt library gives an exact starter prompt for every MCP tool", () => {

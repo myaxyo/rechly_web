@@ -3,9 +3,10 @@
 import { useRouter } from "next/navigation";
 import {
     ArrowLeftRight, Calculator, CalendarDays, CalendarClock, CircleHelp, Clock, FileText,
-    FolderKanban, Landmark, LayoutDashboard, Plus, Repeat, Settings, ShoppingBag, Tags, Users, Wallet,
+    FolderKanban, Landmark, LayoutDashboard, Plug, Plus, Repeat, Settings, ShoppingBag, Tags, Users, Wallet,
 } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { isMcpEnabled } from "@/lib/features";
 import {
     CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList,
 } from "@/components/ui/command";
@@ -49,6 +50,7 @@ export default function CommandPalette({
         { key: "time", label: l("Zeiterfassung", "Time tracking"), icon: <Clock />, path: "/dashboard/workspace/time" },
         { key: "migration", label: l("Daten-Umzug & Import", "Migration & import"), icon: <ArrowLeftRight />, path: "/dashboard/migration" },
         { key: "settings", label: l("Einstellungen", "Settings"), icon: <Settings />, path: "/dashboard/settings" },
+        ...(isMcpEnabled() ? [{ key: "mcp-connections", label: l("KI & MCP verbinden (ChatGPT, Muse, Grok, Gemini)", "Connect AI & MCP (ChatGPT, Muse, Grok, Gemini)"), hint: "MCP", icon: <Plug />, path: "/dashboard/settings?tab=connections" }] : []),
     ];
 
     const run = (command: CommandEntry) => {

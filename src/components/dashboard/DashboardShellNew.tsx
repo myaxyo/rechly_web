@@ -7,12 +7,12 @@ import { usePathname, useRouter } from "next/navigation";
 import {
     ArrowLeftRight, Calculator, CalendarDays, CalendarClock, CircleHelp, Clock, FileText, FolderKanban,
     Landmark, LayoutDashboard, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Plus, Repeat,
-    Search, Settings, ShoppingBag, Star, Tags, Users, Wallet, X,
+    Plug, Search, Settings, ShoppingBag, Star, Tags, Users, Wallet, X,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { isDesktopRuntime } from "@/lib/runtime";
-import { isTermineEnabled, isWorkspaceEnabled } from "@/lib/features";
+import { isMcpEnabled, isTermineEnabled, isWorkspaceEnabled } from "@/lib/features";
 import { getRepoUrl } from "@/lib/env";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -61,6 +61,7 @@ export default function DashboardShellNew({ children }: { children: ReactNode })
 
     const workspaceEnabled = isWorkspaceEnabled();
     const termineEnabled = isTermineEnabled();
+    const mcpEnabled = isMcpEnabled();
 
     const groups: NavGroup[] = [
         { label: "", items: [{ key: "/dashboard", icon: <LayoutDashboard />, label: t("dashboard.home") }] },
@@ -101,6 +102,7 @@ export default function DashboardShellNew({ children }: { children: ReactNode })
                 { key: "/dashboard/clients", icon: <Users />, label: t("dashboard.clients") },
                 { key: "/dashboard/products", icon: <ShoppingBag />, label: de ? "Produkte & Leistungen" : "Products & Services" },
                 { key: "/dashboard/migration", icon: <ArrowLeftRight />, label: t("dashboard.migration") },
+                ...(mcpEnabled ? [{ key: "/dashboard/settings?tab=connections", icon: <Plug />, label: de ? "KI & MCP" : "AI & MCP" }] : []),
             ],
         },
     ];
