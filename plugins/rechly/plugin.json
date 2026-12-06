@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "rechly",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Manage Rechly invoicing from chat: invoices, clients, products, offers, expenses, statistics, and invoice PDFs.",
   "author": {
     "name": "Rechly contributors",
@@ -11,16 +11,26 @@
   "homepage": "https://rechly.de",
   "repository": "https://github.com/myaxyo/rechly_web",
   "license": "AGPL-3.0-only",
-  "keywords": ["invoicing", "invoices", "freelancer", "accounting", "e-invoice", "xrechnung"],
+  "keywords": [
+    "invoicing",
+    "invoices",
+    "freelancer",
+    "accounting",
+    "e-invoice",
+    "xrechnung"
+  ],
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "Rechly",
-        "shortDescription": "Invoicing for freelancers and small businesses, controlled from chat.",
+        "shortDescription": "Invoicing, managed from chat",
         "longDescription": "Connect your Rechly account and work by conversation: check unpaid invoices and revenue, find clients and products, create clients, products and draft invoices, record expenses, update invoice status with confirmation, and fetch invoice PDFs (ZUGFeRD). You sign in with your Rechly account; access is limited to your own data and revocable anytime in Rechly settings.",
         "developerName": "Rechly contributors",
         "category": "Productivity",
-        "capabilities": ["Read", "Write"],
+        "capabilities": [
+          "Read",
+          "Write"
+        ],
         "websiteURL": "https://rechly.de",
         "supportURL": "https://github.com/myaxyo/rechly_web/issues",
         "privacyPolicyURL": "https://rechly.de/datenschutz",
@@ -28,7 +38,6 @@
         "defaultPrompt": [
           "Which of my Rechly invoices are still unpaid?",
           "Create a draft invoice in Rechly for 2 hours of consulting at €100.",
-          "How much revenue did I make in Rechly this quarter?",
           "Show me the PDF for my latest invoice."
         ],
         "composerIcon": "./assets/icon.png",
@@ -88,11 +97,17 @@
         "commerce_description": "This plugin does not sell products or process payments. It operates the user's existing free Rechly account."
       },
       "publication": {
-        "countries": ["DE", "AT", "CH", "US", "GB"],
-        "release_notes": "Initial release: read and write invoicing tools (invoices, clients, products, offers, expenses, statistics, invoice PDFs) with OAuth sign-in.",
+        "countries": [
+          "DE",
+          "AT",
+          "CH",
+          "US",
+          "GB"
+        ],
+        "release_notes": "Initial release (0.1.1): read and write invoicing tools (invoices, clients, products, offers, expenses, statistics, invoice PDFs) with OAuth sign-in. Fixes listing field-length validation from the first upload.",
         "translations": {
           "de-DE": {
-            "subtitle": "Rechnungssoftware per Chat steuern",
+            "subtitle": "Rechnungen per Chat steuern",
             "description": "Verbinde dein Rechly-Konto und arbeite per Chat: offene Rechnungen und Umsätze prüfen, Kunden und Produkte finden, Kunden, Produkte und Rechnungsentwürfe anlegen, Ausgaben erfassen, Rechnungsstatus mit Bestätigung ändern und Rechnungs-PDFs (ZUGFeRD) abrufen. Der Zugriff gilt nur für deine eigenen Daten und kann jederzeit in den Rechly-Einstellungen widerrufen werden."
           }
         }

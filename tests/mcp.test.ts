@@ -404,6 +404,20 @@ describe("audit log + plugin packaging", () => {
         };
         assert.equal(marketplace.plugins[0]?.source.path, "./plugins/rechly");
         assert.match(readFileSync("plugins/rechly/skills/rechly/SKILL.md", "utf8"), /name: rechly/);
+        // Directory listing limits (OpenAI submission validation).
+        const full = plugin as unknown as {
+            extensions: { "com.openai": {
+                interface: { displayName: string; shortDescription: string; defaultPrompt: string[] };
+                publication: { translations?: Record<string, { subtitle?: string }> };
+            } };
+        };
+        const iface = full.extensions["com.openai"].interface;
+        assert.ok(iface.displayName.length <= 30, "displayName <= 30 chars");
+        assert.ok(iface.shortDescription.length <= 30, "shortDescription <= 30 chars");
+        assert.ok(iface.defaultPrompt.length <= 3, "at most 3 starter prompts");
+        for (const [locale, entry] of Object.entries(full.extensions["com.openai"].publication.translations ?? {})) {
+            assert.ok((entry.subtitle ?? "").length <= 30, `${locale} subtitle <= 30 chars`);
+        }
     });
 });
 
