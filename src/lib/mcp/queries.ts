@@ -1,0 +1,190 @@
+import { Query, type Databases, type Models } from "node-appwrite";
+
+// Local copies (must match src/lib/appwrite-server.ts) so this module stays
+// importable without Appwrite env configured — e.g. in unit tests.
+const DATABASE_ID = "rechly-db";
+const COLLECTIONS = {
+    CLIENTS: "clients",
+    PRODUCTS: "products",
+    INVOICES: "invoices",
+    INVOICE_ITEMS: "invoice_items",
+    OFFERS: "offers",
+    EXPENSES: "expenses",
+} as const;
+
+/**
+ * Read-only data layer for MCP tools. Every function takes the token's
+ * userId and scopes each query to it — the same ownership rule the HTTP
+ * API routes enforce. Fetch-by-id additionally verifies ownership and
+ * returns null (not an error) for other users' documents, so tool callers
+ * cannot probe which IDs exist.
+ */
+
+export type McpQueryDatabase = Pick<Databases, "listDocuments" | "getDocument">;
+type Doc = Models.Document & Record<string, unknown>;
+
+const clampLimit = (limit: number | undefined, fallback = 20) =>
+    Math.min(Math.max(Math.floor(limit ?? fallback) || fallback, 1), 100);
+
+async function clientNames(db: McpQueryDatabase, userId: string): Promise<Map<string, string>> {
+    const res = await db.listDocuments(DATABASE_ID, COLLECTIONS.CLIENTS, [
+        Query.equal("userId", userId),
+        Query.limit(1000),
+    ]);
+    return new Map(res.documents.map((c) => [c.$id, String((c as Doc).name ?? "")]));
+}
+
+export async function listInvoices(
+    db: McpQueryDatabase,
+    userId: string,
+    opts: { status?: string; limit?: number } = {},
+) {
+    const queries = [Query.equal("userId", userId), Query.orderDesc("$createdAt"), Query.limit(clampLimit(opts.limit))];
+    if (opts.status) queries.push(Query.equal("status", opts.status));
+    const [res, names] = await Promise.all([
+        db.listDocuments(DATABASE_ID, COLLECTIONS.INVOICES, queries),
+        clientNames(db, userId),
+    ]);
+    return (res.documents as Doc[]).map((doc) => ({
+        id: doc.$id,
+        invoice_number: doc.invoiceNumber,
+        status: doc.status || "draft",
+        client: names.get(String(doc.clientId)) ?? null,
+        client_id: doc.clientId,
+        issue_date: doc.issueDate,
+        due_date: doc.dueDate ?? null,
+        total_gross: doc.totalGross ?? 0,
+        total_vat: doc.totalVat ?? 0,
+    }));
+}
+
+export async function getInvoice(db: McpQueryDatabase, userId: string, invoiceId: string) {
+    let doc: Doc;
+    try {
+        doc = (await db.getDocument(DATABASE_ID, COLLECTIONS.INVOICES, invoiceId)) as Doc;
+    } catch {
+        return null;
+    }
+    if (doc.userId !== userId) return null;
+    const [itemsRes, names] = await Promise.all([
+        db.listDocuments(DATABASE_ID, COLLECTIONS.INVOICE_ITEMS, [
+            Query.equal("invoiceId", invoiceId),
+            Query.limit(500),
+        ]),
+        clientNames(db, userId),
+    ]);
+    return {
+        id: doc.$id,
+        invoice_number: doc.invoiceNumber,
+        status: doc.status || "draft",
+        client: names.get(String(doc.clientId)) ?? null,
+        client_id: doc.clientId,
+        issue_date: doc.issueDate,
+        due_date: doc.dueDate ?? null,
+        subtotal: doc.subtotal ?? 0,
+        total_vat: doc.totalVat ?? 0,
+        total_gross: doc.totalGross ?? 0,
+        notes: doc.notes ?? null,
+        items: (itemsRes.documents as Doc[]).map((item) => ({
+            description: item.description,
+            quantity: item.quantity,
+            unit: item.unitOfMeasure,
+            price: item.price,
+            tax_rate_percent: item.taxRatePercent,
+            total: item.total,
+        })),
+    };
+}
+
+export async function listClients(
+    db: McpQueryDatabase,
+    userId: string,
+    opts: { search?: string; limit?: number } = {},
+) {
+    const queries = [Query.equal("userId", userId), Query.orderAsc("name"), Query.limit(1000)];
+    const res = await db.listDocuments(DATABASE_ID, COLLECTIONS.CLIENTS, queries);
+    const search = opts.search?.trim().toLowerCase();
+    return (res.documents as Doc[])
+        .filter((doc) => !search || String(doc.name ?? "").toLowerCase().includes(search))
+        .slice(0, clampLimit(opts.limit, 50))
+        .map((doc) => ({
+            id: doc.$id,
+            name: doc.name,
+            city: doc.city ?? null,
+            country: doc.country ?? null,
+            email: doc.email ?? null,
+            vat_id: doc.vatId ?? null,
+        }));
+}
+
+export async function listProducts(db: McpQueryDatabase, userId: string, opts: { limit?: number } = {}) {
+    const res = await db.listDocuments(DATABASE_ID, COLLECTIONS.PRODUCTS, [
+        Query.equal("userId", userId),
+        Query.orderAsc("name"),
+        Query.limit(clampLimit(opts.limit, 50)),
+    ]);
+    return (res.documents as Doc[]).map((doc) => ({
+        id: doc.$id,
+        name: doc.name,
+        description: doc.description ?? null,
+        unit: doc.unitOfMeasure ?? null,
+        price: doc.price ?? 0,
+        tax_rate_percent: doc.taxRatePercent ?? 0,
+    }));
+}
+
+export async function listOffers(db: McpQueryDatabase, userId: string, opts: { limit?: number } = {}) {
+    const [res, names] = await Promise.all([
+        db.listDocuments(DATABASE_ID, COLLECTIONS.OFFERS, [
+            Query.equal("userId", userId),
+            Query.orderDesc("$createdAt"),
+            Query.limit(clampLimit(opts.limit)),
+        ]),
+        clientNames(db, userId),
+    ]);
+    return (res.documents as Doc[]).map((doc) => ({
+        id: doc.$id,
+        offer_number: doc.offerNumber,
+        status: doc.status ?? null,
+        client: names.get(String(doc.clientId)) ?? null,
+        issue_date: doc.issueDate ?? null,
+        valid_until: doc.validUntil ?? null,
+        total_gross: doc.totalGross ?? 0,
+    }));
+}
+
+export async function listExpenses(db: McpQueryDatabase, userId: string, opts: { limit?: number } = {}) {
+    const res = await db.listDocuments(DATABASE_ID, COLLECTIONS.EXPENSES, [
+        Query.equal("userId", userId),
+        Query.orderDesc("$createdAt"),
+        Query.limit(clampLimit(opts.limit)),
+    ]);
+    return (res.documents as Doc[]).map((doc) => ({
+        id: doc.$id,
+        date: doc.date ?? null,
+        vendor: doc.vendorName ?? null,
+        description: doc.description ?? null,
+        amount_gross: doc.amountGross ?? 0,
+        amount_net: doc.amountNet ?? 0,
+        category: doc.category ?? null,
+        status: doc.status ?? null,
+    }));
+}
+
+/** Same aggregation as GET /api/invoices/stats. */
+export async function getStats(db: McpQueryDatabase, userId: string) {
+    const res = await db.listDocuments(DATABASE_ID, COLLECTIONS.INVOICES, [
+        Query.equal("userId", userId),
+        Query.limit(1000),
+    ]);
+    const stats = { total: 0, draft: 0, sent: 0, paid: 0, cancelled: 0, paid_amount: 0, unpaid_amount: 0 };
+    for (const doc of res.documents as Doc[]) {
+        stats.total += 1;
+        const gross = Number(doc.totalGross ?? 0);
+        if (doc.status === "draft") { stats.draft += 1; stats.unpaid_amount += gross; }
+        else if (doc.status === "sent") { stats.sent += 1; stats.unpaid_amount += gross; }
+        else if (doc.status === "paid") { stats.paid += 1; stats.paid_amount += gross; }
+        else if (doc.status === "cancelled") { stats.cancelled += 1; }
+    }
+    return stats;
+}

@@ -120,6 +120,7 @@ try {
             // Security hardening: clears any-role collection grants on the core
             // tenant tables (idempotent; see the script header).
             ["migrate-table-permissions.mjs", ["--apply"]],
+            ["migrate-mcp.mjs", []],
         ]) {
             if (dryRun) {
                 console.log(`[dry-run] node --env-file=.env.local scripts/${script} ${scriptArgs.join(" ")}`.trimEnd());

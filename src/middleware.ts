@@ -26,7 +26,16 @@ const CSRF_EXEMPT = [
     "/api/public/",
     "/api/termine/public/",
     "/api/termine/manage/",
+    // OAuth protocol endpoints authenticate with one-time codes / bearer
+    // credentials, never with the session cookie.
+    "/api/oauth/token",
+    "/api/oauth/revoke",
+    "/api/oauth/register",
 ];
+
+// Exact-path exemptions (prefix matching would also exempt the
+// cookie-authenticated /api/mcp/tokens management routes below /api/mcp).
+const CSRF_EXEMPT_EXACT = ["/api/mcp"];
 
 /**
  * Defense-in-depth CSRF check for cookie-authenticated API mutations.
@@ -41,6 +50,7 @@ function csrfRejected(request: NextRequest): boolean {
     if (!path.startsWith("/api/")) return false;
     if (!MUTATING_METHODS.has(request.method)) return false;
     if (CSRF_EXEMPT.some((prefix) => path.startsWith(prefix))) return false;
+    if (CSRF_EXEMPT_EXACT.includes(path)) return false;
 
     if (request.headers.get("sec-fetch-site") === "cross-site") return true;
 

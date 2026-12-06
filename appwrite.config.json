@@ -1857,7 +1857,162 @@
                     ]
                 }
             ]
-        }
+        },
+            {
+                "$id": "mcp_tokens",
+                "$permissions": [],
+                "databaseId": "rechly-db",
+                "name": "MCP Tokens",
+                "enabled": true,
+                "rowSecurity": true,
+                "columns": [
+                    {
+                        "key": "userId",
+                        "type": "string",
+                        "required": true,
+                        "array": false,
+                        "size": 36,
+                        "default": null,
+                        "encrypt": false
+                    },
+                    {
+                        "key": "tokenHash",
+                        "type": "string",
+                        "required": true,
+                        "array": false,
+                        "size": 64,
+                        "default": null,
+                        "encrypt": false
+                    },
+                    {
+                        "key": "kind",
+                        "type": "string",
+                        "required": true,
+                        "array": false,
+                        "size": 20,
+                        "default": null,
+                        "encrypt": false
+                    },
+                    {
+                        "key": "clientId",
+                        "type": "string",
+                        "required": false,
+                        "array": false,
+                        "size": 64,
+                        "default": null,
+                        "encrypt": false
+                    },
+                    {
+                        "key": "label",
+                        "type": "string",
+                        "required": false,
+                        "array": false,
+                        "size": 100,
+                        "default": null,
+                        "encrypt": false
+                    },
+                    {
+                        "key": "scopes",
+                        "type": "string",
+                        "required": true,
+                        "array": false,
+                        "size": 50,
+                        "default": null,
+                        "encrypt": false
+                    },
+                    {
+                        "key": "expiresAt",
+                        "type": "string",
+                        "required": false,
+                        "array": false,
+                        "size": 40,
+                        "default": null,
+                        "encrypt": false
+                    },
+                    {
+                        "key": "revoked",
+                        "type": "boolean",
+                        "required": false,
+                        "array": false,
+                        "default": null
+                    },
+                    {
+                        "key": "redirectUri",
+                        "type": "string",
+                        "required": false,
+                        "array": false,
+                        "size": 2048,
+                        "default": null,
+                        "encrypt": false
+                    },
+                    {
+                        "key": "codeChallenge",
+                        "type": "string",
+                        "required": false,
+                        "array": false,
+                        "size": 128,
+                        "default": null,
+                        "encrypt": false
+                    }
+                ],
+                "indexes": [
+                    {
+                        "$id": null,
+                        "key": "mcp_token_hash",
+                        "type": "key",
+                        "status": "available",
+                        "columns": [
+                            "tokenHash"
+                        ],
+                        "orders": [
+                            "ASC"
+                        ],
+                        "lengths": []
+                    },
+                    {
+                        "$id": null,
+                        "key": "mcp_token_owner",
+                        "type": "key",
+                        "status": "available",
+                        "columns": [
+                            "userId"
+                        ],
+                        "orders": [
+                            "ASC"
+                        ],
+                        "lengths": []
+                    }
+                ]
+            },
+            {
+                "$id": "mcp_oauth_clients",
+                "$permissions": [],
+                "databaseId": "rechly-db",
+                "name": "MCP OAuth Clients",
+                "enabled": true,
+                "rowSecurity": true,
+                "columns": [
+                    {
+                        "key": "clientName",
+                        "type": "string",
+                        "required": true,
+                        "array": false,
+                        "size": 200,
+                        "default": null,
+                        "encrypt": false
+                    },
+                    {
+                        "key": "redirectUris",
+                        "type": "string",
+                        "required": true,
+                        "array": false,
+                        "size": 4096,
+                        "default": null,
+                        "encrypt": false
+                    }
+                ],
+                "indexes": []
+            }
     ],
     "buckets": [
         {

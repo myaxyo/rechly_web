@@ -4,12 +4,13 @@ import { EInvoiceFieldsControlled } from "@/components/dashboard/EInvoiceFields"
 
 import { useEffect, useState } from "react";
 import {
-    ArrowLeftRight, Bot, Building2, CalendarDays, Loader2, Save, Trash2, Upload, User,
+    ArrowLeftRight, Bot, Building2, CalendarDays, Loader2, Plug, Save, Trash2, Upload, User,
 } from "lucide-react";
 import { toast } from "sonner";
 import MigrationWizard from "@/components/dashboard/MigrationWizard";
 import OnlineBookingSettingsTab from "@/components/termine/OnlineBookingSettingsTab";
-import { isTermineEnabled } from "@/lib/features";
+import { isMcpEnabled, isTermineEnabled } from "@/lib/features";
+import AiConnectionsTab from "@/components/mcp/AiConnectionsTab";
 import { getCompanyInfo, saveCompanyInfo } from "@/lib/companyService";
 import { euCountryOptions } from "@/lib/euCountries";
 import { LogoError, normalizeLogoFile } from "@/lib/companyLogo";
@@ -230,7 +231,7 @@ export default function SettingsPage() {
 
     useEffect(() => {
         const tabParam = new URLSearchParams(window.location.search).get("tab");
-        if (tabParam && ["company", "booking", "ai", "migration", "account"].includes(tabParam)) {
+        if (tabParam && ["company", "booking", "ai", "connections", "migration", "account"].includes(tabParam)) {
             setActiveTab(tabParam);
         }
         void loadCompanyInfo();
@@ -449,6 +450,9 @@ export default function SettingsPage() {
                         </TabsTrigger>
                     )}
                     <TabsTrigger value="ai"><Bot />{t("settings.ai")}</TabsTrigger>
+                    {isMcpEnabled() && (
+                        <TabsTrigger value="connections"><Plug />{t("settings.aiConnections")}</TabsTrigger>
+                    )}
                     <TabsTrigger value="account"><User />{t("settings.account")}</TabsTrigger>
                     <TabsTrigger value="migration"><ArrowLeftRight />{t("dashboard.migration")}</TabsTrigger>
                 </TabsList>
@@ -830,6 +834,12 @@ export default function SettingsPage() {
                         </CardContent>
                     </Card>
                 </TabsContent>
+
+                {isMcpEnabled() && (
+                    <TabsContent value="connections">
+                        <AiConnectionsTab />
+                    </TabsContent>
+                )}
 
                 <TabsContent value="account" className="flex flex-col gap-4">
                     <Card>
