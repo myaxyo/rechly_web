@@ -271,6 +271,20 @@ describe("CIMD clients + resource binding (ChatGPT)", () => {
         assert.equal(calls, 1);
     });
 
+    it("accepts ChatGPT's real document shape (singular default + _supported list)", async () => {
+        // Verbatim shape of https://chatgpt.com/oauth/client.json: the
+        // singular field says private_key_jwt, capability list includes none.
+        const realDoc = {
+            client_id: "https://chatgpt.example/oauth/chatgpt-real.json",
+            client_name: "ChatGPT",
+            redirect_uris: ["https://chatgpt.example/callback"],
+            token_endpoint_auth_method: "private_key_jwt",
+            token_endpoint_auth_methods_supported: ["none", "private_key_jwt"],
+        };
+        const client = await fetchCimdClient(realDoc.client_id, okFetch(realDoc));
+        assert.equal(client?.clientName, "ChatGPT");
+    });
+
     it("rejects identity mismatch, secret-only clients, and private hosts", async () => {
         assert.equal(await fetchCimdClient("https://x.example/c.json", okFetch(doc({ client_id: "https://other.example/c.json" }))), null);
         assert.equal(await fetchCimdClient("https://secret.example/oauth/client.json", okFetch(doc({ client_id: "https://secret.example/oauth/client.json", token_endpoint_auth_methods: ["client_secret_post"] }))), null);

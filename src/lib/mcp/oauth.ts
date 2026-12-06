@@ -141,13 +141,18 @@ export async function fetchCimdClient(
             : [];
         if (redirectUris.length === 0) return null;
         // Public-client PKCE flow only; a document demanding another token
-        // auth method (e.g. client_secret) is not acceptable here. The field
-        // may list several methods the client can use — "none" must be one.
+        // auth method (e.g. client_secret) is not acceptable here. The
+        // singular field names the client's default; capability lists appear
+        // as token_endpoint_auth_methods and/or ..._supported (ChatGPT's real
+        // document uses the latter) — "none" must be available somewhere,
+        // since our discovery advertises only "none" and the client then
+        // negotiates down to it.
+        const methodList = (value: unknown): string[] =>
+            Array.isArray(value) ? value.filter((m): m is string => typeof m === "string") : [];
         const methods = [
             ...(typeof doc.token_endpoint_auth_method === "string" ? [doc.token_endpoint_auth_method] : []),
-            ...(Array.isArray(doc.token_endpoint_auth_methods)
-                ? doc.token_endpoint_auth_methods.filter((m): m is string => typeof m === "string")
-                : []),
+            ...methodList(doc.token_endpoint_auth_methods),
+            ...methodList(doc.token_endpoint_auth_methods_supported),
         ];
         if (methods.length > 0 && !methods.includes("none")) return null;
         const client: McpClient = {
