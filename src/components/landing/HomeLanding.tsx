@@ -79,12 +79,14 @@ export default function HomeLanding() {
         },
         {
             icon: Sparkles,
-            title: l("KI, wenn du sie brauchst", "AI when you want it"),
+            title: l("Im KI-Chat steuern", "Control it from AI chat"),
             text: l(
-                "Rechnungsdaten aus Text vorbereiten. Optional mit eigenem KI-Anbieter oder lokal über Ollama.",
-                "Prepare invoice details from text. Optionally use your own AI provider or run a model locally with Ollama.",
+                "ChatGPT, Muse, Grok oder Gemini per MCP verbinden: Daten abfragen, Entwürfe erstellen und PDFs holen. Alternativ KI in Rechly mit eigenem Anbieter oder Ollama nutzen.",
+                "Connect ChatGPT, Muse, Grok or Gemini via MCP: query data, create drafts and fetch PDFs. Or use AI in Rechly with your own provider or Ollama.",
             ),
-            badge: l("Optional", "Optional"),
+            badge: l("Neu", "New"),
+            href: "/mcp",
+            link: l("MCP entdecken", "Explore MCP"),
         },
     ];
     return (

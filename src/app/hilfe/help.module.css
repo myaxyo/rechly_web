@@ -1,8 +1,9 @@
 .root { --help-ink:#152438; --help-muted:#526174; --help-blue:#2855d9; --help-line:#e3e9f1; background:#fff; color:var(--help-ink); min-height:100vh; }
 .root * { box-sizing:border-box; }
-.root a { color:var(--help-blue); text-underline-offset:4px; }
+/* Content links only: navbar and footer live inside .root but own their colors. */
+.container a { color:var(--help-blue); text-underline-offset:4px; }
 .root :focus-visible { outline:3px solid var(--help-blue); outline-offset:4px; }
-.skip { position:absolute; left:16px; top:-100px; z-index:1000; background:white; padding:12px; }
+.skip { position:absolute; left:16px; top:-100px; z-index:1000; background:white; color:var(--help-blue); padding:12px; }
 .skip:focus { top:12px; }
 .container { width:min(1120px,calc(100% - 48px)); margin-inline:auto; padding:112px 0 72px; }
 .eyebrow { color:var(--help-blue); font-size:12px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; margin:0 0 14px; }

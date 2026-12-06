@@ -8,7 +8,7 @@
 }
 .footer * { box-sizing: border-box; }
 .footer h3 { margin: 0; }
-.footer a { text-decoration: none; }
+.footer a { text-decoration: none; color: #c9d6ea; }
 .inner { max-width: 1120px; margin-inline: auto; }
 .top {
     display: grid;
@@ -17,7 +17,7 @@
     padding-bottom: 36px;
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
-.brand {
+.footer .brand {
     display: inline-flex;
     align-items: center;
     gap: 9px;
@@ -26,11 +26,11 @@
     font-weight: 750;
     letter-spacing: -0.8px;
 }
-.brand img { border-radius: 7px; }
+.footer .brand img { border-radius: 7px; }
 .dot { color: #7ea2f8; }
 .tagline { margin: 14px 0 0; font-size: 14px; line-height: 1.6; color: var(--muted); max-width: 280px; }
 .claim { margin: 10px 0 0; font-size: 14px; line-height: 1.6; color: #e8eef8; max-width: 300px; }
-.cta {
+.footer .cta {
     display: inline-flex;
     margin-top: 18px;
     padding: 10px 18px;
@@ -40,7 +40,7 @@
     font-weight: 650;
     font-size: 14px;
 }
-.cta:hover { background: #1e43b3; }
+.footer .cta:hover { background: #1e43b3; }
 .col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .col h3 {
     margin-bottom: 4px;
@@ -50,11 +50,12 @@
     text-transform: uppercase;
     color: #8fa6c4;
 }
-.col a { font-size: 14px; color: #c9d6ea; }
-.col a:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+.footer .col a { font-size: 14px; color: #c9d6ea; }
+.footer .col a:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
 .contactHint { margin: 0; font-size: 13.5px; line-height: 1.6; color: var(--muted); }
-.mail { font-weight: 600; color: #fff !important; }
-.github { display: inline-flex; align-items: center; gap: 7px; font-weight: 550; }
+.footer .mail { font-weight: 600; color: #fff; }
+.footer .github { display: inline-flex; align-items: center; gap: 7px; font-weight: 550; color: #c9d6ea; }
+.footer .github:hover { color: #fff; }
 .bottom {
     display: flex;
     justify-content: space-between;

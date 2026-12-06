@@ -52,6 +52,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
             priority: 0.9,
         },
         {
+            url: "/mcp",
+            lastModified: "2026-12-06",
+            changeFrequency: "monthly",
+            priority: 0.92,
+        },
+        {
             url: "/rechnungssoftware-fuer-freelancer",
             lastModified: "2026-11-06",
             changeFrequency: "monthly",

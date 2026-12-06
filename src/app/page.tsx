@@ -37,6 +37,7 @@ const structuredData = {
                 "Ausgaben, Bankabgleich per Dateiimport und DATEV-Export",
                 "Datenimport aus unterstützten CSV- und Rechnungsdateien",
                 "Optionale KI-Rechnungshilfe mit eigenem Anbieter oder Ollama",
+                "MCP-Anbindung für ChatGPT, Muse, Grok und Gemini",
                 "Desktop-App für lokale Rechnungsverwaltung",
                 "Open Source unter AGPL-3.0 und selbst hostbar",
             ],

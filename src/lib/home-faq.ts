@@ -28,6 +28,10 @@ export const homeFaqsDe: HomeFaqItem[] = [
         question: "Wie behalte ich die Kontrolle über meine Daten?",
         answer: "Der Quellcode ist öffentlich einsehbar. Du kannst die Web-App selbst hosten oder deine Rechnungen mit der Desktop-App lokal verwalten. Für die gehostete Web-App erklärt die Datenschutzerklärung, welche Daten verarbeitet und welche Dienste eingesetzt werden.",
     },
+    {
+        question: "Kann ich Rechly mit ChatGPT oder Muse steuern?",
+        answer: "Ja. Die Web-Version lässt sich per MCP mit ChatGPT, Muse, Grok, Gemini und anderen kompatiblen Assistenten verbinden. Du meldest dich sicher mit deinem Rechly-Konto an, vergibst nur Lese- oder auch Schreibrechte und kannst jede Verbindung jederzeit widerrufen. So lassen sich Rechnungen abfragen, Entwürfe vorbereiten und PDFs abrufen, ohne eine KI in Rechly selbst konfigurieren zu müssen.",
+    },
 ];
 
 export const homeFaqsEn: HomeFaqItem[] = [
@@ -54,5 +58,9 @@ export const homeFaqsEn: HomeFaqItem[] = [
     {
         question: "How do I stay in control of my data?",
         answer: "The source code is public. You can self-host the web app or manage invoices locally with the desktop app. For the hosted web app, the privacy policy explains which data is processed and which services are used.",
+    },
+    {
+        question: "Can I control Rechly with ChatGPT or Muse?",
+        answer: "Yes. The web version connects via MCP to ChatGPT, Muse, Grok, Gemini and other compatible assistants. You sign in securely with your Rechly account, grant read-only or read-and-write access and can revoke every connection at any time. That lets you query invoices, prepare drafts and fetch PDFs without configuring AI inside Rechly itself.",
     },
 ];

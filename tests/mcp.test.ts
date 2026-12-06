@@ -425,6 +425,41 @@ describe("audit log + plugin packaging", () => {
     });
 });
 
+describe("documentation and footer regressions", () => {
+    it("ships a complete MCP help guide linked from help content", async () => {
+        const { HELP_GUIDES, getHelpGuide } = await import("../src/lib/help/guides");
+        const guide = getHelpGuide("ki-assistenten-verbinden");
+        assert.ok(guide, "MCP guide exists");
+        assert.ok(guide.sections.length >= 15, "guide covers setup through troubleshooting");
+        assert.ok(guide.sections.some((section) => section.id === "chatgpt"));
+        assert.ok(guide.sections.some((section) => section.id === "grok-gemini"));
+        assert.ok(guide.sections.some((section) => section.id === "werkzeuge"));
+        assert.ok(guide.sections.some((section) => section.id === "fehlerbehebung"));
+        assert.ok(HELP_GUIDES.some((entry) => entry.related.includes("ki-assistenten-verbinden")));
+    });
+
+    it("keeps help link colors inside content and hardens footer link colors", () => {
+        const helpCss = readFileSync("src/app/hilfe/help.module.css", "utf8");
+        assert.doesNotMatch(helpCss, /^\.root a \{/m);
+        assert.match(helpCss, /^\.container a \{/m);
+        const footerCss = readFileSync("src/components/landing/footer.module.css", "utf8");
+        assert.match(footerCss, /\.footer \.brand \{[^}]*color: #fff;/s);
+        assert.match(footerCss, /\.footer \.col a \{[^}]*color: #c9d6ea;/s);
+        assert.match(footerCss, /\.footer \.github \{[^}]*color: #c9d6ea;/s);
+    });
+
+    it("publishes the MCP page and homepage entry without removing the guide", () => {
+        const page = readFileSync("src/app/mcp/page.tsx", "utf8");
+        assert.match(page, /path = "\/mcp"/);
+        const home = readFileSync("src/components/landing/HomeLanding.tsx", "utf8");
+        assert.match(home, /href: "\/mcp"/);
+        const sitemap = readFileSync("src/app/sitemap.ts", "utf8");
+        assert.match(sitemap, /url: "\/mcp"/);
+        const footer = readFileSync("src/components/landing/Footer.tsx", "utf8");
+        assert.match(footer, /href: "\/mcp"/);
+    });
+});
+
 describe("schema collateral", () => {
     it("config declares both MCP collections server-only", () => {
         const config = JSON.parse(readFileSync("appwrite.config.json", "utf8")) as {

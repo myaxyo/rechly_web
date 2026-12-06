@@ -21,6 +21,7 @@ export default function Footer() {
                 { href: "/rechnung-schreiben", label: l("Rechnung schreiben", "Create invoice") },
                 { href: "/e-rechnung-software", label: l("E-Rechnung", "E-invoicing") },
                 { href: "/desktop", label: "Desktop (offline)" },
+                { href: "/mcp", label: l("KI & MCP", "AI & MCP") },
                 { href: "/login", label: l("Anmelden", "Log in") },
             ],
         },
