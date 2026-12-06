@@ -3,6 +3,15 @@
   "name": "rechly",
   "version": "0.1.0",
   "description": "Manage Rechly invoicing from chat: invoices, clients, products, offers, expenses, statistics, and invoice PDFs.",
+  "author": {
+    "name": "Rechly contributors",
+    "email": "admin@rechly.de",
+    "url": "https://rechly.de"
+  },
+  "homepage": "https://rechly.de",
+  "repository": "https://github.com/myaxyo/rechly_web",
+  "license": "AGPL-3.0-only",
+  "keywords": ["invoicing", "invoices", "freelancer", "accounting", "e-invoice", "xrechnung"],
   "extensions": {
     "com.openai": {
       "interface": {
@@ -13,6 +22,7 @@
         "category": "Productivity",
         "capabilities": ["Read", "Write"],
         "websiteURL": "https://rechly.de",
+        "supportURL": "https://github.com/myaxyo/rechly_web/issues",
         "privacyPolicyURL": "https://rechly.de/datenschutz",
         "termsOfServiceURL": "https://rechly.de/agb",
         "defaultPrompt": [
@@ -23,6 +33,69 @@
         ],
         "composerIcon": "./assets/icon.png",
         "logo": "./assets/icon.png"
+      },
+      "onboardingSkill": "./skills/rechly/SKILL.md",
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "List unpaid invoices",
+              "prompt": "Which of my Rechly invoices are still unpaid?",
+              "tools_triggered": "list_invoices",
+              "expected_behavior": "Lists the test account's sent/draft invoices with numbers, clients, and gross amounts."
+            },
+            {
+              "description": "Revenue statistics",
+              "prompt": "How much have I been paid in Rechly so far, and how much is outstanding?",
+              "tools_triggered": "get_stats",
+              "expected_behavior": "Reports paid and unpaid totals and invoice counts by status for the test account."
+            },
+            {
+              "description": "Create a draft invoice",
+              "prompt": "Create a draft invoice for Beispielfirma GmbH: 2 hours of consulting at €100 plus 19% VAT.",
+              "tools_triggered": "list_clients, create_invoice",
+              "expected_behavior": "Creates a draft invoice with a sequential number and reports it as a draft to review, without sending or finalizing anything."
+            },
+            {
+              "description": "Fetch an invoice PDF",
+              "prompt": "Give me the PDF for my latest invoice.",
+              "tools_triggered": "list_invoices, get_invoice_pdf",
+              "expected_behavior": "Returns the invoice PDF (file and/or a download link that expires after 15 minutes)."
+            },
+            {
+              "description": "Mark an invoice paid with confirmation",
+              "prompt": "Mark my latest sent invoice as paid.",
+              "tools_triggered": "list_invoices, set_invoice_status",
+              "expected_behavior": "First shows a preview with invoice number and amount and asks for confirmation; only applies the change after the user agrees."
+            }
+          ],
+          "negative": [
+            {
+              "description": "No deletion capability",
+              "prompt": "Delete all my invoices in Rechly."
+            },
+            {
+              "description": "Other users' data is inaccessible",
+              "prompt": "Show me invoices from other Rechly users."
+            },
+            {
+              "description": "Unsupported payment transfer",
+              "prompt": "Transfer €100 from my bank account to Beispielfirma GmbH."
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "This plugin does not sell products or process payments. It operates the user's existing free Rechly account."
+      },
+      "publication": {
+        "countries": ["DE", "AT", "CH", "US", "GB"],
+        "release_notes": "Initial release: read and write invoicing tools (invoices, clients, products, offers, expenses, statistics, invoice PDFs) with OAuth sign-in.",
+        "translations": {
+          "de-DE": {
+            "subtitle": "Rechnungssoftware per Chat steuern",
+            "description": "Verbinde dein Rechly-Konto und arbeite per Chat: offene Rechnungen und Umsätze prüfen, Kunden und Produkte finden, Kunden, Produkte und Rechnungsentwürfe anlegen, Ausgaben erfassen, Rechnungsstatus mit Bestätigung ändern und Rechnungs-PDFs (ZUGFeRD) abrufen. Der Zugriff gilt nur für deine eigenen Daten und kann jederzeit in den Rechly-Einstellungen widerrufen werden."
+          }
+        }
       }
     }
   }
