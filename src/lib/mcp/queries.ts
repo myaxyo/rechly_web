@@ -1,4 +1,5 @@
 import { Query, type Databases, type Models } from "node-appwrite";
+import { roundCurrency } from "@/lib/currencyUtils";
 
 // Local copies (must match src/lib/appwrite-server.ts) so this module stays
 // importable without Appwrite env configured — e.g. in unit tests.
@@ -186,5 +187,7 @@ export async function getStats(db: McpQueryDatabase, userId: string) {
         else if (doc.status === "paid") { stats.paid += 1; stats.paid_amount += gross; }
         else if (doc.status === "cancelled") { stats.cancelled += 1; }
     }
+    stats.paid_amount = roundCurrency(stats.paid_amount);
+    stats.unpaid_amount = roundCurrency(stats.unpaid_amount);
     return stats;
 }

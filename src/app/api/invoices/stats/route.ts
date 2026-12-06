@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { Query } from "node-appwrite";
+import { roundCurrency } from "@/lib/currencyUtils";
 import {
     createSessionClient,
     createAdminClient,
@@ -71,6 +72,8 @@ export async function GET() {
             }
         }
 
+        stats.paidAmount = roundCurrency(stats.paidAmount);
+        stats.unpaidAmount = roundCurrency(stats.unpaidAmount);
         return NextResponse.json(stats);
     } catch (error) {
         console.error("Error fetching invoice stats:", error);

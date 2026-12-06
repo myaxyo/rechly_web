@@ -19,7 +19,7 @@ import {
     parseAuthorizeParams,
     protectedResourceMetadata,
 } from "../src/lib/mcp/oauth";
-import { getInvoice, listInvoices } from "../src/lib/mcp/queries";
+import { getInvoice, getStats, listInvoices } from "../src/lib/mcp/queries";
 
 /** Minimal in-memory Databases fake: understands equal/limit/order queries. */
 function fakeDb() {
@@ -189,6 +189,39 @@ describe("cross-user isolation in MCP queries", () => {
         const own = await getInvoice(db, "user-a", "inv-a");
         assert.equal(own?.invoice_number, "A-1");
         assert.equal(own?.items.length, 1);
+    });
+});
+
+describe("polish regressions (external review)", () => {
+    it("getStats rounds currency sums to cents (no 15.469999… float noise)", async () => {
+        const { db } = fakeDb();
+        const anyDb = db as unknown as {
+            createDocument: (a: string, b: string, c: string, d: Record<string, unknown>) => Promise<unknown>;
+        };
+        await anyDb.createDocument("rechly-db", "invoices", "i1", { userId: "user-a", status: "draft", totalGross: 10.29 });
+        await anyDb.createDocument("rechly-db", "invoices", "i2", { userId: "user-a", status: "draft", totalGross: 5.18 });
+        await anyDb.createDocument("rechly-db", "invoices", "i3", { userId: "user-a", status: "paid", totalGross: 0.1 });
+        await anyDb.createDocument("rechly-db", "invoices", "i4", { userId: "user-a", status: "paid", totalGross: 0.2 });
+        const stats = await getStats(db, "user-a");
+        assert.equal(stats.unpaid_amount, 15.47);
+        assert.equal(stats.paid_amount, 0.3);
+    });
+
+    it("only the read scope is advertised and granted while no write tools exist", async () => {
+        const meta = authorizationServerMetadata("https://rechly.de");
+        assert.deepEqual(meta.scopes_supported, ["read"]);
+        const { db } = fakeDb();
+        const client = await registerClient(db, "Claude", ["https://example.com/cb"]);
+        const verifier = "dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk";
+        const challenge = createHash("sha256").update(verifier).digest("base64url");
+        const { parseScopes } = await import("../src/lib/mcp/store");
+        assert.deepEqual(parseScopes("read write"), ["read"]);
+        const code = await createAuthCode(db, {
+            userId: "user-a", clientId: client.clientId, redirectUri: "https://example.com/cb",
+            codeChallenge: challenge, scopes: parseScopes("read write"),
+        });
+        const issued = await consumeAuthCode(db, code, { clientId: client.clientId, redirectUri: "https://example.com/cb", codeVerifier: verifier });
+        assert.deepEqual(issued?.scopes, ["read"]);
     });
 });
 

@@ -3,7 +3,7 @@ import { createAdminClient } from "@/lib/appwrite-server";
 import { isMcpEnabled } from "@/lib/features";
 import { clientIp, rateLimit } from "@/lib/server/security";
 import { isValidRedirectUri } from "@/lib/mcp/oauth";
-import { registerClient } from "@/lib/mcp/store";
+import { MCP_SCOPES, registerClient } from "@/lib/mcp/store";
 
 export const dynamic = "force-dynamic";
 
@@ -52,6 +52,6 @@ export async function POST(request: NextRequest) {
         grant_types: ["authorization_code", "refresh_token"],
         response_types: ["code"],
         token_endpoint_auth_method: "none",
-        scope: "read write",
+        scope: MCP_SCOPES.join(" "),
     }, { status: 201 });
 }

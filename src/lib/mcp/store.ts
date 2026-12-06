@@ -17,7 +17,10 @@ export const MCP_DATABASE_ID = "rechly-db";
 export const MCP_TOKENS = "mcp_tokens";
 export const MCP_CLIENTS = "mcp_oauth_clients";
 
-export const MCP_SCOPES = ["read", "write"] as const;
+// Only scopes that exist today are advertised/granted. "write" joins this
+// list when the first write tool ships, so a token granted now can never
+// silently gain write power later.
+export const MCP_SCOPES = ["read"] as const;
 export type McpScope = (typeof MCP_SCOPES)[number];
 
 export type McpTokenKind = "personal" | "code" | "oauth_access" | "oauth_refresh";

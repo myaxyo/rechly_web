@@ -79,7 +79,13 @@ export function createMcpServer(databases: McpQueryDatabase): McpServer {
         annotations: READ_ONLY,
     }, async (args, extra) => {
         const invoice = await getInvoice(databases, identityFrom(extra).userId, args.invoice_id);
-        return asText(invoice ?? { error: "Invoice not found." });
+        if (!invoice) {
+            return {
+                content: [{ type: "text" as const, text: "Invoice not found." }],
+                isError: true,
+            };
+        }
+        return asText(invoice);
     });
 
     server.registerTool("list_clients", {
