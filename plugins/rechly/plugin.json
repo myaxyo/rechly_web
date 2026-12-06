@@ -1,0 +1,29 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "rechly",
+  "version": "0.1.0",
+  "description": "Manage Rechly invoicing from chat: invoices, clients, products, offers, expenses, statistics, and invoice PDFs.",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Rechly",
+        "shortDescription": "Invoicing for freelancers and small businesses, controlled from chat.",
+        "longDescription": "Connect your Rechly account and work by conversation: check unpaid invoices and revenue, find clients and products, create clients, products and draft invoices, record expenses, update invoice status with confirmation, and fetch invoice PDFs (ZUGFeRD). You sign in with your Rechly account; access is limited to your own data and revocable anytime in Rechly settings.",
+        "developerName": "Rechly contributors",
+        "category": "Productivity",
+        "capabilities": ["Read", "Write"],
+        "websiteURL": "https://rechly.de",
+        "privacyPolicyURL": "https://rechly.de/datenschutz",
+        "termsOfServiceURL": "https://rechly.de/agb",
+        "defaultPrompt": [
+          "Which of my Rechly invoices are still unpaid?",
+          "Create a draft invoice in Rechly for 2 hours of consulting at €100.",
+          "How much revenue did I make in Rechly this quarter?",
+          "Show me the PDF for my latest invoice."
+        ],
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/icon.png"
+      }
+    }
+  }
+}

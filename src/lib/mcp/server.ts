@@ -12,6 +12,7 @@ import {
     listProducts,
 } from "./queries";
 import { fileLinkUrl, getFileSigningSecret, signFileLink } from "./fileLinks";
+import { logToolCall } from "./audit";
 import { generateInvoicePdf, InvoicePdfError } from "@/lib/server/invoicePdf";
 import {
     createClientRecord,
@@ -38,6 +39,8 @@ export interface McpIdentity {
     email: string | null;
     name: string | null;
     scopes: string[];
+    tokenKind: string | null;
+    clientId: string | null;
 }
 
 function identityFrom(extra: { authInfo?: { scopes?: string[]; extra?: Record<string, unknown> } }): McpIdentity {
@@ -49,6 +52,8 @@ function identityFrom(extra: { authInfo?: { scopes?: string[]; extra?: Record<st
         email: typeof raw.email === "string" ? raw.email : null,
         name: typeof raw.name === "string" ? raw.name : null,
         scopes: extra.authInfo?.scopes ?? [],
+        tokenKind: typeof raw.tokenKind === "string" ? raw.tokenKind : null,
+        clientId: typeof raw.clientId === "string" ? raw.clientId : null,
     };
 }
 
@@ -162,6 +167,10 @@ export function createMcpServer(databases: Databases, options: { issuer?: string
         const identity = identityFrom(extra);
         try {
             const { buffer, invoiceNumber } = await generateInvoicePdf(databases, identity.userId, args.invoice_id);
+            await logToolCall(databases, {
+                userId: identity.userId, tool: "get_invoice_pdf", tokenKind: identity.tokenKind,
+                clientId: identity.clientId, success: true, targetId: args.invoice_id,
+            });
             const secret = getFileSigningSecret();
             const downloadUrl = options.issuer && secret
                 ? fileLinkUrl(options.issuer, signFileLink(secret, identity.userId, args.invoice_id))
@@ -199,10 +208,26 @@ export function createMcpServer(databases: Databases, options: { issuer?: string
     // Write tools (require the "write" scope)
     // ------------------------------------------------------------------
     const WRITE = { readOnlyHint: false, destructiveHint: false, openWorldHint: false } as const;
-    const runWrite = async (fn: () => Promise<unknown>) => {
+    const audit = (identity: McpIdentity, tool: string, success: boolean, targetId?: string | null) =>
+        logToolCall(databases, {
+            userId: identity.userId, tool, tokenKind: identity.tokenKind,
+            clientId: identity.clientId, success, targetId: targetId ?? null,
+        });
+
+    const runWrite = async (tool: string, identity: McpIdentity, fn: () => Promise<unknown>) => {
         try {
-            return asText(await fn());
+            const result = await fn();
+            const targetId = result && typeof result === "object" && "id" in result && typeof (result as { id: unknown }).id === "string"
+                ? (result as { id: string }).id
+                : result && typeof result === "object" && "invoiceId" in result && typeof (result as { invoiceId: unknown }).invoiceId === "string"
+                    ? (result as { invoiceId: string }).invoiceId
+                    : null;
+            // A status preview (applied:false) changed nothing — not an action.
+            const isPreview = result && typeof result === "object" && "applied" in result && (result as { applied: unknown }).applied === false;
+            if (!isPreview) await audit(identity, tool, true, targetId);
+            return asText(result);
         } catch (error) {
+            await audit(identity, tool, false);
             if (error instanceof McpWriteError) return asError(error.message);
             const writeError = error as { name?: string; message?: string };
             if (writeError?.name === "InvoiceWriteError" && writeError.message) return asError(writeError.message);
@@ -229,7 +254,7 @@ export function createMcpServer(databases: Databases, options: { issuer?: string
     }, async (args, extra) => {
         const identity = identityFrom(extra);
         requireWrite(identity);
-        return runWrite(() => createClientRecord(databases, identity.userId, args));
+        return runWrite("create_client", identity, () => createClientRecord(databases, identity.userId, args));
     });
 
     server.registerTool("create_product", {
@@ -246,7 +271,7 @@ export function createMcpServer(databases: Databases, options: { issuer?: string
     }, async (args, extra) => {
         const identity = identityFrom(extra);
         requireWrite(identity);
-        return runWrite(() => createProductRecord(databases, identity.userId, args));
+        return runWrite("create_product", identity, () => createProductRecord(databases, identity.userId, args));
     });
 
     server.registerTool("create_invoice", {
@@ -272,7 +297,7 @@ export function createMcpServer(databases: Databases, options: { issuer?: string
     }, async (args, extra) => {
         const identity = identityFrom(extra);
         requireWrite(identity);
-        return runWrite(() => createInvoiceDraft(databases, identity.userId, args));
+        return runWrite("create_invoice", identity, () => createInvoiceDraft(databases, identity.userId, args));
     });
 
     server.registerTool("set_invoice_status", {
@@ -288,7 +313,7 @@ export function createMcpServer(databases: Databases, options: { issuer?: string
         const identity = identityFrom(extra);
         // Previewing (no confirm) is a read; applying requires write scope.
         if (args.confirm === true) requireWrite(identity);
-        return runWrite(async () => {
+        return runWrite("set_invoice_status", identity, async () => {
             const result = await setInvoiceStatus(databases, identity.userId, args.invoice_id, args.status, args.confirm === true);
             if (!result.applied) {
                 return {
@@ -318,7 +343,7 @@ export function createMcpServer(databases: Databases, options: { issuer?: string
     }, async (args, extra) => {
         const identity = identityFrom(extra);
         requireWrite(identity);
-        return runWrite(() => createExpenseRecord(databases, identity.userId, args));
+        return runWrite("create_expense", identity, () => createExpenseRecord(databases, identity.userId, args));
     });
 
     return server;

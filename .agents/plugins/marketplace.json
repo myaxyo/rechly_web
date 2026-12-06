@@ -1,0 +1,23 @@
+{
+  "name": "rechly",
+  "interface": {
+    "displayName": "Rechly"
+  },
+  "plugins": [
+    {
+      "name": "rechly",
+      "source": {
+        "source": "local",
+        "path": "./plugins/rechly"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity",
+      "interface": {
+        "displayName": "Rechly"
+      }
+    }
+  ]
+}

@@ -79,4 +79,15 @@ await ensureCollection("mcp_oauth_clients", "MCP OAuth Clients");
 await ensureString("mcp_oauth_clients", "clientName", 200, true);
 await ensureString("mcp_oauth_clients", "redirectUris", 4096, true);
 
+
+// mcp_audit: write-action audit trail (who/what/when, best-effort writes).
+await ensureCollection("mcp_audit", "MCP Audit Log");
+await ensureString("mcp_audit", "userId", 36, true);
+await ensureString("mcp_audit", "tool", 50, true);
+await ensureString("mcp_audit", "tokenKind", 20, false);
+await ensureString("mcp_audit", "clientId", 512, false);
+await ensureBoolean("mcp_audit", "success", true);
+await ensureString("mcp_audit", "targetId", 64, false);
+await ensureIndex("mcp_audit", "mcp_audit_owner", ["userId"]);
+
 console.log("MCP ready. Set NEXT_PUBLIC_RECHLY_MCP_ENABLED=1 and NEXT_PUBLIC_APP_URL to this instance's public origin, then rebuild/redeploy to enable it.");

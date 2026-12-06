@@ -79,7 +79,9 @@ deck
 
 
 # Agent/IDE configs
-.agents/
+.agents/*
+!.agents/plugins/
+!.agents/plugins/marketplace.json
 .claude/
 
 # Local AI training blueprint, datasets & models

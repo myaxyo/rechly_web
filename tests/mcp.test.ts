@@ -352,12 +352,53 @@ describe("write tools", () => {
     });
 });
 
+describe("audit log + plugin packaging", () => {
+    it("logToolCall stores who/what/success and never throws when the store is down", async () => {
+        const { logToolCall, MCP_AUDIT } = await import("../src/lib/mcp/audit");
+        const { db, tables } = fakeDb();
+        await logToolCall(db as never, {
+            userId: "user-a", tool: "create_invoice", tokenKind: "oauth_access",
+            clientId: "client-1", success: true, targetId: "inv-9",
+        });
+        const rows = [...(tables.get(MCP_AUDIT)?.values() ?? [])];
+        assert.equal(rows.length, 1);
+        assert.equal(rows[0].tool, "create_invoice");
+        assert.equal(rows[0].targetId, "inv-9");
+        const broken = { createDocument: async () => { throw new Error("down"); } };
+        await logToolCall(broken as never, { userId: "u", tool: "x", tokenKind: null, clientId: null, success: false });
+    });
+
+    it("ships a valid ChatGPT plugin package + repo marketplace", () => {
+        const plugin = JSON.parse(readFileSync("plugins/rechly/plugin.json", "utf8")) as {
+            name?: string;
+            extensions?: { "com.openai"?: { interface?: { composerIcon?: string } } };
+        };
+        assert.equal(plugin.name, "rechly");
+        const icon = plugin.extensions?.["com.openai"]?.interface?.composerIcon;
+        assert.ok(icon, "icon declared");
+        assert.ok(readFileSync(`plugins/rechly/${icon.replace("./", "")}`).length > 0, "icon file exists");
+        const mcp = JSON.parse(readFileSync("plugins/rechly/mcp.json", "utf8")) as {
+            mcpServers: Record<string, { type: string; url: string; extensions: { "com.openai": { auth: { type: string; client: { mode: string } } } } }>;
+        };
+        const server = mcp.mcpServers.rechly;
+        assert.equal(server.type, "streamable-http");
+        assert.match(server.url, /^https:\/\/.*\/api\/mcp$/);
+        assert.equal(server.extensions["com.openai"].auth.type, "oauth");
+        assert.equal(server.extensions["com.openai"].auth.client.mode, "cimd");
+        const marketplace = JSON.parse(readFileSync(".agents/plugins/marketplace.json", "utf8")) as {
+            plugins: Array<{ name: string; source: { path: string } }>;
+        };
+        assert.equal(marketplace.plugins[0]?.source.path, "./plugins/rechly");
+        assert.match(readFileSync("plugins/rechly/skills/rechly/SKILL.md", "utf8"), /name: rechly/);
+    });
+});
+
 describe("schema collateral", () => {
     it("config declares both MCP collections server-only", () => {
         const config = JSON.parse(readFileSync("appwrite.config.json", "utf8")) as {
             tables: Array<{ $id: string; $permissions?: string[]; rowSecurity?: boolean }>;
         };
-        for (const id of ["mcp_tokens", "mcp_oauth_clients"]) {
+        for (const id of ["mcp_tokens", "mcp_oauth_clients", "mcp_audit"]) {
             const table = config.tables.find((t) => t.$id === id);
             assert.ok(table, `${id} in appwrite.config.json`);
             assert.deepEqual(table.$permissions ?? [], []);

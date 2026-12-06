@@ -2012,6 +2012,83 @@
                     }
                 ],
                 "indexes": []
+            },
+            {
+                "$id": "mcp_audit",
+                "$permissions": [],
+                "databaseId": "rechly-db",
+                "name": "MCP Audit Log",
+                "enabled": true,
+                "rowSecurity": true,
+                "columns": [
+                    {
+                        "key": "userId",
+                        "type": "string",
+                        "required": true,
+                        "array": false,
+                        "size": 36,
+                        "default": null,
+                        "encrypt": false
+                    },
+                    {
+                        "key": "tool",
+                        "type": "string",
+                        "required": true,
+                        "array": false,
+                        "size": 50,
+                        "default": null,
+                        "encrypt": false
+                    },
+                    {
+                        "key": "tokenKind",
+                        "type": "string",
+                        "required": false,
+                        "array": false,
+                        "size": 20,
+                        "default": null,
+                        "encrypt": false
+                    },
+                    {
+                        "key": "clientId",
+                        "type": "string",
+                        "required": false,
+                        "array": false,
+                        "size": 512,
+                        "default": null,
+                        "encrypt": false
+                    },
+                    {
+                        "key": "success",
+                        "type": "boolean",
+                        "required": true,
+                        "array": false,
+                        "default": null
+                    },
+                    {
+                        "key": "targetId",
+                        "type": "string",
+                        "required": false,
+                        "array": false,
+                        "size": 64,
+                        "default": null,
+                        "encrypt": false
+                    }
+                ],
+                "indexes": [
+                    {
+                        "$id": null,
+                        "key": "mcp_audit_owner",
+                        "type": "key",
+                        "status": "available",
+                        "columns": [
+                            "userId"
+                        ],
+                        "orders": [
+                            "ASC"
+                        ],
+                        "lengths": []
+                    }
+                ]
             }
     ],
     "buckets": [
