@@ -392,13 +392,17 @@ describe("audit log + plugin packaging", () => {
         assert.ok(icon, "icon declared");
         assert.ok(readFileSync(`plugins/rechly/${icon.replace("./", "")}`).length > 0, "icon file exists");
         const mcp = JSON.parse(readFileSync("plugins/rechly/mcp.json", "utf8")) as {
-            mcpServers: Record<string, { type: string; url: string; extensions: { "com.openai": { auth: { type: string; client: { mode: string } } } } }>;
+            mcpServers: Record<string, { type: string; url: string; extensions: { "com.openai": { auth: { type: string; client: { mode: string }; authorizationUrl?: string; tokenUrl?: string } } } }>;
         };
         const server = mcp.mcpServers.rechly;
         assert.equal(server.type, "streamable-http");
         assert.match(server.url, /^https:\/\/.*\/api\/mcp$/);
-        assert.equal(server.extensions["com.openai"].auth.type, "oauth");
-        assert.equal(server.extensions["com.openai"].auth.client.mode, "cimd");
+        const auth = server.extensions["com.openai"].auth;
+        assert.equal(auth.type, "oauth");
+        assert.equal(auth.client.mode, "cimd");
+        // Directory review requires both OAuth endpoints declared explicitly.
+        assert.match(auth.authorizationUrl ?? "", /^https:\/\/.*\/oauth\/authorize$/);
+        assert.match(auth.tokenUrl ?? "", /^https:\/\/.*\/api\/oauth\/token$/);
         const marketplace = JSON.parse(readFileSync(".agents/plugins/marketplace.json", "utf8")) as {
             plugins: Array<{ name: string; source: { path: string } }>;
         };

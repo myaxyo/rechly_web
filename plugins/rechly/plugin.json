@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "rechly",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Manage Rechly invoicing from chat: invoices, clients, products, offers, expenses, statistics, and invoice PDFs.",
   "author": {
     "name": "Rechly contributors",
@@ -104,7 +104,7 @@
           "US",
           "GB"
         ],
-        "release_notes": "Initial release (0.1.1): read and write invoicing tools (invoices, clients, products, offers, expenses, statistics, invoice PDFs) with OAuth sign-in. Fixes listing field-length validation from the first upload.",
+        "release_notes": "Initial release (0.1.2): read and write invoicing tools (invoices, clients, products, offers, expenses, statistics, invoice PDFs) with OAuth sign-in. Now declares OAuth authorization/token endpoints explicitly for directory review.",
         "translations": {
           "de-DE": {
             "subtitle": "Rechnungen per Chat steuern",

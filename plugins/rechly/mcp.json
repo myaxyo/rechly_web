@@ -11,6 +11,10 @@
             "client": {
               "mode": "cimd"
             },
+            "authorizationUrl": "https://rechly.de/oauth/authorize",
+            "tokenUrl": "https://rechly.de/api/oauth/token",
+            "registrationUrl": "https://rechly.de/api/oauth/register",
+            "resource": "https://rechly.de/api/mcp",
             "defaultScopes": ["read", "write"]
           }
         }
