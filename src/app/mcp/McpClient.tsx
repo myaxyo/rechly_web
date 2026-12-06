@@ -485,11 +485,14 @@ export default function McpClient() {
                                 </details>
                             ))}
                         </div>
-                        <p style={{ marginTop: 24 }}>
+                        <div style={{ display: "flex", flexWrap: "wrap", gap: "10px 24px", marginTop: 24 }}>
                             <Link href="/hilfe/ki-assistenten-verbinden" className={s.textLink}>
                                 {tx("Ausführliche MCP-Anleitung im Hilfebereich", "Detailed MCP guide in the help centre")} <ArrowRight size={16} />
                             </Link>
-                        </p>
+                            <Link href="/hilfe/mcp-prompt-bibliothek" className={s.textLink}>
+                                {tx("Exakte Prompts für jede Aktion", "Exact prompts for every action")} <ArrowRight size={16} />
+                            </Link>
+                        </div>
                     </div>
                 </section>
 

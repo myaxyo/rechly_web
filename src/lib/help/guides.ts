@@ -1,3 +1,6 @@
+import { MCP_PROMPT_GUIDE } from "./mcp-prompt-guide";
+import { PLATFORM_GUIDES } from "./platform-guides";
+
 export interface HelpSection {
     id: string;
     title: string;
@@ -146,6 +149,7 @@ export const HELP_GUIDES: HelpGuide[] = [
                 ],
                 links: [
                     { label: "KI-Verbindungen in den Einstellungen öffnen", href: "/dashboard/settings?tab=connections" },
+                    { label: "Exakte Prompts für jede MCP-Aktion", href: "/hilfe/mcp-prompt-bibliothek" },
                     { label: "MCP-Produktseite", href: "/mcp" },
                     { label: "Web und Desktop vergleichen", href: "/hilfe/web-und-desktop#ki" },
                 ],
@@ -473,7 +477,9 @@ export const HELP_GUIDES: HelpGuide[] = [
                 links: [{ label: "Allgemeine Fehlerbehebung", href: "/hilfe/fehlerbehebung" }],
             },
         ],
-        related: ["rechnungen-und-angebote", "web-und-desktop", "fehlerbehebung"],
+        related: ["rechnungen-und-angebote", "web-und-desktop", "fehlerbehebung", "mcp-prompt-bibliothek"],
     },
+    ...PLATFORM_GUIDES,
+    MCP_PROMPT_GUIDE,
 ];
 export function getHelpGuide(slug: string) { return HELP_GUIDES.find(guide => guide.slug === slug); }
