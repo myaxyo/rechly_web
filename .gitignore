@@ -89,3 +89,6 @@ docs/TRAIN_LOCAL_AI_MODEL.md
 *.gguf
 *.jsonl
 
+# Locally packaged plugin archives (built from plugins/rechly/)
+/rechly-plugin-*.zip
+

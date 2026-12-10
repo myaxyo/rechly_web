@@ -44,14 +44,22 @@ export function countryCode(country?: string): string {
 }
 
 /**
- * Validate whether the invoice + company data is ready for XRechnung export.
+ * Validate whether the invoice + company data is ready for export.
  * Returns array of error strings (empty = valid).
+ *
+ * Profile matters: the XRechnung CIUS (BR-DE-5/6/7, PEPPOL-EN16931-R010)
+ * requires seller contact phone+email (BT-42/43, also BT-34) and a buyer
+ * electronic address (BT-49: email or Leitweg-ID). In EN 16931 core — the
+ * Factur-X profile embedded in the ZUGFeRD PDF — all three are optional,
+ * so the "en16931" profile must not block PDFs over them.
  */
 export function validateXRechnung(
     invoice: InvoiceWithDetails,
     company: UserCompany,
+    profile: "xrechnung" | "en16931" = "xrechnung",
 ): string[] {
     const errors: string[] = [];
+    const isXRechnung = profile === "xrechnung";
 
     // Company checks
     if (!company.name) errors.push("Firmenname fehlt");
@@ -61,8 +69,10 @@ export function validateXRechnung(
     if (!company.vat_id && !company.tax_number) {
         errors.push("USt-IdNr. oder Steuernummer der Firma fehlt");
     }
-    if (!company.phone) errors.push("Telefonnummer der Firma fehlt");
-    if (!company.email) errors.push("E-Mail-Adresse der Firma fehlt");
+    if (isXRechnung) {
+        if (!company.phone) errors.push("Telefonnummer der Firma fehlt");
+        if (!company.email) errors.push("E-Mail-Adresse der Firma fehlt");
+    }
 
     // Client checks
     if (!invoice.client) {
@@ -73,7 +83,10 @@ export function validateXRechnung(
         if (!invoice.client.postal_code)
             errors.push("Postleitzahl des Kunden fehlt");
         if (!invoice.client.city) errors.push("Stadt des Kunden fehlt");
-        if (!invoice.client.email) errors.push("E-Mail-Adresse des Kunden fehlt");
+        // BT-49 buyer electronic address: email (EM) or Leitweg-ID (0204),
+        // mirroring the generator's fallback. XRechnung-only requirement.
+        if (isXRechnung && !invoice.client.email && !invoice.client.leitweg_id)
+            errors.push("E-Mail-Adresse des Kunden fehlt");
     }
 
     // Invoice checks

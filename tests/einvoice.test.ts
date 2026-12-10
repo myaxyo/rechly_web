@@ -332,3 +332,21 @@ test("EN 16931 BR-27 regression: negative-price discount line yields right total
     const pdfBuf = await generateZUGFeRDPDF(discountInv, company);
     assert.equal(extractXmlFromPdf(pdfBuf), generateXRechnungXML(discountInv, company, "en16931").trim());
 });
+
+test("profile-aware validation: emails/phone are XRechnung-only, not EN 16931 (ZUGFeRD PDF)", async () => {
+    const bareCompany = { ...company, phone: undefined, email: "" };
+    const bareInvoice = { ...invoice, client: { ...invoice.client!, email: undefined } };
+    // EN 16931 core (Factur-X attachment): BT-49 and BG-6 contact are optional.
+    assert.deepEqual(validateXRechnung(bareInvoice, bareCompany, "en16931"), []);
+    assert.ok((await generateZUGFeRDPDF(bareInvoice, bareCompany)).subarray(0, 4).toString() === "%PDF");
+    // XRechnung CIUS: seller contact (BR-DE-6/7) and buyer e-address (R010) required.
+    const xrErrors = validateXRechnung(bareInvoice, bareCompany, "xrechnung");
+    assert.ok(xrErrors.includes("Telefonnummer der Firma fehlt"));
+    assert.ok(xrErrors.includes("E-Mail-Adresse der Firma fehlt"));
+    assert.ok(xrErrors.includes("E-Mail-Adresse des Kunden fehlt"));
+    // Default profile stays XRechnung-strict for existing callers.
+    assert.deepEqual(validateXRechnung(bareInvoice, bareCompany), xrErrors);
+    // Leitweg-ID satisfies BT-49 in the generator (scheme 0204) — validator agrees.
+    const b2g = { ...bareInvoice, client: { ...bareInvoice.client!, leitweg_id: "991-12345-03" } };
+    assert.equal(validateXRechnung(b2g, company, "xrechnung").includes("E-Mail-Adresse des Kunden fehlt"), false);
+});

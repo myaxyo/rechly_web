@@ -11,6 +11,10 @@ const nextConfig: NextConfig = {
     outputFileTracingIncludes: {
         "/api/workspace": ["./node_modules/pdfkit/js/data/**", "./public/fonts/liberation/**"],
         "/api/invoices/[id]/zugferd": ["./node_modules/pdfkit/js/data/**", "./public/fonts/liberation/**"],
+        // ChatGPT plugin (MCP): get_invoice_pdf renders the same ZUGFeRD PDF
+        // from /api/mcp, and the signed download re-renders it on GET.
+        "/api/mcp": ["./node_modules/pdfkit/js/data/**", "./public/fonts/liberation/**"],
+        "/api/mcp/files/[token]": ["./node_modules/pdfkit/js/data/**", "./public/fonts/liberation/**"],
     },
 
     // Disable type checking during build (we run it separately)

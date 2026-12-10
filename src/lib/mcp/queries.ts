@@ -111,6 +111,9 @@ export async function listClients(
         .map((doc) => ({
             id: doc.$id,
             name: doc.name,
+            address_line1: doc.addressLine1 ?? null,
+            address_line2: doc.addressLine2 ?? null,
+            postal_code: doc.postalCode ?? null,
             city: doc.city ?? null,
             country: doc.country ?? null,
             email: doc.email ?? null,

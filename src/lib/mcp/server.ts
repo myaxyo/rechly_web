@@ -1,5 +1,5 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import type { EmbeddedResource, TextContent } from "@modelcontextprotocol/sdk/types.js";
+import type { EmbeddedResource, ResourceLink, TextContent } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
 import type { Databases } from "node-appwrite";
 import {
@@ -175,14 +175,27 @@ export function createMcpServer(databases: Databases, options: { issuer?: string
             const downloadUrl = options.issuer && secret
                 ? fileLinkUrl(options.issuer, signFileLink(secret, identity.userId, args.invoice_id))
                 : null;
-            const content: Array<TextContent | EmbeddedResource> = [{
+            const content: Array<TextContent | EmbeddedResource | ResourceLink> = [{
                 type: "text",
                 text: JSON.stringify({
                     invoice_number: invoiceNumber,
-                    ...(downloadUrl ? { download_url: downloadUrl, download_url_expires_in_minutes: 15 } : {}),
+                    ...(downloadUrl
+                        ? { download_url: downloadUrl, download_url_expires_in_minutes: 15 }
+                        : { note: "No download link available (server URL/signing not configured); use the attached PDF file if present." }),
                     size_bytes: buffer.length,
                 }, null, 2),
             }];
+            // Chat clients (ChatGPT) present a resource_link as a downloadable
+            // file; an embedded blob resource alone is not offered to the user.
+            if (downloadUrl) {
+                content.push({
+                    type: "resource_link",
+                    uri: downloadUrl,
+                    name: `zugferd-${invoiceNumber}.pdf`,
+                    mimeType: "application/pdf",
+                    size: buffer.length,
+                } satisfies ResourceLink);
+            }
             // Embed the file itself when small enough for chat clients to
             // present/download; the signed link above has no size limit.
             if (buffer.length <= 700 * 1024) {
@@ -197,10 +210,21 @@ export function createMcpServer(databases: Databases, options: { issuer?: string
             }
             return { content };
         } catch (error) {
+            await logToolCall(databases, {
+                userId: identity.userId, tool: "get_invoice_pdf", tokenKind: identity.tokenKind,
+                clientId: identity.clientId, success: false, targetId: args.invoice_id,
+            }).catch(() => undefined);
             if (error instanceof InvoicePdfError) {
-                return asError(error.status === 404 ? "Invoice not found." : `PDF could not be generated: ${error.message}`);
+                if (error.status === 404) return asError("Invoice not found.");
+                // Surface the ZUGFeRD validation details (missing company/client
+                // fields) so the user learns what to fix instead of "failed".
+                const details = Array.isArray(error.errors) && error.errors.length > 0
+                    ? `: ${error.errors.map(String).join("; ")}`
+                    : "";
+                return asError(`PDF could not be generated: ${error.message}${details}`);
             }
-            throw error;
+            console.error("get_invoice_pdf failed:", error instanceof Error ? error.message : "unknown");
+            return asError("PDF could not be generated due to a server error. Please try again or download the PDF in Rechly directly.");
         }
     });
 

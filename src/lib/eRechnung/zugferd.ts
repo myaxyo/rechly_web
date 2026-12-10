@@ -60,7 +60,7 @@ export async function generateZUGFeRDPDF(
     invoice: InvoiceWithDetails,
     company: UserCompany,
 ): Promise<Buffer> {
-    const errors = validateXRechnung(invoice, company);
+    const errors = validateXRechnung(invoice, company, "en16931");
     if (errors.length > 0) {
         throw new Error(`Validation failed: ${errors.join("; ")}`);
     }

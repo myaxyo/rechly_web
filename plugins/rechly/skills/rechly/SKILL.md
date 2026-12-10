@@ -32,3 +32,7 @@ Typical workflows:
   date if missing.
 - **End-of-period overview:** `get_stats` plus filtered `list_invoices`
   calls, then summarize in plain language with the numbers shown.
+- **Invoice PDF:** `get_invoice_pdf` returns the file plus a download link
+  that expires after 15 minutes — always give the user that link. If it
+  reports missing data (e.g. company details or a client email), name the
+  missing fields so the user can complete them in Rechly, then retry.

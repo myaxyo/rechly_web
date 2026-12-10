@@ -141,7 +141,7 @@ export async function generateInvoicePdf(
         items,
     };
 
-    const errors = validateXRechnung(invoice, company);
+    const errors = validateXRechnung(invoice, company, "en16931");
     if (errors.length > 0) throw new InvoicePdfError("Validation failed", 422, errors);
 
     const buffer = await generateZUGFeRDPDF(invoice, company);
