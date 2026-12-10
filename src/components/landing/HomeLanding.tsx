@@ -106,12 +106,12 @@ export default function HomeLanding() {
                         <h1 id="home-title">
                             {l("Kostenlose Rechnungssoftware.", "Free invoicing software.")}
                             <br />
-                            <span>{l("Ohne Abo. Ohne Limits.", "No subscription. No limits.")}</span>
+                            <span>{l("Ohne Abo. Open Source.", "No subscription. Open source.")}</span>
                         </h1>
                         <p className={s.heroText}>
                             {l(
-                                "Rechnungen, Angebote und E-Rechnungen erstellen, Kunden verwalten und Termine online buchen lassen — dauerhaft kostenlos statt 8–33 € im Monat. Für Selbstständige und kleine Unternehmen.",
-                                "Create invoices, quotes and e-invoices, manage clients and take bookings online — free forever instead of €8–33 a month. For freelancers and small businesses.",
+                                "Rechnungen, Angebote und E-Rechnungen erstellen, Kunden verwalten und Termine online buchen lassen — kostenlos und Open Source. Für Selbstständige und kleine Unternehmen.",
+                                "Create invoices, quotes and e-invoices, manage clients and take bookings online — free and open source. For freelancers and small businesses.",
                             )}
                         </p>
                         <div className={s.actions}>
@@ -521,15 +521,15 @@ export default function HomeLanding() {
                                     title: l("Kostenlose Rechnungssoftware Vollversion", "Free full-version invoicing software"),
                                     text: l(
                                         "Ohne Abo, ohne Limit, Open Source und auch als Offline Desktop-App.",
-                                        "No subscription, no limits, open source and available as an offline desktop app.",
+                                        "No subscription, open source and available as an offline desktop app.",
                                     ),
                                 },
                                 {
                                     href: "/lexoffice-alternative",
                                     title: l("lexoffice Alternative ohne Abo", "lexoffice alternative without subscription"),
                                     text: l(
-                                        "Umzug aus Lexware Office in 2 Minuten – Open Source & 0 € dauerhaft.",
-                                        "Switch from Lexware Office in 2 minutes — open source and free forever.",
+                                        "Umzug aus Lexware Office in 2 Minuten – Open Source und kostenlos.",
+                                        "Switch from Lexware Office in 2 minutes — open source and free.",
                                     ),
                                 },
                                 {
@@ -595,13 +595,13 @@ export default function HomeLanding() {
                         <div>
                             <p className={s.eyebrow}>{l("Warum wechseln?", "Why switch?")}</p>
                             <h2 id="switch-title">
-                                {l("Das Gleiche erledigen. 0 € bezahlen.", "Get the same job done. Pay €0.")}
+                                {l("Das Gleiche erledigen. Kostenlos und Open Source.", "Get the same job done. Free and open source.")}
                             </h2>
                         </div>
                         <p>
                             {l(
-                                "Lexware Office und sevDesk kosten 8–33 € im Monat. Rechly erledigt Rechnungen, E-Rechnungen, Angebote, DATEV-Export und Terminbuchung kostenlos — ohne Rechnungs-Limit.",
-                                "Lexware Office and sevDesk cost €8–33 a month. Rechly handles invoices, e-invoices, quotes, DATEV export and booking for free — with no invoice limit.",
+                                "Rechly erledigt Rechnungen, E-Rechnungen, Angebote, DATEV-Export und Terminbuchung kostenlos — ohne Rechnungs-Limit.",
+                                "Rechly handles invoices, e-invoices, quotes, DATEV export and booking for free — with no invoice limit.",
                             )}
                         </p>
                     </div>
@@ -621,7 +621,7 @@ export default function HomeLanding() {
                         <ul className={s.switchPoints}>
                             <li>
                                 <Check size={18} aria-hidden="true" />
-                                <span><strong>{l("Kein Limit:", "No limit:")}</strong> {l("unbegrenzt Rechnungen — sevDesk erlaubt gratis nur 3 im Monat", "unlimited invoices — sevDesk's free tier allows 3 a month")}</span>
+                                <span><strong>{l("Kein Limit:", "No limit:")}</strong> {l("keine Begrenzung der Rechnungsanzahl", "no cap on the number of invoices")}</span>
                             </li>
                             <li>
                                 <Check size={18} aria-hidden="true" />

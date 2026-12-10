@@ -9,9 +9,9 @@ const repoUrl = getRepoUrl();
 const path = "/open-source";
 
 export const metadata = createPageMetadata({
-    title: "Open-Source Rechnungssoftware",
+    title: "Open-Source-Rechnungsprogramm für Deutschland (AGPL-3.0)",
     description:
-        "Rechly ist offene Rechnungssoftware unter AGPL-3.0: Quellcode prüfen, selbst hosten, Fehler melden und gemeinsam Funktionen entwickeln.",
+        "Rechly ist ein Open-Source-Rechnungsprogramm unter AGPL-3.0: als Web-App und als Offline-Desktop-App. Quellcode prüfen, selbst hosten und mitentwickeln.",
     path,
 });
 
@@ -117,7 +117,7 @@ export default function OpenSourcePage() {
                                 ["Kein Lock-in", "Deine Daten bleiben exportierbar — als PDF, XRechnung, CSV und DATEV. Kein geschlossenes Dateiformat."],
                                 ["Prüfbare Sicherheit", "Jede Funktion und jeder Datenfluss ist im Code nachvollziehbar und unabhängig prüfbar."],
                                 ["Selbst hosten", "Betreibe Rechly auf eigener Infrastruktur — mit der Compose-Vorlage unter deploy/."],
-                                ["Kein Abo-Risiko", "Kein Anbieter kann dir Tarife erhöhen oder den Zugang sperren. Die Software gehört der Community."],
+                                ["Unabhängig bleiben", "Der Quellcode ist öffentlich. Du kannst Rechly selbst betreiben und deine Daten jederzeit exportieren."],
                             ].map(([title, text]) => (
                                 <article key={title} style={{ border: "1px solid #e3e9f1", borderRadius: 10, padding: 20 }}>
                                     <h3 style={{ fontSize: 15.5, fontWeight: 650, margin: "0 0 8px", color: "#152438" }}>{title}</h3>
@@ -134,6 +134,58 @@ export default function OpenSourcePage() {
                             <li><strong>Schema anwenden:</strong> <code>appwrite.config.json</code> per Appwrite CLI deployen (<code>npx appwrite deploy</code>).</li>
                             <li><strong>Starten:</strong> <code>npm install &amp;&amp; npm run build &amp;&amp; npm run start</code> — Details in <code>docs/SELF_HOSTING.md</code>.</li>
                         </ol>
+                    </section>
+
+                    <section style={{ marginTop: 44 }}>
+                        <h2 style={{ fontSize: 26, letterSpacing: "-0.02em", color: "#152438" }}>Zwei Open-Source-Projekte: Web-App und Desktop-App</h2>
+                        <p style={{ lineHeight: 1.75, color: "#526174", marginTop: 12 }}>
+                            Rechly besteht aus zwei öffentlichen Repositories, beide unter AGPL-3.0. Die Web-App läuft im Browser
+                            und speichert Daten in einer Appwrite-Instanz. Die Desktop-App für Windows und macOS arbeitet mit einer
+                            lokalen SQLite-Datenbank und braucht für die tägliche Arbeit keine Internetverbindung.
+                        </p>
+                        <ul style={{ lineHeight: 1.8, color: "#33475e", marginTop: 14, paddingLeft: 22 }}>
+                            <li>
+                                <a href={repoUrl} target="_blank" rel="noopener noreferrer">rechly_web</a>: Next.js, React und TypeScript.
+                                Rechnungen, Angebote, Mahnungen, Ausgaben, E-Rechnung, Terminbuchung und die kostenlosen{" "}
+                                <Link href="/tools">Online-Tools</Link>.
+                            </li>
+                            <li>
+                                <a href="https://github.com/myaxyo/rechly_desktop" target="_blank" rel="noopener noreferrer">rechly_desktop</a>:
+                                Electron und SQLite. Die <Link href="/desktop">Desktop-App zum Herunterladen</Link> mit lokalem Datentresor
+                                und verschlüsseltem Backup.
+                            </li>
+                        </ul>
+                    </section>
+
+                    <section style={{ marginTop: 44 }}>
+                        <h2 style={{ fontSize: 26, letterSpacing: "-0.02em", color: "#152438" }}>Was das Open-Source-Rechnungsprogramm kann</h2>
+                        <ul style={{ lineHeight: 1.8, color: "#33475e", marginTop: 14, paddingLeft: 22 }}>
+                            <li>Rechnungen, Angebote und Mahnungen als PDF nach DIN 5008 erstellen</li>
+                            <li>E-Rechnungen als XRechnung (XML) und ZUGFeRD (PDF mit eingebettetem XML) ausgeben</li>
+                            <li>Kunden, Produkte und Ausgaben verwalten</li>
+                            <li>GiroCode für die Überweisung auf der Rechnung</li>
+                            <li>Export für die Buchhaltung, unter anderem im DATEV-Format</li>
+                        </ul>
+                        <p style={{ lineHeight: 1.75, color: "#526174", marginTop: 12 }}>
+                            Eine Übersicht findest du unter <Link href="/features">Funktionen</Link>, Anleitungen in der{" "}
+                            <Link href="/hilfe">Hilfe</Link>. Wer nur schnell ein Dokument braucht, nutzt den{" "}
+                            <Link href="/tools/rechnungsgenerator">Rechnungsgenerator</Link> ohne Konto.
+                        </p>
+                    </section>
+
+                    <section style={{ marginTop: 44 }}>
+                        <h2 style={{ fontSize: 26, letterSpacing: "-0.02em", color: "#152438" }}>Häufige Fragen zu Rechly als Open Source</h2>
+                        {[
+                            ["Ist Rechly kostenlos?", "Ja. Rechly ist ein Freizeitprojekt, kostenlos und Open Source. Es gibt keine Tarife und keine kostenpflichtigen Zusatzfunktionen."],
+                            ["Was bedeutet AGPL-3.0 für mich als Nutzer?", "Du darfst die Software nutzen, den Code lesen, ändern und weitergeben. Wenn du eine veränderte Version als Dienst im Netz anbietest, musst du deren Quellcode ebenfalls offenlegen. Maßgeblich ist der Lizenztext im Repository."],
+                            ["Kann ich Rechly selbst hosten?", "Ja. Die Web-App lässt sich mit einer eigenen Appwrite-Instanz betreiben. Die Schritte stehen in docs/SELF_HOSTING.md im Repository."],
+                            ["Gibt es eine Version ohne Cloud?", "Ja. Rechly Desktop speichert die Daten lokal auf deinem Rechner. Optionale Funktionen wie die Update-Prüfung nutzen das Internet."],
+                        ].map(([question, answer]) => (
+                            <div key={question} style={{ marginTop: 18 }}>
+                                <h3 style={{ fontSize: 17, fontWeight: 650, margin: "0 0 6px", color: "#152438" }}>{question}</h3>
+                                <p style={{ lineHeight: 1.7, color: "#526174", margin: 0 }}>{answer}</p>
+                            </div>
+                        ))}
                     </section>
 
                     <section style={{ marginTop: 44, background: "#152438", borderRadius: 10, padding: "28px 26px", color: "#eef3fa" }}>

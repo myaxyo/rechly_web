@@ -31,12 +31,6 @@ export default function FeaturesLayout({
                 inLanguage: "de-DE",
                 url: `${siteUrl}/features`,
                 isAccessibleForFree: true,
-                offers: {
-                    "@type": "Offer",
-                    price: "0",
-                    priceCurrency: "EUR",
-                    availability: "https://schema.org/InStock",
-                },
             },
             {
                 "@type": "WebPage",

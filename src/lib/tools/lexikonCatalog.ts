@@ -139,7 +139,7 @@ export const LEXIKON_CATALOG: LexikonEntry[] = [
     {
         slug: "e-rechnung-pflicht",
         published: "2026-10-24",
-        reviewed: "2026-11-06",
+        reviewed: "2026-12-10",
         term: "E-Rechnungspflicht 2025–2028",
         title: "E-Rechnungspflicht in Deutschland (2025 bis 2028) – Fristen, Ausnahmen & Formate",
         metaTitle: "E-Rechnungspflicht 2025, 2027 & 2028: Fristen & Ausnahmen",
@@ -152,7 +152,7 @@ export const LEXIKON_CATALOG: LexikonEntry[] = [
         keyTakeaways: [
             "Ab 01.01.2025:Jedes deutsche Unternehmen (auch Kleinunternehmer!) muss in der Lage sein, strukturierte E-Rechnungen (XRechnung / ZUGFeRD) zu empfangen und auszulesen.",
             "Bis 31.12.2026: Allgemeine Übergangsfrist – Papierrechnungen sowie PDF-Rechnungen (mit Zustimmung des Empfängers) bleiben für den Versand noch zulässig.",
-            "Ab 01.01.2027: Verpflichtender E-Rechnungsversand für Unternehmen mit mehr als 800.000 € Vorjahresumsatz.",
+            "Ab 01.01.2027: Verpflichtender E-Rechnungsversand für Unternehmen mit mehr als 800.000 € Gesamtumsatz im Jahr 2026. Kleinere Unternehmen dürfen 2027 weiter Papierrechnungen und, mit Zustimmung des Empfängers, PDF-Rechnungen ausstellen.",
             "Ab 01.01.2028: Verpflichtender E-Rechnungsversand für alle B2B-Unternehmen.",
         ],
         sections: [
@@ -163,11 +163,41 @@ export const LEXIKON_CATALOG: LexikonEntry[] = [
                     "Als echte E-Rechnung gilt nur ein Rechnungsdokument, das in einem strukturierten elektronischen Format gemäß der europäischen Norm CEN EN 16931 ausgestellt, übermittelt und empfangen wird und eine automatische elektronische Weiterverarbeitung ermöglicht. Die beiden führenden Standards in Deutschland sind XRechnung (reines XML) und ZUGFeRD (hybrides PDF/A-3 mit eingebettetem XML).",
                 ],
             },
+            {
+                heading: "Was ändert sich zum 1. Januar 2027?",
+                paragraphs: [
+                    "Zum Jahreswechsel endet die erste Stufe der Übergangsregelung für Rechnungsaussteller. Unternehmen, deren Gesamtumsatz (§ 19 Abs. 2 UStG) im Jahr 2026 über 800.000 € lag, müssen für inländische B2B-Umsätze ab dem 1. Januar 2027 E-Rechnungen ausstellen.",
+                    "Unternehmen bis 800.000 € Gesamtumsatz dürfen im Jahr 2027 weiterhin Papierrechnungen ausstellen und mit Zustimmung des Empfängers auch sonstige elektronische Rechnungen wie ein einfaches PDF. Ab dem 1. Januar 2028 gilt die Ausstellungspflicht dann für alle inländischen Unternehmen bei inländischen B2B-Umsätzen.",
+                    "Für den Empfang gibt es keine Übergangsfrist: Seit dem 1. Januar 2025 muss jedes Unternehmen E-Rechnungen entgegennehmen können. Dafür genügt nach Angaben der IHK bereits ein E-Mail-Postfach.",
+                    "Quelle: IHK Region Stuttgart, „E-Rechnungen“ (Stand 15.10.2026) sowie § 14 und § 27 Abs. 38 UStG. Stand dieser Seite: 10.12.2026. Die Übersicht ersetzt keine Steuerberatung.",
+                ],
+            },
+            {
+                heading: "Welche Ausnahmen von der E-Rechnungspflicht gibt es?",
+                paragraphs: [
+                    "Nicht jede Rechnung muss eine E-Rechnung sein. Die Pflicht betrifft Umsätze zwischen inländischen Unternehmern. Ausgenommen sind unter anderem:",
+                ],
+                bullets: [
+                    "Rechnungen an Privatpersonen (B2C)",
+                    "Kleinbetragsrechnungen bis 250 € brutto (§ 33 UStDV)",
+                    "Fahrausweise (§ 34 UStDV)",
+                    "Rechnungen von Kleinunternehmern (§ 34a UStDV). Empfangen müssen Kleinunternehmer E-Rechnungen trotzdem.",
+                    "Bestimmte steuerfreie Umsätze nach § 4 Nr. 8 bis 29 UStG",
+                ],
+            },
         ],
         faqs: [
             {
                 question: "Müssen auch Kleinunternehmer (§ 19 UStG) E-Rechnungen empfangen können?",
                 answer: "Ja! Die Empfangspflicht gilt seit dem 1. Januar 2025 ausnahmslos für alle inländischen Unternehmer im B2B-Bereich – auch für Kleinunternehmer, Vermieter und Freiberufler. Mit dem kostenlosen Rechly E-Rechnung Viewer können Sie jede XRechnung oder ZUGFeRD-Datei sofort ohne Softwareinstallation öffnen.",
+            },
+            {
+                question: "Müssen Kleinunternehmer ab 2027 oder 2028 E-Rechnungen ausstellen?",
+                answer: "Nein. Kleinunternehmer nach § 19 UStG dürfen ihre Rechnungen weiterhin als sonstige Rechnung ausstellen, zum Beispiel auf Papier oder als PDF (§ 34a UStDV). Die Pflicht, E-Rechnungen empfangen zu können, gilt aber auch für sie.",
+            },
+            {
+                question: "Welcher Umsatz zählt für die 800.000-Euro-Grenze?",
+                answer: "Maßgeblich ist der Gesamtumsatz im Sinne von § 19 Abs. 2 UStG im Kalenderjahr 2026. Liegt er über 800.000 €, müssen Sie ab dem 1. Januar 2027 für inländische B2B-Umsätze E-Rechnungen ausstellen.",
             },
             {
                 question: "Gilt die E-Rechnungspflicht auch für Rechnungen an Privatkunden (B2C)?",
@@ -474,7 +504,7 @@ export const LEXIKON_CATALOG: LexikonEntry[] = [
         ],
         sections: [
             {
-                heading: "So stornieren und korrigieren Sie eine Rechnung GoBD-konform in 2 Schritten",
+                heading: "So stornieren und korrigieren Sie eine Rechnung nachvollziehbar in 2 Schritten",
                 paragraphs: [
                     "Wenn eine Rechnung bereits an den Kunden verschickt oder verbucht wurde, gehen Sie wie folgt vor:",
                 ],
@@ -516,7 +546,7 @@ export const LEXIKON_CATALOG: LexikonEntry[] = [
             {
                 heading: "Kopiervorlagen: So geben Sie Leistungszeitraum & Lieferdatum richtig an",
                 paragraphs: [
-                    "Je nach Art Ihrer Leistung wählen Sie eine dieser finanzamtkonformen Formulierungen nach § 14 Abs. 4 Nr. 6 UStG i.V.m. § 31 Abs. 4 UStDV:",
+                    "Je nach Art Ihrer Leistung wählen Sie eine dieser gängigen Formulierungen nach § 14 Abs. 4 Nr. 6 UStG i.V.m. § 31 Abs. 4 UStDV:",
                 ],
                 bullets: [
                     "Taggenaue Lieferung / Abnahme: „Lieferdatum / Leistungsdatum: 24.10.2026“",
@@ -562,7 +592,7 @@ export const LEXIKON_CATALOG: LexikonEntry[] = [
         ],
         sections: [
             {
-                heading: "Kopiervorlagen: Zahlungsziel auf der Rechnung rechtssicher formulieren",
+                heading: "Kopiervorlagen: Zahlungsziel auf der Rechnung klar formulieren",
                 paragraphs: [
                     "Nutzen Sie auf Ihren Rechnungen ein konkretes Kalenderdatum statt einer bloßen Tagesfrist, um den Zahlungseingang spürbar zu beschleunigen:",
                 ],
@@ -576,7 +606,7 @@ export const LEXIKON_CATALOG: LexikonEntry[] = [
                 heading: "Warum 'Zahlbar innerhalb von 14 Tagen' rechtlich eine Falle sein kann",
                 paragraphs: [
                     "Nach der Rechtsprechung des Bundesgerichtshofs (BGH) reicht die bloße einseitige Angabe 'Zahlbar innerhalb von 14 Tagen ab Rechnungsdatum' auf einer Rechnung oft noch nicht für einen automatischen Verzug nach § 286 Abs. 2 Nr. 1 BGB aus, wenn diese Frist nicht bereits vorab im Vertrag oder in den AGB vereinbart wurde.",
-                    "Auf der sicheren Seite sind Sie, wenn Sie das Zahlungsziel bereits im Angebot/Vertrag verankern und bei Überschreitung sofort mit unserem kostenlosen Mahnungs-Generator eine rechtssichere Zahlungserinnerung versenden.",
+                    "Auf der sicheren Seite sind Sie, wenn Sie das Zahlungsziel bereits im Angebot/Vertrag verankern und bei Überschreitung sofort mit unserem kostenlosen Mahnungs-Generator eine Zahlungserinnerung versenden.",
                 ],
             },
         ],

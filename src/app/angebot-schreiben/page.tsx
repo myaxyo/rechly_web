@@ -28,7 +28,7 @@ export default function AngebotSchreibenPage() {
             path={path}
             eyebrow="ANGEBOT SCHREIBEN · MUSTER & FORMULIERUNGEN"
             title="Angebot schreiben: Muster, Aufbau & Formulierungen"
-            intro="Wer ein Angebot schreibt, stellt die Weichen für den Auftrag: Ein übersichtliches, rechtssicheres Angebot nach DIN 5008 schafft sofort Vertrauen beim Kunden, verhindert spätere Preisdiskussionen und lässt sich bei Auftragsannahme direkt in eine Rechnung umwandeln."
+            intro="Wer ein Angebot schreibt, stellt die Weichen für den Auftrag: Ein übersichtliches Angebot nach DIN 5008 schafft sofort Vertrauen beim Kunden, verhindert spätere Preisdiskussionen und lässt sich bei Auftragsannahme direkt in eine Rechnung umwandeln."
             summary="Mit dem kostenlosen Rechly Angebotsgenerator erstellen Sie direkt im Browser oder in der 100 % lokalen Desktop-App professionelle Angebote und Kostenvoranschläge als PDF – inklusive automatischer Netto-/Brutto-Berechnung, Kleinunternehmer-Modus (§ 19 UStG) und Bindefrist."
             keywordPills={[
                 "Angebot schreiben",
@@ -94,7 +94,7 @@ export default function AngebotSchreibenPage() {
                     title: "Angebot vs. Kostenvoranschlag: Was ist der rechtliche Unterschied?",
                     body: [
                         "Viele Selbstständige und Handwerker verwenden die Begriffe ‚Angebot‘ und ‚Kostenvoranschlag‘ synonym – rechtlich gibt es im deutschen BGB jedoch einen entscheidenden Unterschied:",
-                        "Ein reguläres Angebot (§ 145 BGB) ist nach Ihren Angaben preislich verbindlich, sofern Sie es nicht ausdrücklich mit einer Freizeichnungsklausel (‚freibleibend‘ oder ‚Abrechnung nach tatsächlichem Aufwand‘) versehen. Ein Kostenvoranschlag (§ 650 BGB) ist dagegen eine fachmännische Kostenschätzung, bei der geringfügige Überschreitungen (in der Rechtsprechung meist bis ca. 15–20 %) nach unverzüglicher Anzeige zulässig sein können.",
+                        "Ein reguläres Angebot (§ 145 BGB) ist nach Ihren Angaben preislich verbindlich, sofern Sie es nicht ausdrücklich mit einer Freizeichnungsklausel (‚freibleibend‘ oder ‚Abrechnung nach tatsächlichem Aufwand‘) versehen. Ein Kostenvoranschlag (§ 649 BGB) ist dagegen eine fachmännische Kostenschätzung, bei der geringfügige Überschreitungen (in der Rechtsprechung meist bis ca. 15–20 %) nach unverzüglicher Anzeige zulässig sein können.",
                     ],
                     bullets: [
                         "Pauschal- oder Festpreisprojekt → Verbindliches Angebot schreiben",

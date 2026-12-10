@@ -73,7 +73,6 @@ export default function FeaturesClient() {
     ];
 
     const rows: Row[] = [
-        { label: ["Preis", "Price"], rechly: l("0 € — dauerhaft kostenlos", "€0 — free forever"), lex: "7,90–32,90 €/Monat", sev: "8,90–25,90 €/Monat" },
         { label: ["Rechnungs-Limit im Gratistarif", "Invoice limit on free tier"], rechly: l("Kein Limit", "No limit"), lex: "—", sev: l("3 / Monat", "3 / month") },
         { label: ["E-Rechnung (XRechnung & ZUGFeRD)", "E-invoicing (XRechnung & ZUGFeRD)"], rechly: true, lex: l("Nur im Top-Tarif", "Top tier only"), sev: true },
         { label: ["Terminbuchung inklusive", "Appointment booking included"], rechly: true, lex: false, sev: false },
@@ -98,10 +97,10 @@ export default function FeaturesClient() {
             <main>
                 <section className={s.hero}>
                     <p className={s.kicker}>{l("Funktionen", "Features")}</p>
-                    <h1>{l("Alles für deine Rechnungen. Für 0 €.", "Everything for your invoices. For €0.")}</h1>
+                    <h1>{l("Alles für deine Rechnungen. Kostenlos und Open Source.", "Everything for your invoices. Free and open source.")}</h1>
                     <p className={s.heroText}>
                         {l(
-                            "Andere Anbieter verteilen diese Funktionen auf teure Tarife. Rechly gibt sie dir komplett — kostenlos, ohne Limits und mit offenem Quellcode.",
+                            "Andere Anbieter verteilen diese Funktionen auf teure Tarife. Rechly gibt sie dir komplett — kostenlos und mit offenem Quellcode.",
                             "Other providers spread these features across expensive tiers. Rechly gives you all of it — free, without limits and with open source code.",
                         )}
                     </p>
@@ -135,7 +134,7 @@ export default function FeaturesClient() {
                 ))}
 
                 <nav aria-label={l("Ratgeber", "Guides")} style={{ display: "flex", flexWrap: "wrap", gap: 12, margin: "24px 0" }}>
-                    <Link href="/rechnungsprogramm-kostenlos">{l("Rechnungsprogramm kostenlos: Vollversion ohne Abo", "Free invoicing program: full version")}</Link>
+                    <Link href="/kostenlose-rechnungssoftware">{l("Kostenlose Rechnungssoftware: Open Source und ohne Abo", "Free invoicing software: open source")}</Link>
                     <Link href="/kleinunternehmer-rechnung">{l("Kleinunternehmer-Rechnung nach § 19 UStG", "Small-business invoice under § 19 UStG")}</Link>
                     <Link href="/rechnungssoftware-fuer-freelancer">{l("Rechnungssoftware für Freelancer", "Invoicing software for freelancers")}</Link>
                     <Link href="/rechnung-fuer-kleinunternehmer-erstellen">{l("Rechnung für Kleinunternehmer erstellen", "Create a small-business invoice")}</Link>
@@ -144,7 +143,7 @@ export default function FeaturesClient() {
                 <section className={s.compareSection} aria-labelledby="compare-title">
                     <div className={s.sectionHead}>
                         <h2 id="compare-title">{l("Warum wechseln? Der ehrliche Vergleich.", "Why switch? The honest comparison.")}</h2>
-                        <p>{l("Preise der Mitbewerber: Stand 2026, netto, laut deren Preislisten. Prüfe gern selbst nach.", "Competitor prices: as of 2026, net, from their published price lists. Feel free to verify.")}</p>
+                        <p>{l("Stand: Dezember 2026. Angaben zu anderen Produkten ohne Gewähr; bitte prüfe sie beim jeweiligen Anbieter.", "As of December 2026. Information about other products without guarantee; please check with each provider.")}</p>
                     </div>
                     <div className={s.tableWrap}>
                         <table className={s.table}>

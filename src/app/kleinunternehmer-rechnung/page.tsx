@@ -4,9 +4,9 @@ import { createPageMetadata } from "@/lib/seo";
 const path = "/kleinunternehmer-rechnung";
 
 export const metadata = createPageMetadata({
-    title: "Kleinunternehmer Rechnung: Kostenlose Vorlage & § 19 UStG",
+    title: "Kleinunternehmer-Rechnung: Pflichtangaben & Hinweis § 19 UStG",
     description:
-        "Rechnung für Kleinunternehmer nach § 19 UStG schreiben: Pflichtangaben, korrekte Formulierung, kostenlose Vorlage und Online-Generator.",
+        "Kleinunternehmer-Rechnung nach § 19 UStG: welche Pflichtangaben nötig sind, wie der Hinweis auf die Steuerbefreiung lautet und was sich seit 2025 geändert hat.",
     path,
     type: "article",
     keywords: [
@@ -24,7 +24,7 @@ export default function KleinunternehmerPage() {
         <KeywordLandingPage
             path={path}
             eyebrow="KLEINUNTERNEHMER RECHNUNG"
-            title="Kleinunternehmer Rechnung: klare Pflichtangaben, ruhiger Ablauf"
+            title="Kleinunternehmer-Rechnung: Pflichtangaben und Hinweis nach § 19 UStG"
             intro="Wer als Kleinunternehmer Rechnungen schreibt, braucht vor allem Klarheit. Kundendaten, Leistungsbeschreibung, Rechnungsnummer und der passende Hinweis zur Kleinunternehmerregelung müssen sauber zusammenpassen."
             summary="Rechly hilft dir dabei, Rechnungsdaten strukturiert zu erfassen und daraus nachvollziehbare Rechnungen zu erzeugen. Das ist besonders wertvoll, wenn du alleine arbeitest und Fehler in der Abrechnung möglichst vermeiden willst."
             keywordPills={[

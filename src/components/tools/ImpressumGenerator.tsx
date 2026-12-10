@@ -180,8 +180,8 @@ Unsere E-Mail-Adresse finden Sie oben im Impressum.</p>`;
                 <ShieldCheck style={{ width: 24, height: 24, color: "#16a34a", flexShrink: 0 }} />
                 <div style={{ fontSize: 14, color: "#166534", lineHeight: 1.5 }}>
                     <strong>Aktuelle Rechtslage:</strong> Das Digitale-Dienste-Gesetz (§ 5 DDG) hat am 14. Mai 2024 das alte
-                    Telemediengesetz (§ 5 TMG) vollständig abgelöst. Dieser Generator erstellt die aktuelle, abmahnsichere
-                    Formulierung für Webseiten und Social-Media-Kanäle deutscher Unternehmen.
+                    Telemediengesetz (§ 5 TMG) vollständig abgelöst. Dieser Generator erstellt einen Entwurf mit den
+                    Pflichtangaben nach § 5 DDG. Er ersetzt keine Rechtsberatung; prüfe das Ergebnis für deinen Fall.
                 </div>
             </div>
 

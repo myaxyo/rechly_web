@@ -39,7 +39,6 @@ export default function Footer() {
         {
             heading: l("Ratgeber & Vorlagen", "Guides & templates"),
             links: [
-                { href: "/rechnungsprogramm-kostenlos", label: l("Rechnungsprogramm kostenlos", "Free invoicing program") },
                 { href: "/kleinunternehmer-rechnung", label: l("Kleinunternehmer-Rechnung (§ 19 UStG)", "Small-business invoice (§ 19 UStG)") },
                 { href: "/rechnungssoftware-fuer-freelancer", label: l("Rechnungssoftware für Freelancer", "Invoicing software for freelancers") },
                 { href: "/rechnung-fuer-kleinunternehmer-erstellen", label: l("Rechnung für Kleinunternehmer erstellen", "Create a small-business invoice") },
@@ -72,8 +71,8 @@ export default function Footer() {
                         <p className={s.tagline}>{t("footer.tagline")}</p>
                         <p className={s.claim}>
                             {l(
-                                "Dauerhaft kostenlos: Rechnungen, E-Rechnungen, Angebote & Terminbuchung — ohne Abo und ohne Limits.",
-                                "Free forever: invoices, e-invoices, quotes & booking — no subscription and no limits.",
+                                "Kostenlos und Open Source: Rechnungen, E-Rechnungen, Angebote & Terminbuchung — ohne Abo.",
+                                "Free and open source: invoices, e-invoices, quotes & booking — no subscription.",
                             )}
                         </p>
                         <Link href="/register" className={s.cta}>

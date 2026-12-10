@@ -108,7 +108,7 @@ export default function LexikonHubPage() {
                             href="/vorlagen"
                             className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-semibold text-sm transition-colors"
                         >
-                            14 Branchen-Vorlagen ansehen
+                            18 Rechnungsvorlagen ansehen
                         </Link>
                         <Link
                             href="/tools"

@@ -300,7 +300,23 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
         ],
         badge: "Cashflow-Tipp",
         icon: "PercentageOutlined",
+        lastModified: "2026-12-10",
         guideSections: [
+            {
+                title: "Skonto berechnen: Formel und Rechenbeispiel",
+                content: [
+                    "Skonto ist ein Preisnachlass für schnelle Zahlung. Die Formel lautet: Skontobetrag = Rechnungsbetrag × Skontosatz ÷ 100. Der Zahlbetrag ist der Rechnungsbetrag minus Skontobetrag.",
+                    "Beispiel: Rechnung über 1.190,00 € brutto (1.000,00 € netto plus 190,00 € Umsatzsteuer) mit 2 % Skonto. Der Skontobetrag beträgt 23,80 €, zu zahlen sind 1.166,20 €. Darin stecken 980,00 € netto und 186,20 € Umsatzsteuer; die Vorsteuer sinkt also um 3,80 €.",
+                    "Den Effektivzins des Lieferantenkredits schätzen Sie so: Skontosatz ÷ (100 − Skontosatz) × 360 ÷ (Zahlungsziel − Skontofrist). Bei 2 % Skonto, 10 Tagen Skontofrist und 30 Tagen Zahlungsziel sind das 2 ÷ 98 × 360 ÷ 20 = rund 36,7 % pro Jahr.",
+                ],
+                bullets: [
+                    "Formulierung für die eigene Rechnung: „Zahlbar innerhalb von 10 Tagen mit 2 % Skonto oder innerhalb von 30 Tagen ohne Abzug.“",
+                ],
+                links: [
+                    { href: "/lexikon/zahlungsziel-und-verzug", label: "Lexikon: Zahlungsziel auf der Rechnung formulieren" },
+                    { href: "/tools/mehrwertsteuer-rechner", label: "Brutto und Netto umrechnen" },
+                ],
+            },
             {
                 title: "Die Macht des Skontos: Warum Lieferantenkredit so teuer ist",
                 content: [
@@ -313,6 +329,14 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
             {
                 question: "Muss bei Skontoabzug die Umsatzsteuer korrigiert werden?",
                 answer: "Ja. Nach § 17 Abs. 1 UStG mindert der Skontoabzug die Bemessungsgrundlage. Der Käufer muss seinen Vorsteuerabzug und der Verkäufer seine abzuführende Umsatzsteuer im entsprechenden Voranmeldungszeitraum korrigieren.",
+            },
+            {
+                question: "Wird Skonto vom Brutto- oder vom Nettobetrag berechnet?",
+                answer: "Üblich ist der Abzug vom Bruttorechnungsbetrag. Netto und Umsatzsteuer verringern sich dann im gleichen Verhältnis. Maßgeblich ist, was auf der Rechnung oder im Vertrag vereinbart wurde.",
+            },
+            {
+                question: "Wie berechne ich 2 % Skonto?",
+                answer: "Multiplizieren Sie den Rechnungsbetrag mit 0,02. Bei 1.190,00 € sind das 23,80 € Skonto, der Zahlbetrag liegt bei 1.166,20 €.",
             },
         ],
         relatedToolIds: ["verzugszinsen-rechner", "girocode-generator", "stundensatz-rechner"],
@@ -342,7 +366,21 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
         ],
         badge: "Sehr gefragt",
         icon: "CalculatorOutlined",
+        lastModified: "2026-12-10",
         guideSections: [
+            {
+                title: "Stundensatz berechnen: Formel und Rechenbeispiel für Freelancer",
+                content: [
+                    "Die Grundformel lautet: Stundensatz = (gewünschter Jahresgewinn vor Steuern + jährliche Betriebskosten) ÷ fakturierbare Stunden pro Jahr.",
+                    "Beispiel mit angenommenen Werten: Du möchtest 60.000 € Gewinn vor Steuern erzielen, davon zahlst du auch Krankenversicherung und Altersvorsorge. Deine Betriebskosten (Software, Versicherungen, Arbeitsplatz, Fortbildung) liegen bei 12.000 € im Jahr. Bei 1.000 fakturierbaren Stunden ergibt das (60.000 + 12.000) ÷ 1.000 = 72 € netto pro Stunde. Ein Tagessatz mit 8 Stunden läge bei 576 € netto.",
+                    "Die Zahlen sind ein Rechenbeispiel und keine Empfehlung. Trage im Rechner deine eigenen Kosten und deine realistische Auslastung ein.",
+                ],
+                links: [
+                    { href: "/tools/arbeitstage-rechner", label: "Arbeitstage pro Jahr im eigenen Bundesland berechnen" },
+                    { href: "/tools/angebotsgenerator", label: "Mit dem Stundensatz ein Angebot erstellen" },
+                    { href: "/rechnungssoftware-fuer-freelancer", label: "Rechnungssoftware für Freelancer" },
+                ],
+            },
             {
                 title: "Der größte Denkfehler bei der Stundensatzkalkulation",
                 content: [
@@ -355,6 +393,10 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
             {
                 question: "Wie berechnet sich der Tagessatz aus dem Stundensatz?",
                 answer: "Der Tagessatz entspricht im deutschen Beratungs- und Agenturmarkt typischerweise dem 8-fachen des Netto-Stundensatzes.",
+            },
+            {
+                question: "Wie viele Stunden kann ich als Freelancer im Jahr abrechnen?",
+                answer: "Das hängt von Urlaub, Feiertagen, Krankheit und der Zeit für Akquise und Verwaltung ab. Viele Selbstständige kalkulieren mit etwa 900 bis 1.100 fakturierbaren Stunden. Rechne mit deinen eigenen Werten.",
             },
         ],
         relatedToolIds: ["arbeitstage-rechner", "kleinunternehmer-rechner", "gewerbesteuer-rechner"],
@@ -404,15 +446,15 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
         id: "impressum-generator",
         slug: "impressum-generator",
         path: "/tools/impressum-generator",
-        title: "Impressum Generator (§ 5 DDG): Rechtssicheres Impressum & Pflichtangaben",
+        title: "Impressum-Generator (§ 5 DDG): Impressum mit den Pflichtangaben erstellen",
         shortTitle: "Impressum Generator (§ 5 DDG)",
         eyebrow: "DIGITALE-DIENSTE-GESETZ",
         category: "Recht & Vorlagen",
         description:
-            "Erstelle in 2 Minuten ein abmahnsicheres Impressum nach dem neuen Digitale-Dienste-Gesetz (§ 5 DDG, Nachfolger des TMG). Für Freelancer, Gewerbetreibende, GbR und GmbH. Sofort kopierbar als Text oder HTML.",
+            "Erstelle in 2 Minuten einen Impressum-Entwurf mit den Pflichtangaben nach dem Digitale-Dienste-Gesetz (§ 5 DDG, Nachfolger des TMG). Für Freelancer, Gewerbetreibende, GbR und GmbH. Sofort kopierbar als Text oder HTML.",
         metaTitle: "Impressum-Generator kostenlos – § 5 DDG Vorlage",
         metaDescription:
-            "Kostenloser Impressum Generator nach aktuellem Recht (§ 5 DDG statt § 5 TMG). Erstelle ein rechtssicheres Impressum für deine Website, Webshop und Social Media.",
+            "Kostenloser Impressum Generator nach aktuellem Recht (§ 5 DDG statt § 5 TMG). Erstelle einen Impressum-Entwurf für Website, Webshop und Social Media.",
         keywords: [
             "Impressum Generator",
             "Impressum erstellen kostenlos",
@@ -674,12 +716,12 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
         id: "kassenbuch-vorlage",
         slug: "kassenbuch-vorlage",
         path: "/tools/kassenbuch-vorlage",
-        title: "Kassenbuch & Eigenbeleg Generator (§ 160 AO): GoBD-konform erstellen",
+        title: "Kassenbuch & Eigenbeleg Generator: Vorlage ausfüllen und drucken",
         shortTitle: "Kassenbuch & Eigenbeleg",
         eyebrow: "GOBD & § 160 AO",
         category: "Recht & Vorlagen",
         description:
-            "Erstelle sofort einen steuerlich anerkannten Eigenbeleg (Ersatzbeleg nach § 160 AO) für verlorene Kassenbons, Parkgebühren oder Trinkgelder. GoBD-konform drucken oder als PDF archivieren.",
+            "Erstelle einen Eigenbeleg (Ersatzbeleg) für verlorene Kassenbons, Parkgebühren oder Trinkgelder. Drucken oder als PDF speichern. Ob das Finanzamt einen Eigenbeleg anerkennt, hängt vom Einzelfall ab.",
         metaTitle: "Eigenbeleg-Vorlage kostenlos – § 160 AO",
         metaDescription:
             "Kostenloser Eigenbeleg-Generator nach § 160 AO: Erstelle gültige Ersatzbelege bei verlorenen Kassenbons oder Automaten ohne Quittung.",
@@ -867,13 +909,13 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
         id: "mahnung-generator",
         slug: "mahnung-generator",
         path: "/tools/mahnung-generator",
-        title: "Mahnung & Zahlungserinnerung Generator: Rechtssichere Mahnschreiben nach § 286 BGB",
-        lastModified: "2026-11-28",
+        title: "Mahnung schreiben: Zahlungserinnerung, 1., 2. und letzte Mahnung als Vorlage (§ 286 BGB)",
+        lastModified: "2026-12-10",
         shortTitle: "Mahnung Generator",
         eyebrow: "FORDERUNGSMANAGEMENT & VERZUG",
         category: "Recht & Vorlagen",
         description:
-            "Erstellen Sie rechtssichere Zahlungserinnerungen, 1. Mahnungen und letzte Mahnungen vor Inkasso nach DIN 5008. Mit automatischer Verzugszins- und 40 € Pauschalen-Berechnung (§ 288 BGB).",
+            "Erstellen Sie Zahlungserinnerungen, 1. Mahnungen und letzte Mahnungen vor Inkasso nach DIN 5008. Mit automatischer Verzugszins- und 40 € Pauschalen-Berechnung (§ 288 BGB).",
         metaTitle: "Mahnung schreiben: 1., 2. & 3. Mahnung Vorlage",
         metaDescription:
             "Mahnung schreiben mit Vorlage: Zahlungserinnerung sowie 1., 2. und 3. Mahnung mit Mustertexten, Verzugszinsen und 40-€-Pauschale als PDF.",
@@ -887,7 +929,7 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
             "Mahnungs Generator",
             "1. Mahnung Muster",
         ],
-        badge: "BGB-konform",
+        badge: "§ 286 BGB",
         icon: "ExclamationCircleOutlined",
         guideSections: [
             {
@@ -921,6 +963,49 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
                     "Gegenüber Verbrauchern (B2C) dürfen dagegen nur tatsächliche, angemessene Mahnkosten (in der Praxis 2,50 € bis 5,00 € für Porto und Papier) geltend gemacht werden.",
                 ],
             },
+            {
+                title: "Wann gerät ein Kunde in Verzug? (§ 286 BGB)",
+                content: [
+                    "Verzug setzt eine fällige Forderung voraus. In der Regel tritt er ein, wenn Sie nach Fälligkeit mahnen und der Kunde trotzdem nicht zahlt (§ 286 Abs. 1 BGB). Eine bestimmte Form schreibt das Gesetz für die Mahnung nicht vor; schriftlich lässt sie sich aber am besten nachweisen.",
+                    "Ohne Mahnung kommt der Kunde in Verzug, wenn für die Zahlung ein Termin nach dem Kalender bestimmt ist (§ 286 Abs. 2 Nr. 1 BGB), zum Beispiel „zahlbar bis zum 15.03.2027“. Außerdem tritt Verzug spätestens 30 Tage nach Fälligkeit und Zugang der Rechnung ein (§ 286 Abs. 3 BGB). Gegenüber Verbrauchern gilt diese 30-Tage-Regel nur, wenn in der Rechnung besonders darauf hingewiesen wurde.",
+                    "Stand: 10.12.2026. Diese Übersicht ersetzt keine Rechtsberatung. Maßgeblich ist der Gesetzestext.",
+                ],
+                links: [
+                    { href: "https://www.gesetze-im-internet.de/bgb/__286.html", label: "§ 286 BGB im Wortlaut (gesetze-im-internet.de)" },
+                    { href: "https://www.gesetze-im-internet.de/bgb/__288.html", label: "§ 288 BGB: Verzugszinsen und Pauschale im Wortlaut" },
+                    { href: "/lexikon/zahlungsziel-und-verzug", label: "Lexikon: Zahlungsziel und Verzug" },
+                    { href: "/tools/verzugszinsen-rechner", label: "Verzugszinsen berechnen" },
+                ],
+            },
+            {
+                title: "Checkliste: Was gehört in eine Mahnung?",
+                content: [
+                    "Eine Mahnung muss dem Kunden eindeutig sagen, welche Forderung gemeint ist und dass Sie die Zahlung jetzt verlangen. Diese Angaben haben sich bewährt:",
+                ],
+                bullets: [
+                    "Ihre Kontaktdaten und die Anschrift des Kunden",
+                    "Datum der Mahnung und eine klare Betreffzeile (z. B. „Zahlungserinnerung zur Rechnung RE-2027-014“)",
+                    "Rechnungsnummer, Rechnungsdatum und ursprüngliches Fälligkeitsdatum",
+                    "Offener Betrag, bei späteren Stufen zusätzlich Verzugszinsen und Mahnkosten getrennt ausgewiesen",
+                    "Neue Zahlungsfrist mit konkretem Datum statt „umgehend“",
+                    "Bankverbindung oder GiroCode, damit die Überweisung ohne Tippfehler klappt",
+                    "Hinweis, dass die Mahnung gegenstandslos ist, falls die Zahlung bereits unterwegs ist",
+                ],
+                links: [
+                    { href: "/tools/girocode-generator", label: "GiroCode für die Überweisung erstellen" },
+                ],
+            },
+            {
+                title: "Wenn auch die letzte Mahnung erfolglos bleibt",
+                content: [
+                    "Zahlt der Kunde nach der letzten Mahnung nicht, können Sie ein gerichtliches Mahnverfahren einleiten (§§ 688 ff. ZPO). Der Antrag auf Erlass eines Mahnbescheids wird bei den zentralen Mahngerichten gestellt, auch online. Alternativ können Sie die Forderung einem Inkassounternehmen oder einer Anwaltskanzlei übergeben.",
+                    "Achten Sie auf die Verjährung: Die regelmäßige Verjährungsfrist beträgt drei Jahre (§ 195 BGB) und beginnt in der Regel mit dem Schluss des Jahres, in dem die Forderung entstanden ist (§ 199 Abs. 1 BGB). Eine einfache Mahnung hemmt die Verjährung nicht.",
+                ],
+                links: [
+                    { href: "https://www.gesetze-im-internet.de/zpo/__688.html", label: "§ 688 ZPO: Zulässigkeit des Mahnverfahrens" },
+                    { href: "https://www.gesetze-im-internet.de/bgb/__195.html", label: "§ 195 BGB: Regelmäßige Verjährungsfrist" },
+                ],
+            },
         ],
         faqs: [
             {
@@ -934,6 +1019,10 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
             {
                 question: "Was ist der Unterschied zwischen Zahlungserinnerung und Mahnung?",
                 answer: "Die Zahlungserinnerung ist ein freundlicher Hinweis ohne Verzugskosten. Bleibt die Zahlung aus, folgen die 1., 2. und 3. (letzte) Mahnung mit steigender Dringlichkeit, Verzugszinsen nach § 288 BGB und – im B2B – der 40-€-Pauschale nach § 288 Abs. 5 BGB.",
+            },
+            {
+                question: "Wie viele Mahnungen muss ich schreiben?",
+                answer: "Das Gesetz schreibt keine Anzahl vor. Für den Verzug genügt eine Mahnung nach Fälligkeit, und bei einem kalendermäßig bestimmten Zahlungstermin ist nicht einmal diese nötig (§ 286 BGB). Die drei Stufen aus Zahlungserinnerung, Mahnung und letzter Mahnung sind kaufmännische Praxis.",
             },
             {
                 question: "Soll eine Zahlungserinnerung schon wie eine Mahnung klingen?",
@@ -1164,7 +1253,7 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
         eyebrow: "DIN 5008 & § 14 USTG RECHNUNGSGENERATOR",
         category: "Tagesgeschäft & E-Rechnung",
         description:
-            "Schreiben Sie rechtssichere Rechnungen direkt im Browser – komplett kostenlos und ohne Anmeldung. Mit Live-Vorschau nach DIN 5008, integriertem SEPA-GiroCode QR-Code, 14 Branchen-Vorlagen (§ 19 UStG, § 13b Bau, § 35a Handwerk) und 1-Klick XRechnung 3.0 XML-Export.",
+            "Schreiben Sie Rechnungen mit den Pflichtangaben nach § 14 UStG direkt im Browser – komplett kostenlos und ohne Anmeldung. Mit Live-Vorschau nach DIN 5008, integriertem SEPA-GiroCode QR-Code, 18 Vorlagen (§ 19 UStG, § 13b Bau, § 35a Handwerk) und 1-Klick XRechnung 3.0 XML-Export.",
         metaTitle: "Rechnungsgenerator kostenlos: Online Rechnung (PDF/XML)",
         metaDescription:
             "Kostenloser Online-Rechnungsgenerator ohne Anmeldung: Rechnung nach § 14 UStG & DIN 5008 ausfüllen und sofort als PDF (mit GiroCode) oder XRechnung laden.",
@@ -1181,9 +1270,9 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
         icon: "FileTextOutlined",
         guideSections: [
             {
-                title: "Rechtssichere Rechnung schreiben nach § 14 UStG und DIN 5008",
+                title: "Rechnung schreiben mit Pflichtangaben nach § 14 UStG und DIN 5008",
                 content: [
-                    "Mit dem kostenlosen Rechly Rechnungsgenerator erstellen Sie in weniger als zwei Minuten eine finanzamtkonforme Rechnung – direkt im Browser, ohne Registrierung und ohne Wasserzeichen.",
+                    "Mit dem kostenlosen Rechly Rechnungsgenerator erstellen Sie in wenigen Minuten eine Rechnung mit den Pflichtangaben nach § 14 UStG – direkt im Browser, ohne Registrierung und ohne Wasserzeichen.",
                     "Der Generator prüft Ihre Eingaben in Echtzeit auf alle gesetzlichen Pflichtangaben gemäß § 14 Abs. 4 UStG und formatiert das Dokument automatisch im professionellen DIN-5008-Brieflayout inklusive klickbarem SEPA-GiroCode QR-Code für schnelles Bezahlen per Banking-App.",
                 ],
                 bullets: [
@@ -1216,7 +1305,7 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
         id: "angebotsgenerator",
         slug: "angebotsgenerator",
         path: "/tools/angebotsgenerator",
-        title: "Angebotsgenerator & Kostenvoranschlag (PDF)",
+        title: "Angebot erstellen: Angebotsgenerator & Kostenvoranschlag (PDF)",
         shortTitle: "Angebot erstellen",
         eyebrow: "ANGEBOT & KOSTENVORANSCHLAG NACH § 145 BGB",
         category: "Tagesgeschäft & E-Rechnung",
@@ -1238,7 +1327,7 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
         ],
         badge: "PDF + 1-Klick Rechnung",
         icon: "FileProtectOutlined",
-        lastModified: "2026-11-28",
+        lastModified: "2026-12-10",
         guideSections: [
             {
                 title: "Verbindliches Angebot, freibleibendes Angebot oder Kostenvoranschlag?",
@@ -1251,8 +1340,49 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
                 ],
                 bullets: [
                     "Eventual- & Alternativpositionen: Bieten Sie Zusatzleistungen (z. B. Wartungsvertrag) direkt im Angebot an, ohne die Hauptsumme optisch aufzublähen.",
-                    "Unterschriftsfeld zur Auftragserteilung: Ihr Kunde kann das PDF direkt gegenzeichnen und als rechtsverbindliche Auftragsbestätigung zurücksenden.",
+                    "Unterschriftsfeld zur Auftragserteilung: Ihr Kunde kann das PDF direkt gegenzeichnen und als Auftragsbestätigung zurücksenden.",
                     "1-Klick Rechnungs-Konverter: Wurde das Angebot angenommen, wandeln Sie alle Positionen mit einem Klick direkt in den Rechly Rechnungsgenerator um.",
+                ],
+            },
+            {
+                title: "Angebot online erstellen in 5 Schritten",
+                content: [
+                    "Der Generator läuft im Browser. Sie brauchen kein Konto, und das PDF trägt kein Wasserzeichen.",
+                ],
+                bullets: [
+                    "1. Absender und Kunde eintragen: Name, Anschrift und Kontaktdaten beider Seiten.",
+                    "2. Angebotsnummer und Datum vergeben, damit sich das Angebot später eindeutig zuordnen lässt.",
+                    "3. Positionen erfassen: Leistung, Menge, Einheit und Einzelpreis. Die Summen rechnet der Generator selbst.",
+                    "4. Steuer und Gültigkeit wählen: 19 %, 7 % oder Kleinunternehmerregelung sowie ein konkretes „Gültig bis“-Datum.",
+                    "5. Als PDF herunterladen und versenden. Nimmt der Kunde an, übernehmen Sie die Positionen in die Rechnung.",
+                ],
+                links: [
+                    { href: "/angebot-schreiben", label: "Ratgeber: Angebot schreiben mit Aufbau und Formulierungen" },
+                    { href: "/tools/stundensatz-rechner", label: "Stundensatz kalkulieren, bevor Sie Preise nennen" },
+                ],
+            },
+            {
+                title: "Checkliste: Was gehört in ein Angebot?",
+                content: [
+                    "Für Angebote gibt es keine gesetzlichen Pflichtangaben wie bei Rechnungen nach § 14 UStG. Damit später kein Streit über Umfang und Preis entsteht, sollten diese Punkte enthalten sein:",
+                ],
+                bullets: [
+                    "Anbieter und Kunde mit vollständiger Anschrift",
+                    "Angebotsnummer, Angebotsdatum und Betreff",
+                    "Leistungsbeschreibung je Position mit Menge, Einheit und Preis",
+                    "Nettosumme, Umsatzsteuer und Bruttosumme oder der Hinweis auf § 19 UStG",
+                    "Ausführungs- oder Lieferzeitraum",
+                    "Gültigkeit des Angebots (Bindefrist) und Zahlungsbedingungen",
+                ],
+            },
+            {
+                title: "Angebot als Kleinunternehmer erstellen",
+                content: [
+                    "Wer die Kleinunternehmerregelung nach § 19 UStG nutzt, weist auch im Angebot keine Umsatzsteuer aus. Nennen Sie Endpreise und ergänzen Sie einen Hinweis wie „Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.“ Im Generator wählen Sie dafür den Kleinunternehmer-Modus.",
+                ],
+                links: [
+                    { href: "/kleinunternehmer-rechnung", label: "Kleinunternehmer-Rechnung: Pflichtangaben und Hinweis" },
+                    { href: "/lexikon/kleinunternehmerregelung", label: "Lexikon: Kleinunternehmerregelung" },
                 ],
             },
         ],
@@ -1260,6 +1390,14 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
             {
                 question: "Wie lange ist ein Angebot ohne Fristangabe gültig?",
                 answer: "Nach § 147 BGB muss ein unter Anwesenden (z. B. am Telefon) gemachtes Angebot sofort angenommen werden. Bei schriftlichen Angeboten per E-Mail oder Brief gilt ohne explizite Bindefrist üblicherweise eine Frist von 1 bis 2 Wochen als angemessen.",
+            },
+            {
+                question: "Kann ich ein Angebot kostenlos und ohne Anmeldung erstellen?",
+                answer: "Ja. Der Angebotsgenerator läuft im Browser, verlangt kein Konto und gibt das Angebot als PDF ohne Wasserzeichen aus.",
+            },
+            {
+                question: "Was ist der Unterschied zwischen Angebot und Kostenvoranschlag?",
+                answer: "Ein Angebot nach § 145 BGB bindet den Anbieter an Preis und Leistung, solange es nicht als freibleibend gekennzeichnet ist. Ein Kostenvoranschlag (§ 649 BGB) ist eine Schätzung der voraussichtlichen Kosten bei einem Werkvertrag; eine wesentliche Überschreitung muss der Unternehmer unverzüglich anzeigen.",
             },
             {
                 question: "Darf ein Kostenvoranschlag in Rechnung gestellt werden?",
@@ -1440,13 +1578,13 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
         path: "/tools/stornorechnung-generator",
         title: "Stornorechnung & Rechnungskorrektur Generator (PDF)",
         shortTitle: "Stornorechnung erstellen",
-        eyebrow: "GOBD-KONFORME RECHNUNGSKORREKTUR NACH § 14 USTG",
+        eyebrow: "RECHNUNGSKORREKTUR NACH § 14 USTG",
         category: "Tagesgeschäft & E-Rechnung",
         description:
-            "Korrigieren oder stornieren Sie fehlerhafte Rechnungen GoBD-konform per Stornorechnung (Rechnungskorrektur) oder erstellen Sie eine Abrechnungsgutschrift nach § 14 Abs. 2 S. 2 UStG als druckfertiges PDF.",
+            "Korrigieren oder stornieren Sie fehlerhafte Rechnungen per Stornorechnung (Rechnungskorrektur) oder erstellen Sie eine Abrechnungsgutschrift nach § 14 Abs. 2 S. 2 UStG als druckfertiges PDF.",
         metaTitle: "Stornorechnung erstellen – PDF-Vorlage kostenlos",
         metaDescription:
-            "Fehlerhafte Rechnung GoBD-konform stornieren: Kostenloser Stornorechnung- & Rechnungskorrektur-Generator nach § 14 UStG sofort als PDF ohne Konto.",
+            "Fehlerhafte Rechnung nachvollziehbar stornieren: Kostenloser Stornorechnung- & Rechnungskorrektur-Generator nach § 14 UStG sofort als PDF ohne Konto.",
         keywords: [
             "Stornorechnung erstellen kostenlos",
             "Rechnungskorrektur Vorlage PDF",
@@ -1454,7 +1592,7 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
             "Rechnung stornieren Muster",
             "Unterschied Gutschrift Stornorechnung",
         ],
-        badge: "GoBD-konform",
+        badge: "§ 14 UStG",
         icon: "RollbackOutlined",
         guideSections: [
             {

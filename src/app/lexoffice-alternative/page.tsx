@@ -26,8 +26,8 @@ export default function LexofficeAlternativePage() {
             path={path}
             eyebrow="LEXOFFICE ALTERNATIVE · OHNE ABO & OPEN SOURCE"
             title="lexoffice Alternative kostenlos: Ohne Abo, Open Source & auch offline"
-            intro="Sie suchen eine echte lexoffice Alternative ohne monatliches Abo? Rechly bietet Rechnungen, Angebote, XRechnung/ZUGFeRD, DATEV-Export und einen direkten Daten-Umzug aus Lexware Office – dauerhaft kostenlos, Open Source (AGPL-3.0) und wahlweise als 100 % Offline Desktop-App."
-            summary="Statt 8 bis 33 € im Monat oder starrer Funktionspakete erhalten Sie mit Rechly eine schlanke, offene Vollversion ohne Rechnungslimit – im Browser auf EU-Servern oder komplett lokal auf Windows und macOS."
+            intro="Sie suchen eine echte lexoffice Alternative ohne monatliches Abo? Rechly bietet Rechnungen, Angebote, XRechnung/ZUGFeRD, DATEV-Export und einen direkten Daten-Umzug aus Lexware Office – kostenlos, Open Source (AGPL-3.0) und wahlweise als 100 % Offline Desktop-App."
+            summary="Mit Rechly erhalten Sie eine schlanke, offene Vollversion ohne Rechnungslimit – im Browser auf EU-Servern oder komplett lokal auf Windows und macOS."
             keywordPills={[
                 "lexoffice Alternative kostenlos",
                 "Lexware Office Alternative",
@@ -43,7 +43,7 @@ export default function LexofficeAlternativePage() {
                         "Gerade Freelancer, Selbstständige und kleine Unternehmen brauchen keine riesige Suite, sondern einen ruhigen, GoBD-sauberen Prozess für Rechnungen, Angebote, E-Rechnungen (XRechnung & ZUGFeRD), Ausgaben und DATEV-Export.",
                     ],
                     bullets: [
-                        "0 € dauerhaft – keine Testphase, kein Abo, kein Rechnungslimit",
+                        "Kostenlos und Open Source – keine Testphase, kein Abo",
                         "XRechnung, ZUGFeRD und DATEV-Export von Anfang an enthalten",
                         "Wahlfreiheit: Cloud-Web-App oder 100 % Offline Desktop-App für Windows & macOS",
                         "Offener Quellcode (AGPL-3.0) statt proprietärer Blackbox",
@@ -95,7 +95,7 @@ export default function LexofficeAlternativePage() {
                 {
                     question:
                         "Für wen ist diese lexoffice Alternative gedacht?",
-                    answer: "Vor allem für Freelancer, Selbstständige, Handwerker und kleine Unternehmen in Deutschland, die rechtssichere Rechnungen und E-Rechnungen erstellen wollen, ohne dauerhaft monatliche Abo-Gebühren zu zahlen.",
+                    answer: "Vor allem für Freelancer, Selbstständige, Handwerker und kleine Unternehmen in Deutschland, die Rechnungen und E-Rechnungen erstellen wollen, ohne dauerhaft monatliche Abo-Gebühren zu zahlen.",
                 },
             ]}
             clusterLinks={[

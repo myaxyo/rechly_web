@@ -117,3 +117,91 @@ describe("GSC quick-win SEO metadata, non-truncation & internal links", () => {
         assert.ok(lexoffice.includes('href: "/kostenlose-rechnungssoftware"'));
     });
 });
+
+describe("honest public wording in SEO catalogs and structured data", () => {
+    const BANNED = /rechtssicher|abmahnsicher|finanzamtkonform|rechtskonform|ohne limits|für immer|dauerhaft kostenlos/i;
+
+    it("keeps unprovable legal and 'forever free' claims out of tool and template snippets", () => {
+        const entries = [
+            ...TOOLS_CATALOG.map((item) => ({ label: `tool:${item.slug}`, texts: [item.title, item.description, item.metaTitle, item.metaDescription] })),
+            ...VORLAGEN_CATALOG.map((item) => ({ label: `vorlage:${item.slug}`, texts: [item.metaTitle, item.metaDescription] })),
+        ];
+        for (const entry of entries) {
+            for (const text of entry.texts) {
+                assert.ok(!BANNED.test(text ?? ""), `${entry.label} contains a banned claim: ${text}`);
+            }
+        }
+        for (const tool of TOOLS_CATALOG) {
+            assert.ok(!/GoBD-konform/i.test(`${tool.title} ${tool.metaTitle} ${tool.metaDescription} ${tool.badge ?? ""}`), `tool:${tool.slug} must not claim GoBD conformity`);
+        }
+    });
+
+    it("does not publish Offer/price structured data on public pages", () => {
+        for (const file of [
+            "src/app/page.tsx",
+            "src/app/desktop/page.tsx",
+            "src/app/features/layout.tsx",
+            "src/app/tools/page.tsx",
+            "src/components/landing/KeywordLandingPage.tsx",
+            "src/components/tools/ToolLayout.tsx",
+        ]) {
+            const source = readSource(file);
+            assert.ok(!/"@type":\s*"Offer"/.test(source), `${file} must not contain Offer JSON-LD`);
+            assert.ok(!/priceCurrency/.test(source), `${file} must not contain price fields`);
+        }
+    });
+
+    it("states the real number of invoice templates", () => {
+        assert.match(readSource("src/app/vorlagen/page.tsx"), new RegExp(`${VORLAGEN_CATALOG.length} Rechnungsvorlagen kostenlos`));
+    });
+});
+
+describe("one search intent per URL (Dec 2026)", () => {
+    it("redirects the retired /rechnungsprogramm-kostenlos page and keeps it out of sitemap and navigation", () => {
+        assert.match(readSource("next.config.ts"), /source: "\/rechnungsprogramm-kostenlos", destination: "\/desktop", statusCode: 301/);
+        assert.ok(!fs.existsSync(path.join(ROOT, "src/app/rechnungsprogramm-kostenlos")), "page directory should be removed");
+        for (const file of [
+            "src/app/sitemap.ts",
+            "src/components/landing/Footer.tsx",
+            "src/components/landing/Navbar.tsx",
+            "src/components/landing/sections/ComparisonTopicsSection.tsx",
+            "src/app/desktop/page.tsx",
+            "src/app/tools/page.tsx",
+        ]) {
+            assert.ok(!readSource(file).includes("/rechnungsprogramm-kostenlos"), `${file} still links the retired page`);
+        }
+    });
+
+    it("links every related Lexikon and Vorlagen slug to an existing tool", () => {
+        const toolSlugs = new Set(TOOLS_CATALOG.map((tool) => tool.slug));
+        for (const entry of [...LEXIKON_CATALOG, ...VORLAGEN_CATALOG]) {
+            for (const slug of entry.relatedToolSlugs) {
+                assert.ok(toolSlugs.has(slug), `${entry.slug} references unknown tool ${slug}`);
+            }
+        }
+    });
+
+    it("uses demo data in the new trade templates", () => {
+        for (const slug of ["fliesenleger", "maler-lackierer"]) {
+            const vorlage = VORLAGEN_CATALOG.find((v) => v.slug === slug)!;
+            assert.ok(vorlage, `${slug} template exists`);
+            assert.match(vorlage.presetData.senderName, /^Musterfirma/);
+            assert.match(vorlage.presetData.senderAddress, /Musterstraße 1\n12345 Musterstadt/);
+        }
+    });
+});
+
+describe("no competitor prices on public pages", () => {
+    it("keeps third-party price figures out of comparison copy", () => {
+        for (const file of [
+            "src/app/features/FeaturesClient.tsx",
+            "src/app/desktop/page.tsx",
+            "src/app/lexoffice-alternative/page.tsx",
+            "src/app/sevdesk-alternative/page.tsx",
+            "src/components/landing/HomeLanding.tsx",
+            "src/components/auth/AuthShell.tsx",
+        ]) {
+            assert.ok(!/€\s*\/\s*Monat|€ im Monat|a month|\/month|Office-Abo/.test(readSource(file)), `${file} still mentions a competitor price`);
+        }
+    });
+});

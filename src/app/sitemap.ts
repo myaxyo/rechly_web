@@ -64,12 +64,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
             priority: 0.9,
         },
         {
-            url: "/rechnungsprogramm-kostenlos",
-            lastModified: "2026-11-06",
-            changeFrequency: "monthly",
-            priority: 0.92,
-        },
-        {
             url: "/rechnung-schreiben",
             lastModified: "2026-11-06",
             changeFrequency: "monthly",

@@ -114,10 +114,7 @@ export default function ToolsHubPage() {
                     name: tool.title,
                     url: `${siteUrl}${tool.path}`,
                     applicationCategory: "BusinessApplication",
-                    offers: {
-                        "@type": "Offer",
-                        price: "0",
-                        priceCurrency: "EUR" } })) },
+                    isAccessibleForFree: true })) },
         ] };
 
     return (
@@ -135,7 +132,7 @@ export default function ToolsHubPage() {
                     <p className={s.lede}>
                         Vom Rechnungsgenerator bis zum Verzugszinsen-Rechner: alle Tools kostenlos,
                         ohne Login und direkt im Browser. Und wenn du mehr brauchst, wächst Rechly mit —
-                        Rechnungen, Kunden und Termine in einem Konto für 0 €.
+                        Rechnungen, Kunden und Termine in einem Konto, kostenlos und Open Source.
                     </p>
                     <div className={hub.search}>
                         <div className="relative">
@@ -216,7 +213,7 @@ export default function ToolsHubPage() {
                 )}
 
                 <nav aria-label="Ratgeber" style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 32 }}>
-                    <Link href="/rechnungsprogramm-kostenlos">Rechnungsprogramm kostenlos: Vollversion ohne Abo</Link>
+                    <Link href="/kostenlose-rechnungssoftware">Kostenlose Rechnungssoftware: Open Source und ohne Abo</Link>
                     <Link href="/kleinunternehmer-rechnung">Kleinunternehmer-Rechnung nach § 19 UStG erstellen</Link>
                     <Link href="/rechnungssoftware-fuer-freelancer">Rechnungssoftware für Freelancer im Überblick</Link>
                     <Link href="/rechnung-fuer-kleinunternehmer-erstellen">Rechnung für Kleinunternehmer online erstellen</Link>

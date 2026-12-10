@@ -101,8 +101,8 @@ export default function SevdeskAlternativePage() {
                         "Eine weitere Vergleichsseite für Nutzer mit klarer Alternativen-Suche.",
                 },
                 {
-                    href: "/rechnungsprogramm-kostenlos",
-                    title: "Rechnungsprogramm kostenlos",
+                    href: "/kostenlose-rechnungssoftware",
+                    title: "Kostenlose Rechnungssoftware",
                     description:
                         "Wenn du stattdessen auf freie Nutzung und Open-Source-Ansatz fokussierst.",
                 },
