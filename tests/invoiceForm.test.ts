@@ -6,6 +6,7 @@ import {
     resolveSubmittedInvoiceNumber,
     summarizeServicePeriod,
     validateInvoiceDraft,
+    validateLineItems,
     type InvoiceLineItem,
 } from "../src/lib/invoiceForm";
 
@@ -226,5 +227,25 @@ describe("formatServicePeriod", () => {
         assert.equal(formatServicePeriod(undefined, undefined, "2026-01-05T00:00:00.000Z"), "05.01.2026");
         assert.equal(formatServicePeriod(undefined, undefined, undefined), null);
         assert.equal(formatServicePeriod(undefined, undefined, "garbage"), null);
+    });
+});
+
+describe("validateLineItems", () => {
+    it("reports missing descriptions and quantities per item", () => {
+        const issues = validateLineItems([
+            { key: "ok", description: "Beratung", quantity: 1.5 },
+            { key: "blank", description: "   ", quantity: 1 },
+            { key: "zero", description: "Lizenz", quantity: 0 },
+            { key: "both", description: "", quantity: Number.NaN },
+        ]);
+        assert.deepEqual(issues, {
+            blank: ["missing-description"],
+            zero: ["invalid-quantity"],
+            both: ["missing-description", "invalid-quantity"],
+        });
+    });
+
+    it("returns an empty object when every item is complete", () => {
+        assert.deepEqual(validateLineItems([{ key: "a", description: "Beratung", quantity: 2 }]), {});
     });
 });

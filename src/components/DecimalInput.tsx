@@ -18,10 +18,12 @@ export interface DecimalInputProps {
     style?: React.CSSProperties;
     className?: string;
     id?: string;
+    /** Marks the field as invalid for styling and assistive technology. */
+    invalid?: boolean;
 }
 
 /** Locale-aware decimal input (comma and dot) built on the shadcn/ui input styling. */
-export default function DecimalInput({ value, onChange, min, max, precision, placeholder, disabled, addonAfter, style, className, id }: DecimalInputProps) {
+export default function DecimalInput({ value, onChange, min, max, precision, placeholder, disabled, addonAfter, style, className, id, invalid }: DecimalInputProps) {
     const { language } = useLanguage();
     const separator = language === "de" ? "," : ".";
     const format = (v: number | null | undefined) => {
@@ -46,6 +48,7 @@ export default function DecimalInput({ value, onChange, min, max, precision, pla
     const input = (
         <input
             id={id}
+            aria-invalid={invalid || undefined}
             type="text"
             inputMode="decimal"
             value={focused ? text : format(value)}
@@ -56,7 +59,7 @@ export default function DecimalInput({ value, onChange, min, max, precision, pla
             onBlur={() => setFocused(false)}
             style={addonAfter ? undefined : style}
             className={cn(
-                "border-input placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full min-w-0 rounded-md border bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50 md:text-sm",
+                "border-input placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full min-w-0 rounded-md border bg-transparent px-3 py-1 text-base shadow-xs transition-[color,box-shadow] outline-none focus-visible:ring-[3px] disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-destructive/20 md:text-sm",
                 className,
             )}
         />

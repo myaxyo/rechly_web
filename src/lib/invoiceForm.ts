@@ -43,6 +43,25 @@ export function validateInvoiceDraft(
     return null;
 }
 
+export type LineItemIssue = "missing-description" | "invalid-quantity";
+
+/**
+ * Problems per line item, keyed by the item key. Items without problems
+ * are not listed, so an empty object means every position is complete.
+ */
+export function validateLineItems(
+    items: ReadonlyArray<Pick<InvoiceLineItem, "key" | "description" | "quantity">>,
+): Record<string, LineItemIssue[]> {
+    const issues: Record<string, LineItemIssue[]> = {};
+    for (const item of items) {
+        const found: LineItemIssue[] = [];
+        if (!item.description.trim()) found.push("missing-description");
+        if (!Number.isFinite(item.quantity) || item.quantity <= 0) found.push("invalid-quantity");
+        if (found.length > 0) issues[item.key] = found;
+    }
+    return issues;
+}
+
 /**
  * Which invoice number to submit. An auto-filled preview number the user
  * never edited is sent empty so the server allocates the next free number;

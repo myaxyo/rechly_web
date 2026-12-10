@@ -11,8 +11,16 @@ import {
     retaxLinePrice,
     summarizeServicePeriod,
     validateInvoiceDraft,
+    validateLineItems,
     type InvoiceLineItem as LineItem,
 } from "@/lib/invoiceForm";
+import {
+    clearInvoiceDraft,
+    hasDraftContent,
+    loadInvoiceDraft,
+    saveInvoiceDraft,
+    type StoredInvoiceDraft,
+} from "@/lib/invoiceDraftStorage";
 import {
     createInvoiceTemplate,
     getAllInvoiceTemplates,
@@ -20,10 +28,10 @@ import {
 } from "@/lib/invoiceTemplateService";
 import { defaultVatRate, VAT_RATE_OPTIONS } from "@/lib/vatDefaults";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {
-    ArrowLeft, ArrowRight, Bot, Check, CircleCheck, Copy, FileText, Loader2, Plus,
+    ArrowLeft, ArrowRight, Bot, Check, ChevronDown, CircleCheck, Copy, FileText, History, Loader2, Plus,
     RefreshCw, Save, Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -38,9 +46,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import {
     Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
-import {
-    Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
-} from "@/components/ui/table";
 import {
     Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
@@ -67,6 +72,9 @@ import {
     type InvoiceTotals,
 } from "@/lib/currencyUtils";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { useAuth } from "@/contexts/AuthContext";
+import SearchSelect from "@/components/dashboard/SearchSelect";
+import { cn } from "@/lib/utils";
 import type {
     Client,
     Product,
@@ -76,6 +84,7 @@ import type {
 export default function InvoiceCreatePage() {
     const router = useRouter();
     const { language, t } = useLanguage();
+    const { user } = useAuth();
     // Also mounted at /dashboard/invoices/[id]/edit to edit a draft invoice.
     const params = useParams<{ id?: string }>();
     const editId = typeof params?.id === "string" ? params.id : undefined;
@@ -365,6 +374,8 @@ export default function InvoiceCreatePage() {
     }, []);
 
     const [prefillDone, setPrefillDone] = useState(false);
+    // True once a duplicate, template or draft prefill has been applied.
+    const [prefillSettled, setPrefillSettled] = useState(false);
 
     useEffect(() => {
         void loadData();
@@ -375,11 +386,142 @@ export default function InvoiceCreatePage() {
     useEffect(() => {
         if (!loading && !prefillDone) {
             setPrefillDone(true);
-            void suggestDuplicatePrefill();
+            void suggestDuplicatePrefill().finally(() => setPrefillSettled(true));
         }
     }, [loading, prefillDone, suggestDuplicatePrefill]);
 
     const [selectedRowKeys, setSelectedRowKeys] = useState<string[]>([]);
+    // Inline errors appear only after a failed attempt to continue.
+    const [showStepErrors, setShowStepErrors] = useState(false);
+    // Optional line fields (service period, GTIN, AI text) stay folded away
+    // unless the position already uses them.
+    const [openDetails, setOpenDetails] = useState<Record<string, boolean>>({});
+    const hasLineDetails = (item: LineItem) =>
+        Boolean(item.gtin || item.service_date_start || item.service_date_end);
+    const lineIssues = useMemo(() => validateLineItems(lineItems), [lineItems]);
+
+    const clientOptions = useMemo(
+        () =>
+            clients.map((c) => ({
+                value: c.id ?? "",
+                label: c.name,
+                description: [c.contact_person, [c.postal_code, c.city].filter(Boolean).join(" ")].filter(Boolean).join(" · "),
+                keywords: [c.email, c.address_line1].filter(Boolean).join(" "),
+            })),
+        [clients],
+    );
+    const productOptions = useMemo(
+        () =>
+            products.map((prod) => ({
+                value: prod.id ?? "",
+                label: prod.name,
+                description: prod.description && prod.description !== prod.name ? prod.description : undefined,
+                meta: formatCurrency(prod.price, language),
+            })),
+        [products, language],
+    );
+
+    // ----- Unsaved-work protection (new invoices only) -----
+    const userId = user?.$id;
+    const [pendingDraft, setPendingDraft] = useState<StoredInvoiceDraft | null>(null);
+    const [draftChecked, setDraftChecked] = useState(false);
+    const draftSnapshot = useMemo<StoredInvoiceDraft>(
+        () => ({
+            version: 1,
+            savedAt: "",
+            step: Math.min(currentStep, 2),
+            clientId: selectedClient?.id,
+            lineItems,
+            priceMode,
+            invoiceDate: invoiceDate.format("YYYY-MM-DD"),
+            dueDate: dueDate.format("YYYY-MM-DD"),
+            ...(numberTouched ? { invoiceNumber } : {}),
+            purchaseOrderRef,
+            deliveryDateStart: deliveryDateStart?.format("YYYY-MM-DD"),
+            deliveryDateEnd: deliveryDateEnd?.format("YYYY-MM-DD"),
+            notes,
+            paymentTerms,
+            eInvoice,
+        }),
+        [currentStep, selectedClient, lineItems, priceMode, invoiceDate, dueDate, numberTouched, invoiceNumber,
+            purchaseOrderRef, deliveryDateStart, deliveryDateEnd, notes, paymentTerms, eInvoice],
+    );
+    const hasUnsavedWork = !editId && !createdInvoiceId && hasDraftContent(draftSnapshot);
+
+    // After loading: offer a draft left behind by a reload or accidental navigation.
+    useEffect(() => {
+        if (editId || !userId || !prefillSettled || draftChecked) return;
+        setDraftChecked(true);
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("duplicate") || params.get("template")) return;
+        setPendingDraft(loadInvoiceDraft(window.sessionStorage, userId));
+    }, [editId, userId, prefillSettled, draftChecked]);
+
+    // Keep a backup while the form is being filled in. Nothing is written
+    // while a found draft still waits for the decision to restore or discard it.
+    useEffect(() => {
+        if (editId || !userId || !draftChecked || pendingDraft || createdInvoiceId) return;
+        if (!hasDraftContent(draftSnapshot)) return;
+        const timer = window.setTimeout(() => {
+            saveInvoiceDraft(window.sessionStorage, userId, { ...draftSnapshot, savedAt: new Date().toISOString() });
+        }, 400);
+        return () => window.clearTimeout(timer);
+    }, [editId, userId, draftChecked, pendingDraft, createdInvoiceId, draftSnapshot]);
+
+    // Editing a saved draft: unsaved means "differs from what was loaded".
+    const editFingerprint = useMemo(
+        () => JSON.stringify({ ...draftSnapshot, step: 0, eInvoice: undefined }),
+        [draftSnapshot],
+    );
+    const editBaselineRef = useRef<string | null>(null);
+    useEffect(() => {
+        if (editId && prefillSettled && editBaselineRef.current === null) {
+            editBaselineRef.current = editFingerprint;
+        }
+    }, [editId, prefillSettled, editFingerprint]);
+
+    // Browser prompt before a reload or closing the tab with unsaved input.
+    const hasUnsavedWorkRef = useRef(false);
+    useEffect(() => {
+        const editChanged = Boolean(editId) && editBaselineRef.current !== null && editBaselineRef.current !== editFingerprint;
+        hasUnsavedWorkRef.current = !saving && (hasUnsavedWork || editChanged);
+    }, [editId, editFingerprint, hasUnsavedWork, saving]);
+    useEffect(() => {
+        const warn = (event: BeforeUnloadEvent) => {
+            if (!hasUnsavedWorkRef.current) return;
+            event.preventDefault();
+        };
+        window.addEventListener("beforeunload", warn);
+        return () => window.removeEventListener("beforeunload", warn);
+    }, []);
+
+    const discardStoredDraft = () => {
+        if (userId) clearInvoiceDraft(window.sessionStorage, userId);
+        setPendingDraft(null);
+    };
+
+    const restoreStoredDraft = () => {
+        const draft = pendingDraft;
+        if (!draft) return;
+        setSelectedClient(clients.find((c) => c.id === draft.clientId) ?? null);
+        setEInvoice(draft.eInvoice);
+        setLineItems(draft.lineItems);
+        setPriceMode(draft.priceMode);
+        if (draft.invoiceDate) setInvoiceDate(dayjs(draft.invoiceDate));
+        if (draft.dueDate) setDueDate(dayjs(draft.dueDate));
+        if (draft.invoiceNumber) {
+            setInvoiceNumber(draft.invoiceNumber);
+            setNumberTouched(true);
+        }
+        setPurchaseOrderRef(draft.purchaseOrderRef ?? "");
+        setDeliveryDateStart(draft.deliveryDateStart ? dayjs(draft.deliveryDateStart) : null);
+        setDeliveryDateEnd(draft.deliveryDateEnd ? dayjs(draft.deliveryDateEnd) : null);
+        setNotes(draft.notes ?? "");
+        setPaymentTerms(draft.paymentTerms ?? company?.payment_terms_default ?? "");
+        setCurrentStep(draft.step);
+        setShowStepErrors(false);
+        setPendingDraft(null);
+    };
 
     const addLineItem = () => {
         const newItem: LineItem = {
@@ -400,8 +542,10 @@ export default function InvoiceCreatePage() {
         field: keyof LineItem,
         value: unknown,
     ) => {
-        setLineItems(
-            lineItems.map((item) => {
+        // Functional update: two fields changed in one event (e.g. the start
+        // and end of a service period) must not overwrite each other.
+        setLineItems((items) =>
+            items.map((item) => {
                 if (item.key === key) {
                     if (field === "tax_rate_percent") {
                         const rate = Number(value);
@@ -622,6 +766,12 @@ export default function InvoiceCreatePage() {
             toast.error(t("invoiceCreate.addItemsError"));
             return;
         }
+        if (Object.keys(lineIssues).length > 0) {
+            setShowStepErrors(true);
+            setCurrentStep(1);
+            toast.error(t("invoiceCreate.positionsIncomplete"));
+            return;
+        }
         if (deliveryDateStart && deliveryDateEnd && deliveryDateStart.isAfter(deliveryDateEnd, "day")) {
             toast.error(t("invoiceCreate.servicePeriodInvalid"));
             return;
@@ -660,6 +810,7 @@ export default function InvoiceCreatePage() {
 
             if (editId) {
                 await updateDraftInvoice(editId, invoiceData);
+                hasUnsavedWorkRef.current = false;
                 toast.success(t("invoiceEdit.saved"));
                 router.push(`/dashboard/invoices/${editId}`);
                 return;
@@ -671,6 +822,7 @@ export default function InvoiceCreatePage() {
                 setInvoiceNumber(created.invoiceNumber);
             }
 
+            if (userId) clearInvoiceDraft(window.sessionStorage, userId);
             setCreatedInvoiceId(created.id);
             setCurrentStep(3);
             toast.success(t("invoiceCreate.created"));
@@ -911,29 +1063,28 @@ export default function InvoiceCreatePage() {
                             )}
                             <div className="flex flex-wrap gap-2">
                                 <div className="min-w-0 flex-1 basis-52">
-                                    <Select
-                                        value={selectedClient?.id}
-                                        onValueChange={(value) => {
+                                    <SearchSelect
+                                        options={clientOptions}
+                                        value={selectedClient?.id ?? ""}
+                                        onSelect={(value) => {
                                             const client = clients.find((c) => c.id === value);
                                             setSelectedClient(client || null);
                                             setEInvoice(undefined);
                                         }}
-                                    >
-                                        <SelectTrigger className="h-10 w-full" aria-label={t("invoiceCreate.clientSearch")}><SelectValue placeholder={t("invoiceCreate.clientSearch")} /></SelectTrigger>
-                                        <SelectContent>
-                                            {clients.map((c) => (
-                                                <SelectItem key={c.id} value={c.id ?? ""}>
-                                                    {`${c.name} ${c.contact_person ? `(${c.contact_person})` : ""}`}
-                                                </SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
+                                        placeholder={t("invoiceCreate.clientSearch")}
+                                        searchPlaceholder={t("invoiceCreate.clientSearchInput")}
+                                        emptyText={t("invoiceCreate.noClientMatch")}
+                                        invalid={showStepErrors && !selectedClient}
+                                    />
                                 </div>
                                 <Button type="button" size="lg" variant="outline" onClick={() => setClientModalOpen(true)}>
                                     <Plus />
                                     {t("invoiceCreate.newClientBtn")}
                                 </Button>
                             </div>
+                            {showStepErrors && !selectedClient && (
+                                <p role="alert" className="-mt-2 text-sm text-destructive">{t("invoiceCreate.selectClientError")}</p>
+                            )}
                             {selectedClient && <InvoiceIdentifierEditor key={selectedClient.id} initial={selectedClient.e_invoice} value={eInvoice} onChange={setEInvoice} />}
                             {selectedClient && (
                                 <Card>
@@ -959,17 +1110,15 @@ export default function InvoiceCreatePage() {
                         <CardHeader><CardTitle>{t("invoiceCreate.addPositions")}</CardTitle></CardHeader>
                         <CardContent className="flex flex-col gap-4">
                             <div className="flex flex-wrap gap-2">
-                                <div className="w-full sm:w-[300px]">
-                                    <Select value={undefined} onValueChange={addProductAsLineItem}>
-                                        <SelectTrigger aria-label={t("invoiceCreate.addProduct")}><SelectValue placeholder={t("invoiceCreate.addProduct")} /></SelectTrigger>
-                                        <SelectContent>
-                                            {products.map((prod) => (
-                                                <SelectItem key={prod.id} value={prod.id ?? ""}>
-                                                    {`${prod.name} - ${formatCurrency(prod.price)}`}
-                                                </SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                    </Select>
+                                <div className="w-full sm:w-[320px]">
+                                    <SearchSelect
+                                        options={productOptions}
+                                        onSelect={addProductAsLineItem}
+                                        placeholder={t("invoiceCreate.addProduct")}
+                                        searchPlaceholder={t("invoiceCreate.productSearchInput")}
+                                        emptyText={t("invoiceCreate.noProductMatch")}
+                                        className="h-9"
+                                    />
                                 </div>
                                 <Button type="button" variant="outline" onClick={() => {
                                     setProductValues({ name: "", description: "", price: 0, unit_of_measure: t("invoiceCreate.unitPiece"), tax_rate_percent: defaultVatRate(company?.is_small_business, null, company?.is_flat_rate_farming) });
@@ -987,117 +1136,48 @@ export default function InvoiceCreatePage() {
                                 <PriceModeToggle value={priceMode} onChange={setPriceMode} />
                             )}
 
-                            <div className="overflow-x-auto">
-                                <Table>
-                                    <TableHeader>
-                                        <TableRow>
-                                            <TableHead className="w-[40px]">
-                                                <Checkbox
-                                                    checked={lineItems.length > 0 && selectedRowKeys.length === lineItems.length}
-                                                    onCheckedChange={(checked) => setSelectedRowKeys(checked ? lineItems.map((i) => i.key) : [])}
-                                                    aria-label="Select all"
-                                                />
-                                            </TableHead>
-                                            <TableHead>{t("invoiceCreate.description")}</TableHead>
-                                            <TableHead className="w-[110px]">{t("invoiceCreate.quantity")}</TableHead>
-                                            <TableHead className="w-[110px]">{t("invoiceDetail.unit")}</TableHead>
-                                            <TableHead className="w-[130px]">{priceMode === "gross" ? t("invoiceCreate.unitPriceGross") : t("invoiceCreate.unitPrice")}</TableHead>
-                                            <TableHead className="w-[110px]">{t("invoiceCreate.vat")}</TableHead>
-                                            <TableHead className="w-[230px]">{t("invoiceCreate.itemServicePeriod")}</TableHead>
-                                            <TableHead className="w-[110px] text-right">{priceMode === "gross" ? t("invoiceCreate.lineTotalGross") : t("invoiceCreate.lineTotal")}</TableHead>
-                                            <TableHead className="w-[96px]"><span className="sr-only">Actions</span></TableHead>
-                                        </TableRow>
-                                    </TableHeader>
-                                    <TableBody>
-                                        {lineItems.length === 0 ? (
-                                            <TableRow>
-                                                <TableCell colSpan={9} className="py-8 text-center text-muted-foreground">
-                                                    {t("invoiceDetail.noPositions")}
-                                                </TableCell>
-                                            </TableRow>
-                                        ) : (
-                                            lineItems.map((record) => (
-                                                <TableRow key={record.key}>
-                                                    <TableCell>
+                            {lineItems.length === 0 ? (
+                                <p
+                                    role={showStepErrors ? "alert" : undefined}
+                                    className={cn(
+                                        "rounded-lg border border-dashed px-4 py-8 text-center text-sm text-muted-foreground",
+                                        showStepErrors && "border-destructive text-destructive!",
+                                    )}
+                                >
+                                    {showStepErrors ? t("invoiceCreate.addItemsError") : t("invoiceCreate.noPositionsHint")}
+                                </p>
+                            ) : (
+                                <>
+                                    {lineItems.length > 1 && (
+                                        <label className="flex w-fit items-center gap-2 text-sm text-muted-foreground">
+                                            <Checkbox
+                                                checked={selectedRowKeys.length === lineItems.length}
+                                                onCheckedChange={(checked) => setSelectedRowKeys(checked ? lineItems.map((i) => i.key) : [])}
+                                            />
+                                            {t("invoiceCreate.selectAll")}
+                                        </label>
+                                    )}
+                                    <ul className="flex flex-col gap-3">
+                                        {lineItems.map((record, index) => {
+                                            const issues = showStepErrors ? lineIssues[record.key] ?? [] : [];
+                                            const descriptionMissing = issues.includes("missing-description");
+                                            const quantityInvalid = issues.includes("invalid-quantity");
+                                            const detailsOpen = openDetails[record.key] ?? hasLineDetails(record);
+                                            const fieldId = (name: string) => `li-${record.key}-${name}`;
+                                            return (
+                                                <li key={record.key} className="rounded-lg border p-3 sm:p-4">
+                                                    <div className="flex items-center gap-2">
                                                         <Checkbox
                                                             checked={selectedRowKeys.includes(record.key)}
                                                             onCheckedChange={(checked) =>
                                                                 setSelectedRowKeys((keys) => checked ? [...keys, record.key] : keys.filter((k) => k !== record.key))
                                                             }
-                                                            aria-label="Select row"
+                                                            aria-label={t("invoiceCreate.selectPosition").replace("{number}", String(index + 1))}
                                                         />
-                                                    </TableCell>
-                                                    <TableCell className="min-w-[220px]">
-                                                        <div className="flex flex-col gap-2">
-                                                            <Textarea
-                                                                value={record.description}
-                                                                onChange={(e) => updateLineItem(record.key, "description", e.target.value)}
-                                                                placeholder={t("invoiceCreate.descriptionPlaceholder")}
-                                                                rows={2}
-                                                            />
-                                                            <details>
-                                                                <summary className="cursor-pointer text-sm">{t("einvoice.gtin")}</summary>
-                                                                <Input aria-label={t("einvoice.gtin")} maxLength={14} value={record.gtin || ""}
-                                                                    onChange={(e) => updateLineItem(record.key, "gtin", e.target.value)} placeholder={t("einvoice.gtinHelp")} />
-                                                            </details>
-                                                            <div className="flex gap-2">
-                                                                <Input
-                                                                    value={record.service_summary}
-                                                                    onChange={(e) => updateLineItem(record.key, "service_summary", e.target.value)}
-                                                                    placeholder={t("invoiceCreate.serviceSummaryPlaceholder")}
-                                                                    className="min-w-0 flex-1"
-                                                                />
-                                                                <Button type="button" variant="outline" size="sm" className="shrink-0" disabled={generatingLineItemKey === record.key}
-                                                                    onClick={() => void handleGenerateLineItemDescription(record)}>
-                                                                    {generatingLineItemKey === record.key ? <Loader2 className="animate-spin" /> : <Bot />}
-                                                                    {t("invoiceCreate.ai")}
-                                                                </Button>
-                                                            </div>
-                                                        </div>
-                                                    </TableCell>
-                                                    <TableCell>
-                                                        <DecimalInput value={record.quantity} min={0}
-                                                            onChange={(val) => updateLineItem(record.key, "quantity", val || 0)} style={{ width: "100%" }} />
-                                                    </TableCell>
-                                                    <TableCell>
-                                                        <Select value={record.unit_of_measure} onValueChange={(val) => updateLineItem(record.key, "unit_of_measure", val)}>
-                                                            <SelectTrigger aria-label={t("invoiceDetail.unit")}><SelectValue /></SelectTrigger>
-                                                            <SelectContent>
-                                                                {unitOptions.map((u) => (
-                                                                    <SelectItem key={u} value={u}>{u}</SelectItem>
-                                                                ))}
-                                                            </SelectContent>
-                                                        </Select>
-                                                    </TableCell>
-                                                    <TableCell>
-                                                        <DecimalInput value={displayUnitPrice(record.price, record.tax_rate_percent, priceMode)} min={0} step={0.01} precision={2} addonAfter="€"
-                                                            onChange={(val) => updateLineItem(record.key, "price", storedUnitPrice(val || 0, record.tax_rate_percent, priceMode))} style={{ width: "100%" }} />
-                                                    </TableCell>
-                                                    <TableCell>
-                                                        <Select value={String(record.tax_rate_percent)} onValueChange={(val) => updateLineItem(record.key, "tax_rate_percent", Number(val))}>
-                                                            <SelectTrigger aria-label={t("invoiceCreate.vat")}><SelectValue /></SelectTrigger>
-                                                            <SelectContent>
-                                                                {VAT_RATE_OPTIONS.map((o) => (
-                                                                    <SelectItem key={String(o.value)} value={String(o.value)}>{o.label}</SelectItem>
-                                                                ))}
-                                                            </SelectContent>
-                                                        </Select>
-                                                    </TableCell>
-                                                    <TableCell>
-                                                        <DateRangePicker
-                                                            value={[record.service_date_start ? dayjs(record.service_date_start) : null, record.service_date_end ? dayjs(record.service_date_end) : null]}
-                                                            onChange={(range) => {
-                                                                const [start, end] = range ?? [null, null];
-                                                                updateLineItem(record.key, "service_date_start", start ? start.format("YYYY-MM-DD") : undefined);
-                                                                updateLineItem(record.key, "service_date_end", end ? end.format("YYYY-MM-DD") : undefined);
-                                                            }}
-                                                        />
-                                                    </TableCell>
-                                                    <TableCell className="text-right font-medium">{formatCurrency(priceMode === "gross"
-                                                        ? calculateLineItemTotals(record.quantity, record.price, record.tax_rate_percent, 0, "gross").displayTotal
-                                                        : record.quantity * record.price)}</TableCell>
-                                                    <TableCell>
-                                                        <div className="flex">
+                                                        <span className="text-sm font-medium text-muted-foreground">
+                                                            {t("invoiceCreate.positionNumber").replace("{number}", String(index + 1))}
+                                                        </span>
+                                                        <div className="ml-auto flex">
                                                             <Tooltip>
                                                                 <TooltipTrigger asChild>
                                                                     <Button type="button" variant="ghost" size="icon" onClick={() => duplicateLineItem(record.key)} aria-label={t("invoiceCreate.duplicateLineItem")}>
@@ -1115,13 +1195,121 @@ export default function InvoiceCreatePage() {
                                                                 <TooltipContent>{t("invoiceCreate.deleteLineItem")}</TooltipContent>
                                                             </Tooltip>
                                                         </div>
-                                                    </TableCell>
-                                                </TableRow>
-                                            ))
-                                        )}
-                                    </TableBody>
-                                </Table>
-                            </div>
+                                                    </div>
+
+                                                    <div className="mt-2 flex flex-col gap-1.5">
+                                                        <Label htmlFor={fieldId("description")} className="text-xs text-muted-foreground">{t("invoiceCreate.description")}</Label>
+                                                        <Textarea
+                                                            id={fieldId("description")}
+                                                            value={record.description}
+                                                            onChange={(e) => updateLineItem(record.key, "description", e.target.value)}
+                                                            placeholder={t("invoiceCreate.descriptionPlaceholder")}
+                                                            rows={2}
+                                                            aria-invalid={descriptionMissing || undefined}
+                                                            aria-describedby={descriptionMissing ? fieldId("description-error") : undefined}
+                                                        />
+                                                        {descriptionMissing && (
+                                                            <p id={fieldId("description-error")} className="text-sm text-destructive">{t("invoiceCreate.descriptionRequired")}</p>
+                                                        )}
+                                                    </div>
+
+                                                    <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.3fr)_minmax(0,1fr)_minmax(7rem,auto)]">
+                                                        <div className="flex min-w-0 flex-col gap-1.5">
+                                                            <Label htmlFor={fieldId("quantity")} className="text-xs text-muted-foreground">{t("invoiceCreate.quantity")}</Label>
+                                                            <DecimalInput id={fieldId("quantity")} value={record.quantity} min={0} invalid={quantityInvalid}
+                                                                onChange={(val) => updateLineItem(record.key, "quantity", val || 0)} />
+                                                        </div>
+                                                        <div className="flex min-w-0 flex-col gap-1.5">
+                                                            <Label htmlFor={fieldId("unit")} className="text-xs text-muted-foreground">{t("invoiceDetail.unit")}</Label>
+                                                            <Select value={record.unit_of_measure} onValueChange={(val) => updateLineItem(record.key, "unit_of_measure", val)}>
+                                                                <SelectTrigger id={fieldId("unit")} className="w-full"><SelectValue /></SelectTrigger>
+                                                                <SelectContent>
+                                                                    {(unitOptions.includes(record.unit_of_measure) ? unitOptions : [record.unit_of_measure, ...unitOptions]).map((u) => (
+                                                                        <SelectItem key={u} value={u}>{u}</SelectItem>
+                                                                    ))}
+                                                                </SelectContent>
+                                                            </Select>
+                                                        </div>
+                                                        <div className="flex min-w-0 flex-col gap-1.5">
+                                                            <Label htmlFor={fieldId("price")} className="text-xs text-muted-foreground">{priceMode === "gross" ? t("invoiceCreate.unitPriceGross") : t("invoiceCreate.unitPrice")}</Label>
+                                                            <DecimalInput id={fieldId("price")} value={displayUnitPrice(record.price, record.tax_rate_percent, priceMode)} min={0} step={0.01} precision={2} addonAfter="€"
+                                                                onChange={(val) => updateLineItem(record.key, "price", storedUnitPrice(val || 0, record.tax_rate_percent, priceMode))} />
+                                                        </div>
+                                                        <div className="flex min-w-0 flex-col gap-1.5">
+                                                            <Label htmlFor={fieldId("vat")} className="text-xs text-muted-foreground">{t("invoiceCreate.vat")}</Label>
+                                                            <Select value={String(record.tax_rate_percent)} onValueChange={(val) => updateLineItem(record.key, "tax_rate_percent", Number(val))}>
+                                                                <SelectTrigger id={fieldId("vat")} className="w-full"><SelectValue /></SelectTrigger>
+                                                                <SelectContent>
+                                                                    {VAT_RATE_OPTIONS.map((o) => (
+                                                                        <SelectItem key={String(o.value)} value={String(o.value)}>{o.label}</SelectItem>
+                                                                    ))}
+                                                                </SelectContent>
+                                                            </Select>
+                                                        </div>
+                                                        <div className="col-span-2 flex items-baseline justify-between gap-2 md:col-span-1 md:flex-col md:items-end md:justify-start md:gap-1.5">
+                                                            <span className="text-xs text-muted-foreground">{priceMode === "gross" ? t("invoiceCreate.lineTotalGross") : t("invoiceCreate.lineTotal")}</span>
+                                                            <span className="font-semibold tabular-nums md:flex md:h-9 md:items-center">{formatCurrency(priceMode === "gross"
+                                                                ? calculateLineItemTotals(record.quantity, record.price, record.tax_rate_percent, 0, "gross").displayTotal
+                                                                : record.quantity * record.price, language)}</span>
+                                                        </div>
+                                                    </div>
+                                                    {quantityInvalid && (
+                                                        <p className="mt-1.5 text-sm text-destructive">{t("invoiceCreate.quantityRequired")}</p>
+                                                    )}
+
+                                                    <button
+                                                        type="button"
+                                                        className="mt-3 inline-flex items-center gap-1 rounded-sm text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50"
+                                                        aria-expanded={detailsOpen}
+                                                        aria-controls={fieldId("details")}
+                                                        onClick={() => setOpenDetails((open) => ({ ...open, [record.key]: !detailsOpen }))}
+                                                    >
+                                                        <ChevronDown className={cn("size-4 transition-transform", detailsOpen && "rotate-180")} />
+                                                        {t("invoiceCreate.moreDetails")}
+                                                    </button>
+                                                    {detailsOpen && (
+                                                        <div id={fieldId("details")} className="mt-3 grid gap-3 sm:grid-cols-2">
+                                                            <div className="flex min-w-0 flex-col gap-1.5">
+                                                                <span className="text-xs text-muted-foreground">{t("invoiceCreate.itemServicePeriod")}</span>
+                                                                <DateRangePicker
+                                                                    value={[record.service_date_start ? dayjs(record.service_date_start) : null, record.service_date_end ? dayjs(record.service_date_end) : null]}
+                                                                    onChange={(range) => {
+                                                                        const [start, end] = range ?? [null, null];
+                                                                        updateLineItem(record.key, "service_date_start", start ? start.format("YYYY-MM-DD") : undefined);
+                                                                        updateLineItem(record.key, "service_date_end", end ? end.format("YYYY-MM-DD") : undefined);
+                                                                    }}
+                                                                />
+                                                            </div>
+                                                            <div className="flex min-w-0 flex-col gap-1.5">
+                                                                <Label htmlFor={fieldId("gtin")} className="text-xs text-muted-foreground">{t("einvoice.gtin")}</Label>
+                                                                <Input id={fieldId("gtin")} maxLength={14} inputMode="numeric" value={record.gtin || ""}
+                                                                    onChange={(e) => updateLineItem(record.key, "gtin", e.target.value)} placeholder={t("einvoice.gtinHelp")} />
+                                                            </div>
+                                                            <div className="flex min-w-0 flex-col gap-1.5 sm:col-span-2">
+                                                                <Label htmlFor={fieldId("summary")} className="text-xs text-muted-foreground">{t("invoiceCreate.aiDescriptionLabel")}</Label>
+                                                                <div className="flex gap-2">
+                                                                    <Input
+                                                                        id={fieldId("summary")}
+                                                                        value={record.service_summary}
+                                                                        onChange={(e) => updateLineItem(record.key, "service_summary", e.target.value)}
+                                                                        placeholder={t("invoiceCreate.serviceSummaryPlaceholder")}
+                                                                        className="min-w-0 flex-1"
+                                                                    />
+                                                                    <Button type="button" variant="outline" className="shrink-0" disabled={generatingLineItemKey === record.key}
+                                                                        onClick={() => void handleGenerateLineItemDescription(record)}>
+                                                                        {generatingLineItemKey === record.key ? <Loader2 className="animate-spin" /> : <Bot />}
+                                                                        {t("invoiceCreate.ai")}
+                                                                    </Button>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    )}
+                                                </li>
+                                            );
+                                        })}
+                                    </ul>
+                                </>
+                            )}
 
                             {selectedRowKeys.length > 0 && (
                                 <div className="flex flex-wrap items-center gap-2">
@@ -1327,19 +1515,27 @@ export default function InvoiceCreatePage() {
         }
     };
 
-    const canProceed = () => {
-        switch (currentStep) {
+    const stepIsValid = (step: number) => {
+        switch (step) {
             case 0:
                 return !!selectedClient;
             case 1:
-                return lineItems.length > 0;
-            case 2:
+                return lineItems.length > 0 && Object.keys(lineIssues).length === 0;
+            default:
                 // The invoice number is optional: left empty (or left at the
                 // auto-filled preview), the server assigns the next free one.
                 return true;
-            default:
-                return true;
         }
+    };
+
+    /** "Next" stays clickable; a failed check shows what is missing instead. */
+    const handleNext = () => {
+        if (!stepIsValid(currentStep)) {
+            setShowStepErrors(true);
+            return;
+        }
+        setShowStepErrors(false);
+        setCurrentStep(currentStep + 1);
     };
 
     if (loading) {
@@ -1368,6 +1564,24 @@ export default function InvoiceCreatePage() {
                 <HelpLink href="/hilfe/rechnungen-und-angebote" label="Hilfe zur Rechnungserstellung" />
             </div>
 
+            {pendingDraft && (
+                <div role="status" className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border bg-secondary px-4 py-3">
+                    <History className="size-5 shrink-0 text-muted-foreground" />
+                    <div className="min-w-0 flex-1 basis-56 text-sm">
+                        <p className="font-medium">{t("invoiceCreate.draftFoundTitle")}</p>
+                        <p className="text-muted-foreground">
+                            {t("invoiceCreate.draftFoundText")
+                                .replace("{time}", dayjs(pendingDraft.savedAt).format(language === "de" ? "DD.MM.YYYY, HH:mm" : "MMM D, YYYY, HH:mm"))
+                                .replace("{count}", String(pendingDraft.lineItems.length))}
+                        </p>
+                    </div>
+                    <div className="flex gap-2">
+                        <Button type="button" variant="outline" size="sm" onClick={discardStoredDraft}>{t("invoiceCreate.draftDiscard")}</Button>
+                        <Button type="button" size="sm" onClick={restoreStoredDraft}>{t("invoiceCreate.draftRestore")}</Button>
+                    </div>
+                </div>
+            )}
+
             <Steps
                 current={currentStep}
                 items={[
@@ -1388,7 +1602,7 @@ export default function InvoiceCreatePage() {
                             </span>
                             <span className="text-xs text-muted-foreground">{t("invoiceCreate.aiQuickDesc")}</span>
                         </div>
-                        <div className="flex w-full items-center gap-2">
+                        <div className="flex w-full flex-col gap-2 sm:flex-row sm:items-center">
                             <Input
                                 value={aiPrompt}
                                 onChange={(e) => setAiPrompt(e.target.value)}
@@ -1396,7 +1610,7 @@ export default function InvoiceCreatePage() {
                                     if (e.key === "Enter") void handleAiQuickFill();
                                 }}
                                 placeholder={t("invoiceCreate.aiQuickPlaceholder")}
-                                className="min-w-0 flex-1"
+                                className="min-w-0 sm:flex-1"
                             />
                             <Button type="button" disabled={parsingPrompt} onClick={() => void handleAiQuickFill()}>
                                 {parsingPrompt ? <Loader2 className="animate-spin" /> : <Bot />}
@@ -1563,17 +1777,17 @@ export default function InvoiceCreatePage() {
             {currentStep < 3 && (
                 <div className="flex justify-end gap-2">
                     {currentStep > 0 && (
-                        <Button type="button" variant="outline" onClick={() => setCurrentStep(currentStep - 1)}>
+                        <Button type="button" variant="outline" onClick={() => { setShowStepErrors(false); setCurrentStep(currentStep - 1); }}>
                             <ArrowLeft /> {t("invoiceCreate.backBtn")}
                         </Button>
                     )}
                     {currentStep < 2 && (
-                        <Button type="button" onClick={() => setCurrentStep(currentStep + 1)} disabled={!canProceed()}>
+                        <Button type="button" onClick={handleNext}>
                             {t("invoiceCreate.nextBtn")} <ArrowRight />
                         </Button>
                     )}
                     {currentStep === 2 && (
-                        <Button type="button" onClick={() => void handleCreateInvoice()} disabled={saving || !canProceed()}>
+                        <Button type="button" onClick={() => void handleCreateInvoice()} disabled={saving}>
                             {saving ? <Loader2 className="animate-spin" /> : <Check />}
                             {editId ? t("invoiceEdit.saveBtn") : t("invoiceCreate.createBtn")}
                         </Button>
