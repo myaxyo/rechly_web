@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import DecimalInput from "@/components/DecimalInput";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import {
     Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle,
@@ -110,17 +110,19 @@ export default function DunningCard({ invoice, company }: DunningCardProps) {
             <CardHeader>
                 <CardTitle>Mahnwesen</CardTitle>
                 {maxLevel < 3 && isOverdue && (
-                    <Button
-                        type="button"
-                        size="sm"
-                        onClick={() => {
-                            setFee(nextLevel === 1 ? 0 : nextLevel === 2 ? 5 : 10);
-                            setModalOpen(true);
-                        }}
-                    >
-                        <Mail />
-                        {LEVEL_LABELS[nextLevel]} erstellen
-                    </Button>
+                    <CardAction className="max-sm:col-start-1 max-sm:row-span-1 max-sm:row-start-2 max-sm:justify-self-start">
+                        <Button
+                            type="button"
+                            size="sm"
+                            onClick={() => {
+                                setFee(nextLevel === 1 ? 0 : nextLevel === 2 ? 5 : 10);
+                                setModalOpen(true);
+                            }}
+                        >
+                            <Mail />
+                            {LEVEL_LABELS[nextLevel]} erstellen
+                        </Button>
+                    </CardAction>
                 )}
             </CardHeader>
             <CardContent>

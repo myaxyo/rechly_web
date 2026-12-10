@@ -6,7 +6,7 @@ import {
     ArrowRight, CalendarDays, CircleAlert, CircleCheck, Clock, FileText, FolderKanban, Plus,
     Settings, ShoppingBag, Tags, TrendingUp, Users, Wallet,
 } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -390,9 +390,11 @@ export default function DashboardPage() {
                 <Card className="dashboard-panel">
                     <CardHeader className="dashboard-panel-head">
                         <CardTitle className="flex items-center gap-2"><CalendarDays className="size-4" /> {l("Termine & Online-Buchungen", "Appointments & Online Booking")}</CardTitle>
-                        <Button type="button" variant="link" className="h-auto p-0" onClick={() => router.push("/dashboard/calendar")}>
-                            {l("Zum Kalender", "Open Calendar")} <ArrowRight />
-                        </Button>
+                        <CardAction className="self-center">
+                            <Button type="button" variant="link" className="h-auto p-0" onClick={() => router.push("/dashboard/calendar")}>
+                                {l("Zum Kalender", "Open Calendar")} <ArrowRight />
+                            </Button>
+                        </CardAction>
                     </CardHeader>
                     <CardContent>
                     <div className="dashboard-forecast-values" style={{ marginBottom: 12 }}>
@@ -428,9 +430,11 @@ export default function DashboardPage() {
                 <Card className="dashboard-panel">
                     <CardHeader className="dashboard-panel-head">
                         <CardTitle className="flex items-center gap-2"><FolderKanban className="size-4" /> {l("Projekte, Aufgaben & Zeiten", "Projects, Tasks & Time")}</CardTitle>
-                        <Button type="button" variant="link" className="h-auto p-0" onClick={() => router.push("/dashboard/workspace")}>
-                            {l("Zum Arbeitsbereich", "Open Projects")} <ArrowRight />
-                        </Button>
+                        <CardAction className="self-center">
+                            <Button type="button" variant="link" className="h-auto p-0" onClick={() => router.push("/dashboard/workspace")}>
+                                {l("Zum Arbeitsbereich", "Open Projects")} <ArrowRight />
+                            </Button>
+                        </CardAction>
                     </CardHeader>
                     <CardContent>
                     <div className="dashboard-forecast-values" style={{ marginBottom: 12 }}>
@@ -466,9 +470,11 @@ export default function DashboardPage() {
                 <Card className="dashboard-panel dashboard-recent-panel">
                     <CardHeader className="dashboard-panel-head">
                         <CardTitle>{t("dashboard.recentInvoices")}</CardTitle>
-                        <Button type="button" variant="link" className="h-auto p-0" onClick={() => router.push("/dashboard/invoices")}>
-                            {t("dashboard.showAll")} <ArrowRight />
-                        </Button>
+                        <CardAction className="self-center">
+                            <Button type="button" variant="link" className="h-auto p-0" onClick={() => router.push("/dashboard/invoices")}>
+                                {t("dashboard.showAll")} <ArrowRight />
+                            </Button>
+                        </CardAction>
                     </CardHeader>
                     <CardContent>
                     {recentInvoices.length === 0 ? (

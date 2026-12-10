@@ -28,7 +28,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -1155,10 +1155,12 @@ export default function InvoiceCreatePage() {
                     <Card>
                         <CardHeader>
                             <CardTitle>{t("invoiceCreate.invoiceDetails")}</CardTitle>
-                            <Button type="button" variant="outline" size="sm" onClick={() => setTemplateModalOpen(true)}>
-                                <Save />
-                                {t("invoiceCreate.saveAsTemplate")}
-                            </Button>
+                            <CardAction>
+                                <Button type="button" variant="outline" size="sm" onClick={() => setTemplateModalOpen(true)}>
+                                    <Save />
+                                    {t("invoiceCreate.saveAsTemplate")}
+                                </Button>
+                            </CardAction>
                         </CardHeader>
                         <CardContent className="flex flex-col gap-4">
                             <div className="flex flex-col gap-1.5">
