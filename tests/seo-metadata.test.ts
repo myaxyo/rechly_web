@@ -190,3 +190,18 @@ describe("one search intent per URL (Dec 2026)", () => {
         }
     });
 });
+
+describe("no competitor prices on public pages", () => {
+    it("keeps third-party price figures out of comparison copy", () => {
+        for (const file of [
+            "src/app/features/FeaturesClient.tsx",
+            "src/app/desktop/page.tsx",
+            "src/app/lexoffice-alternative/page.tsx",
+            "src/app/sevdesk-alternative/page.tsx",
+            "src/components/landing/HomeLanding.tsx",
+            "src/components/auth/AuthShell.tsx",
+        ]) {
+            assert.ok(!/€\s*\/\s*Monat|€ im Monat|a month|\/month|Office-Abo/.test(readSource(file)), `${file} still mentions a competitor price`);
+        }
+    });
+});

@@ -26,6 +26,10 @@ services:
     - traefik.http.routers.appwrite_api_https.service=appwrite_api
     - traefik.http.routers.appwrite_api_https.tls=true
     - traefik.http.routers.appwrite_api_https.tls.certresolver=letsencrypt
+    # Keep the backend host out of search engines (API and console).
+    - traefik.http.middlewares.appwrite_noindex.headers.customresponseheaders.X-Robots-Tag=noindex, nofollow
+    - traefik.http.routers.appwrite_api_http.middlewares=appwrite_noindex
+    - traefik.http.routers.appwrite_api_https.middlewares=appwrite_noindex
     volumes:
     - appwrite-uploads:/storage/uploads:rw
     - appwrite-imports:/storage/imports:rw
@@ -165,6 +169,8 @@ services:
     - traefik.http.routers.appwrite_console_https.service=appwrite_console
     - traefik.http.routers.appwrite_console_https.tls=true
     - traefik.http.routers.appwrite_console_https.tls.certresolver=letsencrypt
+    - traefik.http.routers.appwrite_console_http.middlewares=appwrite_noindex
+    - traefik.http.routers.appwrite_console_https.middlewares=appwrite_noindex
     mem_limit: 128m
     cpus: '0.25'
   appwrite-realtime:

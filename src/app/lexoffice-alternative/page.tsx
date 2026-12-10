@@ -27,7 +27,7 @@ export default function LexofficeAlternativePage() {
             eyebrow="LEXOFFICE ALTERNATIVE · OHNE ABO & OPEN SOURCE"
             title="lexoffice Alternative kostenlos: Ohne Abo, Open Source & auch offline"
             intro="Sie suchen eine echte lexoffice Alternative ohne monatliches Abo? Rechly bietet Rechnungen, Angebote, XRechnung/ZUGFeRD, DATEV-Export und einen direkten Daten-Umzug aus Lexware Office – kostenlos, Open Source (AGPL-3.0) und wahlweise als 100 % Offline Desktop-App."
-            summary="Statt 8 bis 33 € im Monat oder starrer Funktionspakete erhalten Sie mit Rechly eine schlanke, offene Vollversion ohne Rechnungslimit – im Browser auf EU-Servern oder komplett lokal auf Windows und macOS."
+            summary="Mit Rechly erhalten Sie eine schlanke, offene Vollversion ohne Rechnungslimit – im Browser auf EU-Servern oder komplett lokal auf Windows und macOS."
             keywordPills={[
                 "lexoffice Alternative kostenlos",
                 "Lexware Office Alternative",
