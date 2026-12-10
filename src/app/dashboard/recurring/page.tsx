@@ -2,10 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2, Play, Plus, Trash2 } from "lucide-react";
+import { Loader2, Play, Plus, Repeat, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import dayjs from "dayjs";
 import { useLanguage } from "@/contexts/LanguageContext";
+import EmptyState from "@/components/dashboard/EmptyState";
 import { useRecurringStore } from "@/store/recurringStore";
 import { generateNextInvoice } from "@/lib/recurringService";
 import { formatCurrency } from "@/lib/currencyUtils";
@@ -85,8 +86,6 @@ export default function RecurringPage() {
     return (
         <TooltipProvider>
             <div className="flex flex-col gap-4">
-                <h2 className="text-xl font-semibold">{t("recurring.title")}</h2>
-
                 <div className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-3 sm:gap-4">
                     {stats.map((stat) => (
                         <Card key={stat.label}>
@@ -108,17 +107,19 @@ export default function RecurringPage() {
                 <Card>
                     <div className="overflow-x-auto">
                         <Table>
-                            <TableHeader>
-                                <TableRow>
-                                    <TableHead>{t("recurring.name")}</TableHead>
-                                    <TableHead>{t("recurring.client")}</TableHead>
-                                    <TableHead>{t("recurring.interval")}</TableHead>
-                                    <TableHead>{t("recurring.nextDue")}</TableHead>
-                                    <TableHead className="text-right">{t("recurring.amount")}</TableHead>
-                                    <TableHead>{t("recurring.active")}</TableHead>
-                                    <TableHead className="text-right"><span className="sr-only">Actions</span></TableHead>
-                                </TableRow>
-                            </TableHeader>
+                            {templates.length > 0 && (
+                                <TableHeader>
+                                    <TableRow>
+                                        <TableHead>{t("recurring.name")}</TableHead>
+                                        <TableHead>{t("recurring.client")}</TableHead>
+                                        <TableHead>{t("recurring.interval")}</TableHead>
+                                        <TableHead>{t("recurring.nextDue")}</TableHead>
+                                        <TableHead className="text-right">{t("recurring.amount")}</TableHead>
+                                        <TableHead>{t("recurring.active")}</TableHead>
+                                        <TableHead className="text-right"><span className="sr-only">Actions</span></TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                            )}
                             <TableBody>
                                 {loading && templates.length === 0 ? (
                                     <TableRow>
@@ -129,8 +130,13 @@ export default function RecurringPage() {
                                     </TableRow>
                                 ) : templates.length === 0 ? (
                                     <TableRow>
-                                        <TableCell colSpan={7} className="py-10 text-center text-muted-foreground">
-                                            {t("recurring.title")}
+                                        <TableCell colSpan={7} className="p-0">
+                                            <EmptyState icon={Repeat} title={t("recurring.emptyTitle")} text={t("recurring.emptyText")}>
+                                                <Button type="button" onClick={() => router.push("/dashboard/recurring/create")}>
+                                                    <Plus />
+                                                    {t("recurring.new")}
+                                                </Button>
+                                            </EmptyState>
                                         </TableCell>
                                     </TableRow>
                                 ) : (

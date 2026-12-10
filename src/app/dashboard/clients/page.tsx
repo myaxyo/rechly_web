@@ -3,14 +3,12 @@ import HelpLink from "@/components/dashboard/HelpLink";
 import { EInvoiceFieldsControlled } from "@/components/dashboard/EInvoiceFields";
 
 import { useEffect, useState } from "react";
-import {
-    Bot, CalendarDays, Copy, EllipsisVertical, FileText, FolderKanban, Loader2, Mail,
-    Pencil, Plus, Search, ArrowLeftRight, Trash2,
-} from "lucide-react";
+import { ArrowLeftRight, Bot, CalendarDays, Copy, EllipsisVertical, FileText, FolderKanban, Loader2, Mail, Pencil, Plus, Search, SearchX, Trash2, Users } from "lucide-react";
 import { toast } from "sonner";
 import Link from "next/link";
 import { useClientStore } from "@/store";
 import { useLanguage } from "@/contexts/LanguageContext";
+import EmptyState from "@/components/dashboard/EmptyState";
 import { getAllInvoices } from "@/lib/invoiceService";
 import { splitVatId } from "@/lib/validation";
 import { getCompanyInfo } from "@/lib/companyService";
@@ -401,10 +399,7 @@ export default function ClientsPage() {
     return (
         <TooltipProvider>
         <div className="flex flex-col gap-4">
-            <div>
-                <h2 className="text-xl font-semibold">{t("clients.title")}</h2>
-                <HelpLink href="/hilfe/erste-schritte#kunde" label="Kunden und Lieferadressen anlegen" />
-            </div>
+            <div><HelpLink href="/hilfe/erste-schritte#kunde" label="Kunden und Lieferadressen anlegen" /></div>
 
             {/* Toolbar */}
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
@@ -436,17 +431,19 @@ export default function ClientsPage() {
             <Card>
                 <div className="overflow-x-auto">
                     <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead>{t("clients.name")}</TableHead>
-                                <TableHead className="hidden md:table-cell">{t("clients.contactPerson")}</TableHead>
-                                <TableHead className="hidden sm:table-cell">{t("clients.city")}</TableHead>
-                                <TableHead className="hidden lg:table-cell">{t("clients.email")}</TableHead>
-                                <TableHead className="hidden xl:table-cell">{t("clients.phone")}</TableHead>
-                                <TableHead className="hidden md:table-cell">{l("Aktivitäten", "Activity")}</TableHead>
-                                <TableHead>{t("clients.actions")}</TableHead>
-                            </TableRow>
-                        </TableHeader>
+                        {filteredSorted.length > 0 && (
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>{t("clients.name")}</TableHead>
+                                    <TableHead className="hidden md:table-cell">{t("clients.contactPerson")}</TableHead>
+                                    <TableHead className="hidden sm:table-cell">{t("clients.city")}</TableHead>
+                                    <TableHead className="hidden lg:table-cell">{t("clients.email")}</TableHead>
+                                    <TableHead className="hidden xl:table-cell">{t("clients.phone")}</TableHead>
+                                    <TableHead className="hidden md:table-cell">{l("Aktivitäten", "Activity")}</TableHead>
+                                    <TableHead>{t("clients.actions")}</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                        )}
                         <TableBody>
                             {loading && pageClients.length === 0 ? (
                                 <TableRow>
@@ -456,8 +453,19 @@ export default function ClientsPage() {
                                 </TableRow>
                             ) : pageClients.length === 0 ? (
                                 <TableRow>
-                                    <TableCell colSpan={7} className="py-10 text-center text-muted-foreground">
-                                        {t("clients.title")}
+                                    <TableCell colSpan={7} className="p-0">
+                                        {clients.length === 0 ? (
+                                            <EmptyState icon={Users} title={t("clients.emptyTitle")} text={t("clients.emptyText")}>
+                                                <Button type="button" onClick={openCreateModal}>
+                                                    <Plus />
+                                                    {t("clients.new")}
+                                                </Button>
+                                            </EmptyState>
+                                        ) : (
+                                            <EmptyState icon={SearchX} title={t("empty.noMatches")}>
+                                                <Button type="button" variant="outline" onClick={() => { setSearchText(""); setPage(1); }}>{t("empty.resetSearch")}</Button>
+                                            </EmptyState>
+                                        )}
                                     </TableCell>
                                 </TableRow>
                             ) : (
@@ -533,6 +541,7 @@ export default function ClientsPage() {
                         </TableBody>
                     </Table>
                 </div>
+                {filteredSorted.length > 0 && (
                 <div className="flex items-center justify-between border-t border-border px-4 py-3">
                     <p className="text-sm text-muted-foreground">
                         {filteredSorted.length === 0
@@ -548,6 +557,7 @@ export default function ClientsPage() {
                         <Button type="button" variant="outline" size="sm" disabled={safePage >= pageCount} onClick={() => setPage((pg) => Math.min(pageCount, pg + 1))}>›</Button>
                     </div>
                 </div>
+                )}
             </Card>
 
             {/* Create/Edit Dialog */}

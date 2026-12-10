@@ -2,7 +2,7 @@
 import HelpLink from "@/components/dashboard/HelpLink";
 
 import { useEffect, useState } from "react";
-import { Ban, Import, Link2, Loader2, Zap } from "lucide-react";
+import { Ban, Import, Landmark, Link2, Loader2, Zap } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/contexts/LanguageContext";
+import EmptyState from "@/components/dashboard/EmptyState";
 import { useBankStore } from "@/store/bankStore";
 import { useInvoiceStore } from "@/store/invoiceStore";
 import { importBankTransactions } from "@/lib/bankService";
@@ -169,15 +170,17 @@ export default function BankPage() {
     const renderTable = (rows: BankTransaction[]) => (
         <div className="overflow-x-auto">
             <Table>
-                <TableHeader>
-                    <TableRow>
-                        <TableHead className="w-[110px]">{t("bank.date")}</TableHead>
-                        <TableHead className="w-[120px] text-right">{t("bank.amount")}</TableHead>
-                        <TableHead>{t("bank.description")}</TableHead>
-                        <TableHead className="w-[110px]">{t("bank.status")}</TableHead>
-                        <TableHead className="w-[100px] text-right"><span className="sr-only">Actions</span></TableHead>
-                    </TableRow>
-                </TableHeader>
+                {rows.length > 0 && (
+                    <TableHeader>
+                        <TableRow>
+                            <TableHead className="w-[110px]">{t("bank.date")}</TableHead>
+                            <TableHead className="w-[120px] text-right">{t("bank.amount")}</TableHead>
+                            <TableHead>{t("bank.description")}</TableHead>
+                            <TableHead className="w-[110px]">{t("bank.status")}</TableHead>
+                            <TableHead className="w-[100px] text-right"><span className="sr-only">Actions</span></TableHead>
+                        </TableRow>
+                    </TableHeader>
+                )}
                 <TableBody>
                     {loading && rows.length === 0 ? (
                         <TableRow>
@@ -187,7 +190,18 @@ export default function BankPage() {
                         </TableRow>
                     ) : rows.length === 0 ? (
                         <TableRow>
-                            <TableCell colSpan={5} className="py-8 text-center text-muted-foreground">—</TableCell>
+                            <TableCell colSpan={5} className="p-0">
+                                {transactions.length === 0 ? (
+                                    <EmptyState icon={Landmark} title={t("bank.emptyTitle")} text={t("bank.emptyText")}>
+                                        <Button type="button" onClick={() => setImportModalOpen(true)}>
+                                            <Import />
+                                            {t("bank.import")}
+                                        </Button>
+                                    </EmptyState>
+                                ) : (
+                                    <p className="py-8 text-center text-sm text-muted-foreground">{t("bank.emptyTab")}</p>
+                                )}
+                            </TableCell>
                         </TableRow>
                     ) : (
                         rows.slice(0, 20).map((r) => (
@@ -268,10 +282,7 @@ export default function BankPage() {
     return (
         <TooltipProvider>
         <div className="flex flex-col gap-4">
-            <div>
-                <h2 className="text-xl font-semibold">{t("bank.title")}</h2>
-                <HelpLink href="/hilfe/ausgaben-und-bank#kontoauszug" label="Hilfe zum CSV-Import und Abgleich" />
-            </div>
+            <div><HelpLink href="/hilfe/ausgaben-und-bank#kontoauszug" label="Hilfe zum CSV-Import und Abgleich" /></div>
 
             <div className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-3 sm:gap-4">
                 {stats.map((stat) => (
@@ -298,7 +309,7 @@ export default function BankPage() {
             <Card>
                 <CardContent>
                     <Tabs defaultValue="unmatched">
-                        <TabsList>
+                        <TabsList className="h-auto! max-w-full flex-wrap justify-start *:flex-none">
                             <TabsTrigger value="unmatched">{t("bank.unmatched")} ({unmatchedCount})</TabsTrigger>
                             <TabsTrigger value="matched">{t("bank.matched")} ({matchedCount})</TabsTrigger>
                             <TabsTrigger value="ignored">{t("bank.ignored")}</TabsTrigger>

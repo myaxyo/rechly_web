@@ -2,11 +2,10 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import {
-    ArrowLeftRight, Check, EllipsisVertical, Eye, Loader2, Plus, Search, Send, Trash2, X,
-} from "lucide-react";
+import { ArrowLeftRight, Check, EllipsisVertical, Eye, Loader2, Plus, Search, SearchX, Send, Tags, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { useLanguage } from "@/contexts/LanguageContext";
+import EmptyState from "@/components/dashboard/EmptyState";
 import { useOfferStore } from "@/store/offerStore";
 import { formatCurrency } from "@/lib/currencyUtils";
 import { convertOfferToInvoice } from "@/lib/offerService";
@@ -122,8 +121,6 @@ export default function OffersPage() {
 
     return (
         <div className="flex flex-col gap-4">
-            <h2 className="text-xl font-semibold">{t("offers.title")}</h2>
-
             <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
                 {stats.map((stat) => (
                     <Card key={stat.label}>
@@ -157,17 +154,19 @@ export default function OffersPage() {
             <Card>
                 <div className="overflow-x-auto">
                     <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead>{t("offers.number")}</TableHead>
-                                <TableHead>{t("offers.client")}</TableHead>
-                                <TableHead>{t("offers.date")}</TableHead>
-                                <TableHead>{t("offers.validUntil")}</TableHead>
-                                <TableHead className="text-right">{t("offers.amount")}</TableHead>
-                                <TableHead>{t("offers.status")}</TableHead>
-                                <TableHead className="text-right">{t("offers.actions")}</TableHead>
-                            </TableRow>
-                        </TableHeader>
+                        {filtered.length > 0 && (
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>{t("offers.number")}</TableHead>
+                                    <TableHead>{t("offers.client")}</TableHead>
+                                    <TableHead>{t("offers.date")}</TableHead>
+                                    <TableHead>{t("offers.validUntil")}</TableHead>
+                                    <TableHead className="text-right">{t("offers.amount")}</TableHead>
+                                    <TableHead>{t("offers.status")}</TableHead>
+                                    <TableHead className="text-right">{t("offers.actions")}</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                        )}
                         <TableBody>
                             {loading && pageOffers.length === 0 ? (
                                 <TableRow>
@@ -177,8 +176,19 @@ export default function OffersPage() {
                                 </TableRow>
                             ) : pageOffers.length === 0 ? (
                                 <TableRow>
-                                    <TableCell colSpan={7} className="py-10 text-center text-muted-foreground">
-                                        {t("offers.title")}
+                                    <TableCell colSpan={7} className="p-0">
+                                        {offers.length === 0 ? (
+                                            <EmptyState icon={Tags} title={t("offers.emptyTitle")} text={t("offers.emptyText")}>
+                                                <Button type="button" onClick={() => router.push("/dashboard/offers/create")}>
+                                                    <Plus />
+                                                    {t("offers.new")}
+                                                </Button>
+                                            </EmptyState>
+                                        ) : (
+                                            <EmptyState icon={SearchX} title={t("empty.noMatches")}>
+                                                <Button type="button" variant="outline" onClick={() => { setSearch(""); setPage(1); }}>{t("empty.resetSearch")}</Button>
+                                            </EmptyState>
+                                        )}
                                     </TableCell>
                                 </TableRow>
                             ) : (
@@ -241,6 +251,7 @@ export default function OffersPage() {
                         </TableBody>
                     </Table>
                 </div>
+                {filtered.length > 0 && (
                 <div className="flex items-center justify-between border-t border-border px-4 py-3">
                     <p className="text-sm text-muted-foreground">
                         {filtered.length === 0
@@ -256,6 +267,7 @@ export default function OffersPage() {
                         <Button type="button" variant="outline" size="sm" disabled={safePage >= pageCount} onClick={() => setPage((p) => Math.min(pageCount, p + 1))}>›</Button>
                     </div>
                 </div>
+                )}
             </Card>
 
             <AlertDialog open={confirm !== null} onOpenChange={(open) => { if (!open) setConfirm(null); }}>

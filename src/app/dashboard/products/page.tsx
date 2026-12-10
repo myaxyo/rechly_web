@@ -3,9 +3,7 @@
 import DecimalInput from "@/components/DecimalInput";
 
 import { useEffect, useState } from "react";
-import {
-    CalendarDays, Download, Loader2, Pencil, Plus, Search, Trash2, Upload,
-} from "lucide-react";
+import { CalendarDays, Download, Loader2, Package, Pencil, Plus, Search, SearchX, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -35,6 +33,7 @@ import {
 import { Separator } from "@/components/ui/separator";
 import { useProductStore } from "@/store";
 import { useLanguage } from "@/contexts/LanguageContext";
+import EmptyState from "@/components/dashboard/EmptyState";
 import { formatCurrency } from "@/lib/currencyUtils";
 import { isTermineEnabled } from "@/lib/features";
 import { get as getTermine } from "@/lib/termine/client";
@@ -412,17 +411,19 @@ export default function ProductsPage() {
             <Card>
                 <div className="overflow-x-auto">
                     <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead>{t("products.name")}</TableHead>
-                                <TableHead className="hidden md:table-cell">{t("products.description")}</TableHead>
-                                <TableHead className="text-right">{t("products.price")}</TableHead>
-                                <TableHead className="hidden sm:table-cell">{t("products.vat")}</TableHead>
-                                <TableHead className="hidden lg:table-cell">{t("products.unit")}</TableHead>
-                                {isTermineEnabled() && <TableHead className="hidden md:table-cell">{language === "de" ? "Online-Buchung" : "Online Booking"}</TableHead>}
-                                <TableHead>{t("products.actions")}</TableHead>
-                            </TableRow>
-                        </TableHeader>
+                        {sortedProducts.length > 0 && (
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>{t("products.name")}</TableHead>
+                                    <TableHead className="hidden md:table-cell">{t("products.description")}</TableHead>
+                                    <TableHead className="text-right">{t("products.price")}</TableHead>
+                                    <TableHead className="hidden sm:table-cell">{t("products.vat")}</TableHead>
+                                    <TableHead className="hidden lg:table-cell">{t("products.unit")}</TableHead>
+                                    {isTermineEnabled() && <TableHead className="hidden md:table-cell">{language === "de" ? "Online-Buchung" : "Online Booking"}</TableHead>}
+                                    <TableHead>{t("products.actions")}</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                        )}
                         <TableBody>
                             {loading && pageProducts.length === 0 ? (
                                 <TableRow>
@@ -432,7 +433,20 @@ export default function ProductsPage() {
                                 </TableRow>
                             ) : pageProducts.length === 0 ? (
                                 <TableRow>
-                                    <TableCell colSpan={7} className="py-10 text-center text-muted-foreground">{t("products.title")}</TableCell>
+                                    <TableCell colSpan={7} className="p-0">
+                                        {products.length === 0 ? (
+                                            <EmptyState icon={Package} title={t("products.emptyTitle")} text={t("products.emptyText")}>
+                                                <Button type="button" onClick={openCreateModal}>
+                                                    <Plus />
+                                                    {t("products.new")}
+                                                </Button>
+                                            </EmptyState>
+                                        ) : (
+                                            <EmptyState icon={SearchX} title={t("empty.noMatches")}>
+                                                <Button type="button" variant="outline" onClick={() => { setSearchText(""); setPage(1); }}>{t("empty.resetSearch")}</Button>
+                                            </EmptyState>
+                                        )}
+                                    </TableCell>
                                 </TableRow>
                             ) : (
                                 pageProducts.map((record) => {
@@ -493,6 +507,7 @@ export default function ProductsPage() {
                         </TableBody>
                     </Table>
                 </div>
+                {sortedProducts.length > 0 && (
                 <div className="flex items-center justify-between border-t border-border px-4 py-3">
                     <p className="text-sm text-muted-foreground">
                         {sortedProducts.length === 0
@@ -508,6 +523,7 @@ export default function ProductsPage() {
                         <Button type="button" variant="outline" size="sm" disabled={safePage >= pageCount} onClick={() => setPage((pg) => Math.min(pageCount, pg + 1))}>›</Button>
                     </div>
                 </div>
+                )}
             </Card>
         </div>
     );
@@ -515,14 +531,6 @@ export default function ProductsPage() {
     return (
         <TooltipProvider>
         <div className="flex flex-col gap-4">
-            <h2 className="text-xl font-semibold">
-                {isTermineEnabled()
-                    ? language === "de"
-                        ? "Produkte & buchbare Leistungen"
-                        : "Products & Bookable Services"
-                    : t("products.title")}
-            </h2>
-
             {isTermineEnabled() ? (
                 <Tabs value={activeTab} onValueChange={setActiveTab}>
                     <TabsList className="h-auto! max-w-full flex-wrap justify-start *:flex-none">

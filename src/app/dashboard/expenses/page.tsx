@@ -5,7 +5,7 @@ import { VAT_RATE_OPTIONS } from "@/lib/vatDefaults";
 
 import { useEffect, useState, useCallback } from "react";
 import dayjs from "dayjs";
-import { Import, Loader2, Pencil, Plus, ScanLine, Trash2, Upload } from "lucide-react";
+import { Import, Loader2, Pencil, Plus, Receipt, ScanLine, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -27,6 +27,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { DatePicker } from "@/components/ui/date-picker";
 import { useLanguage } from "@/contexts/LanguageContext";
+import EmptyState from "@/components/dashboard/EmptyState";
 import { useExpenseStore } from "@/store/expenseStore";
 import { ocrExpenseReceipt, uploadExpenseReceipt } from "@/lib/expenseService";
 import { formatCurrency } from "@/lib/currencyUtils";
@@ -322,8 +323,6 @@ export default function ExpensesPage() {
 
     return (
         <div className="flex flex-col gap-4">
-            <h2 className="text-xl font-semibold">{t("expenses.title")}</h2>
-
             <div className="grid grid-cols-1 gap-3 min-[480px]:grid-cols-3 sm:gap-4">
                 {stats.map((stat) => (
                     <Card key={stat.label}>
@@ -349,17 +348,19 @@ export default function ExpensesPage() {
             <Card>
                 <div className="overflow-x-auto">
                     <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead>{t("expenses.date")}</TableHead>
-                                <TableHead>{t("expenses.vendor")}</TableHead>
-                                <TableHead>{t("expenses.description")}</TableHead>
-                                <TableHead>{t("expenses.category")}</TableHead>
-                                <TableHead className="text-right">{t("expenses.gross")}</TableHead>
-                                <TableHead className="text-right">{t("expenses.vat")}</TableHead>
-                                <TableHead className="text-right"><span className="sr-only">Actions</span></TableHead>
-                            </TableRow>
-                        </TableHeader>
+                        {sortedExpenses.length > 0 && (
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>{t("expenses.date")}</TableHead>
+                                    <TableHead>{t("expenses.vendor")}</TableHead>
+                                    <TableHead>{t("expenses.description")}</TableHead>
+                                    <TableHead>{t("expenses.category")}</TableHead>
+                                    <TableHead className="text-right">{t("expenses.gross")}</TableHead>
+                                    <TableHead className="text-right">{t("expenses.vat")}</TableHead>
+                                    <TableHead className="text-right"><span className="sr-only">Actions</span></TableHead>
+                                </TableRow>
+                            </TableHeader>
+                        )}
                         <TableBody>
                             {loading && pageExpenses.length === 0 ? (
                                 <TableRow>
@@ -369,8 +370,13 @@ export default function ExpensesPage() {
                                 </TableRow>
                             ) : pageExpenses.length === 0 ? (
                                 <TableRow>
-                                    <TableCell colSpan={7} className="py-10 text-center text-muted-foreground">
-                                        {t("expenses.title")}
+                                    <TableCell colSpan={7} className="p-0">
+                                        <EmptyState icon={Receipt} title={t("expenses.emptyTitle")} text={t("expenses.emptyText")}>
+                                            <Button type="button" onClick={openCreate}>
+                                                <Plus />
+                                                {t("expenses.new")}
+                                            </Button>
+                                        </EmptyState>
                                     </TableCell>
                                 </TableRow>
                             ) : (
