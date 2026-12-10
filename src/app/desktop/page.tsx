@@ -603,14 +603,14 @@ export default function DesktopSeoPage() {
                         </Link>
                         <Link href="/vorlagen" className={s.clusterLink}>
                             <p className={s.clusterLinkTitle}>
-                                16 Rechnungsvorlagen
+                                18 Rechnungsvorlagen
                                 <ArrowRight size={16} aria-hidden="true" />
                             </p>
                             <p>Muster für Handwerker, Gebäudereinigung, Kleinunternehmer, Bau (§ 13b) & Privat.</p>
                         </Link>
-                        <Link href="/rechnungsprogramm-kostenlos" className={s.clusterLink}>
+                        <Link href="/kostenlose-rechnungssoftware" className={s.clusterLink}>
                             <p className={s.clusterLinkTitle}>
-                                Ratgeber: Rechnungsprogramm kostenlos
+                                Ratgeber: Kostenlose Rechnungssoftware
                                 <ArrowRight size={16} aria-hidden="true" />
                             </p>
                             <p>Worauf Sie bei kostenloser Fakturierungssoftware in Deutschland achten müssen.</p>

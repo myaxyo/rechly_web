@@ -109,7 +109,7 @@ export default function RechnungsvorlagePage() {
             clusterLinks={[
                 {
                     href: "/vorlagen",
-                    title: "Alle 16 Rechnungsvorlagen",
+                    title: "Alle 18 Rechnungsvorlagen",
                     description:
                         "Direkter Zugriff auf alle kostenlosen Muster für Handwerk, Reinigung, Bau, IT & Heilberufe.",
                 },

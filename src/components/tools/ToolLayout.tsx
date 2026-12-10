@@ -45,6 +45,8 @@ export interface ToolLayoutProps {
     }>;
     faqs?: FaqItem[];
     relatedTools?: RelatedTool[];
+    /** Glossary entries and templates on the same topic */
+    relatedGuides?: Array<{ href: string; title: string; kind: string }>;
     rechlyCtaTitle?: string;
     rechlyCtaDescription?: string;
     rechlyCtaButtonText?: string;
@@ -60,6 +62,7 @@ export default function ToolLayout({
     guideSections = [],
     faqs = [],
     relatedTools = [],
+    relatedGuides = [],
     rechlyCtaTitle = "Rechnungen & E-Rechnungen professionell verwalten",
     rechlyCtaDescription = "Rechly ist die 100% kostenlose Open-Source Rechnungssoftware für Freelancer und kleine Unternehmen in Deutschland. XRechnung, ZUGFeRD, PDF-Export, Kunden- und Mahnwesen – alles in einem System.",
     rechlyCtaButtonText = "Kostenlos mit Rechly starten",
@@ -233,6 +236,22 @@ export default function ToolLayout({
                                     <summary>{faq.question}</summary>
                                     <p>{faq.answer}</p>
                                 </details>
+                            ))}
+                        </div>
+                    </section>
+                )}
+
+                {relatedGuides.length > 0 && (
+                    <section>
+                        <div className={s.sectionHead}>
+                            <h2>Passend dazu: Lexikon &amp; Vorlagen</h2>
+                        </div>
+                        <div className={s.related}>
+                            {relatedGuides.map((guide) => (
+                                <Link key={guide.href} href={guide.href} className={s.relatedCard}>
+                                    <span className={s.relatedBadge}>{guide.kind}</span>
+                                    <h3>{guide.title}</h3>
+                                </Link>
                             ))}
                         </div>
                     </section>
