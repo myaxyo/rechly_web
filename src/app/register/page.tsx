@@ -85,7 +85,7 @@ export default function RegisterPage() {
             title={l("Kostenloses Konto erstellen", "Create your free account")}
             subtitle={l(
                 "In zwei Minuten zur ersten Rechnung. Kein Abo, keine Kreditkarte, keine Limits.",
-                "Your first invoice in two minutes. No subscription, no credit card, no limits.",
+                "Your first invoice in two minutes. No subscription, no credit card.",
             )}
             footer={
                 <p className="mt-[22px] text-center text-sm text-[#5b6b82]">

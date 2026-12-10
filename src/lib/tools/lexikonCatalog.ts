@@ -474,7 +474,7 @@ export const LEXIKON_CATALOG: LexikonEntry[] = [
         ],
         sections: [
             {
-                heading: "So stornieren und korrigieren Sie eine Rechnung GoBD-konform in 2 Schritten",
+                heading: "So stornieren und korrigieren Sie eine Rechnung nachvollziehbar in 2 Schritten",
                 paragraphs: [
                     "Wenn eine Rechnung bereits an den Kunden verschickt oder verbucht wurde, gehen Sie wie folgt vor:",
                 ],
@@ -516,7 +516,7 @@ export const LEXIKON_CATALOG: LexikonEntry[] = [
             {
                 heading: "Kopiervorlagen: So geben Sie Leistungszeitraum & Lieferdatum richtig an",
                 paragraphs: [
-                    "Je nach Art Ihrer Leistung wählen Sie eine dieser finanzamtkonformen Formulierungen nach § 14 Abs. 4 Nr. 6 UStG i.V.m. § 31 Abs. 4 UStDV:",
+                    "Je nach Art Ihrer Leistung wählen Sie eine dieser gängigen Formulierungen nach § 14 Abs. 4 Nr. 6 UStG i.V.m. § 31 Abs. 4 UStDV:",
                 ],
                 bullets: [
                     "Taggenaue Lieferung / Abnahme: „Lieferdatum / Leistungsdatum: 24.10.2026“",
@@ -562,7 +562,7 @@ export const LEXIKON_CATALOG: LexikonEntry[] = [
         ],
         sections: [
             {
-                heading: "Kopiervorlagen: Zahlungsziel auf der Rechnung rechtssicher formulieren",
+                heading: "Kopiervorlagen: Zahlungsziel auf der Rechnung klar formulieren",
                 paragraphs: [
                     "Nutzen Sie auf Ihren Rechnungen ein konkretes Kalenderdatum statt einer bloßen Tagesfrist, um den Zahlungseingang spürbar zu beschleunigen:",
                 ],
@@ -576,7 +576,7 @@ export const LEXIKON_CATALOG: LexikonEntry[] = [
                 heading: "Warum 'Zahlbar innerhalb von 14 Tagen' rechtlich eine Falle sein kann",
                 paragraphs: [
                     "Nach der Rechtsprechung des Bundesgerichtshofs (BGH) reicht die bloße einseitige Angabe 'Zahlbar innerhalb von 14 Tagen ab Rechnungsdatum' auf einer Rechnung oft noch nicht für einen automatischen Verzug nach § 286 Abs. 2 Nr. 1 BGB aus, wenn diese Frist nicht bereits vorab im Vertrag oder in den AGB vereinbart wurde.",
-                    "Auf der sicheren Seite sind Sie, wenn Sie das Zahlungsziel bereits im Angebot/Vertrag verankern und bei Überschreitung sofort mit unserem kostenlosen Mahnungs-Generator eine rechtssichere Zahlungserinnerung versenden.",
+                    "Auf der sicheren Seite sind Sie, wenn Sie das Zahlungsziel bereits im Angebot/Vertrag verankern und bei Überschreitung sofort mit unserem kostenlosen Mahnungs-Generator eine Zahlungserinnerung versenden.",
                 ],
             },
         ],

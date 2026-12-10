@@ -404,15 +404,15 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
         id: "impressum-generator",
         slug: "impressum-generator",
         path: "/tools/impressum-generator",
-        title: "Impressum Generator (§ 5 DDG): Rechtssicheres Impressum & Pflichtangaben",
+        title: "Impressum-Generator (§ 5 DDG): Impressum mit den Pflichtangaben erstellen",
         shortTitle: "Impressum Generator (§ 5 DDG)",
         eyebrow: "DIGITALE-DIENSTE-GESETZ",
         category: "Recht & Vorlagen",
         description:
-            "Erstelle in 2 Minuten ein abmahnsicheres Impressum nach dem neuen Digitale-Dienste-Gesetz (§ 5 DDG, Nachfolger des TMG). Für Freelancer, Gewerbetreibende, GbR und GmbH. Sofort kopierbar als Text oder HTML.",
+            "Erstelle in 2 Minuten einen Impressum-Entwurf mit den Pflichtangaben nach dem Digitale-Dienste-Gesetz (§ 5 DDG, Nachfolger des TMG). Für Freelancer, Gewerbetreibende, GbR und GmbH. Sofort kopierbar als Text oder HTML.",
         metaTitle: "Impressum-Generator kostenlos – § 5 DDG Vorlage",
         metaDescription:
-            "Kostenloser Impressum Generator nach aktuellem Recht (§ 5 DDG statt § 5 TMG). Erstelle ein rechtssicheres Impressum für deine Website, Webshop und Social Media.",
+            "Kostenloser Impressum Generator nach aktuellem Recht (§ 5 DDG statt § 5 TMG). Erstelle einen Impressum-Entwurf für Website, Webshop und Social Media.",
         keywords: [
             "Impressum Generator",
             "Impressum erstellen kostenlos",
@@ -674,12 +674,12 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
         id: "kassenbuch-vorlage",
         slug: "kassenbuch-vorlage",
         path: "/tools/kassenbuch-vorlage",
-        title: "Kassenbuch & Eigenbeleg Generator (§ 160 AO): GoBD-konform erstellen",
+        title: "Kassenbuch & Eigenbeleg Generator: Vorlage ausfüllen und drucken",
         shortTitle: "Kassenbuch & Eigenbeleg",
         eyebrow: "GOBD & § 160 AO",
         category: "Recht & Vorlagen",
         description:
-            "Erstelle sofort einen steuerlich anerkannten Eigenbeleg (Ersatzbeleg nach § 160 AO) für verlorene Kassenbons, Parkgebühren oder Trinkgelder. GoBD-konform drucken oder als PDF archivieren.",
+            "Erstelle einen Eigenbeleg (Ersatzbeleg) für verlorene Kassenbons, Parkgebühren oder Trinkgelder. Drucken oder als PDF speichern. Ob das Finanzamt einen Eigenbeleg anerkennt, hängt vom Einzelfall ab.",
         metaTitle: "Eigenbeleg-Vorlage kostenlos – § 160 AO",
         metaDescription:
             "Kostenloser Eigenbeleg-Generator nach § 160 AO: Erstelle gültige Ersatzbelege bei verlorenen Kassenbons oder Automaten ohne Quittung.",
@@ -867,13 +867,13 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
         id: "mahnung-generator",
         slug: "mahnung-generator",
         path: "/tools/mahnung-generator",
-        title: "Mahnung & Zahlungserinnerung Generator: Rechtssichere Mahnschreiben nach § 286 BGB",
+        title: "Mahnung schreiben: Zahlungserinnerung, 1., 2. und letzte Mahnung als Vorlage (§ 286 BGB)",
         lastModified: "2026-11-28",
         shortTitle: "Mahnung Generator",
         eyebrow: "FORDERUNGSMANAGEMENT & VERZUG",
         category: "Recht & Vorlagen",
         description:
-            "Erstellen Sie rechtssichere Zahlungserinnerungen, 1. Mahnungen und letzte Mahnungen vor Inkasso nach DIN 5008. Mit automatischer Verzugszins- und 40 € Pauschalen-Berechnung (§ 288 BGB).",
+            "Erstellen Sie Zahlungserinnerungen, 1. Mahnungen und letzte Mahnungen vor Inkasso nach DIN 5008. Mit automatischer Verzugszins- und 40 € Pauschalen-Berechnung (§ 288 BGB).",
         metaTitle: "Mahnung schreiben: 1., 2. & 3. Mahnung Vorlage",
         metaDescription:
             "Mahnung schreiben mit Vorlage: Zahlungserinnerung sowie 1., 2. und 3. Mahnung mit Mustertexten, Verzugszinsen und 40-€-Pauschale als PDF.",
@@ -1164,7 +1164,7 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
         eyebrow: "DIN 5008 & § 14 USTG RECHNUNGSGENERATOR",
         category: "Tagesgeschäft & E-Rechnung",
         description:
-            "Schreiben Sie rechtssichere Rechnungen direkt im Browser – komplett kostenlos und ohne Anmeldung. Mit Live-Vorschau nach DIN 5008, integriertem SEPA-GiroCode QR-Code, 14 Branchen-Vorlagen (§ 19 UStG, § 13b Bau, § 35a Handwerk) und 1-Klick XRechnung 3.0 XML-Export.",
+            "Schreiben Sie Rechnungen mit den Pflichtangaben nach § 14 UStG direkt im Browser – komplett kostenlos und ohne Anmeldung. Mit Live-Vorschau nach DIN 5008, integriertem SEPA-GiroCode QR-Code, 16 Vorlagen (§ 19 UStG, § 13b Bau, § 35a Handwerk) und 1-Klick XRechnung 3.0 XML-Export.",
         metaTitle: "Rechnungsgenerator kostenlos: Online Rechnung (PDF/XML)",
         metaDescription:
             "Kostenloser Online-Rechnungsgenerator ohne Anmeldung: Rechnung nach § 14 UStG & DIN 5008 ausfüllen und sofort als PDF (mit GiroCode) oder XRechnung laden.",
@@ -1181,9 +1181,9 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
         icon: "FileTextOutlined",
         guideSections: [
             {
-                title: "Rechtssichere Rechnung schreiben nach § 14 UStG und DIN 5008",
+                title: "Rechnung schreiben mit Pflichtangaben nach § 14 UStG und DIN 5008",
                 content: [
-                    "Mit dem kostenlosen Rechly Rechnungsgenerator erstellen Sie in weniger als zwei Minuten eine finanzamtkonforme Rechnung – direkt im Browser, ohne Registrierung und ohne Wasserzeichen.",
+                    "Mit dem kostenlosen Rechly Rechnungsgenerator erstellen Sie in wenigen Minuten eine Rechnung mit den Pflichtangaben nach § 14 UStG – direkt im Browser, ohne Registrierung und ohne Wasserzeichen.",
                     "Der Generator prüft Ihre Eingaben in Echtzeit auf alle gesetzlichen Pflichtangaben gemäß § 14 Abs. 4 UStG und formatiert das Dokument automatisch im professionellen DIN-5008-Brieflayout inklusive klickbarem SEPA-GiroCode QR-Code für schnelles Bezahlen per Banking-App.",
                 ],
                 bullets: [
@@ -1440,13 +1440,13 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
         path: "/tools/stornorechnung-generator",
         title: "Stornorechnung & Rechnungskorrektur Generator (PDF)",
         shortTitle: "Stornorechnung erstellen",
-        eyebrow: "GOBD-KONFORME RECHNUNGSKORREKTUR NACH § 14 USTG",
+        eyebrow: "RECHNUNGSKORREKTUR NACH § 14 USTG",
         category: "Tagesgeschäft & E-Rechnung",
         description:
-            "Korrigieren oder stornieren Sie fehlerhafte Rechnungen GoBD-konform per Stornorechnung (Rechnungskorrektur) oder erstellen Sie eine Abrechnungsgutschrift nach § 14 Abs. 2 S. 2 UStG als druckfertiges PDF.",
+            "Korrigieren oder stornieren Sie fehlerhafte Rechnungen per Stornorechnung (Rechnungskorrektur) oder erstellen Sie eine Abrechnungsgutschrift nach § 14 Abs. 2 S. 2 UStG als druckfertiges PDF.",
         metaTitle: "Stornorechnung erstellen – PDF-Vorlage kostenlos",
         metaDescription:
-            "Fehlerhafte Rechnung GoBD-konform stornieren: Kostenloser Stornorechnung- & Rechnungskorrektur-Generator nach § 14 UStG sofort als PDF ohne Konto.",
+            "Fehlerhafte Rechnung nachvollziehbar stornieren: Kostenloser Stornorechnung- & Rechnungskorrektur-Generator nach § 14 UStG sofort als PDF ohne Konto.",
         keywords: [
             "Stornorechnung erstellen kostenlos",
             "Rechnungskorrektur Vorlage PDF",
@@ -1454,7 +1454,7 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
             "Rechnung stornieren Muster",
             "Unterschied Gutschrift Stornorechnung",
         ],
-        badge: "GoBD-konform",
+        badge: "§ 14 UStG",
         icon: "RollbackOutlined",
         guideSections: [
             {

@@ -211,7 +211,7 @@ export default function ToolsSection() {
                             borderRadius: 8 }}
                     >
                         <Link href="/vorlagen">
-                            14 Branchen-Rechnungsvorlagen
+                            16 Rechnungsvorlagen
                         </Link>
                     </Button>
                     <Button

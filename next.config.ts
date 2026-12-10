@@ -51,6 +51,16 @@ const nextConfig: NextConfig = {
                 headers: [{key:"Referrer-Policy",value:"no-referrer"},{key:"X-Robots-Tag",value:"noindex, nofollow, noarchive"},{key:"Cache-Control",value:"private, no-store"}],
             },
             {
+                // Generated social images are not pages; keep them out of the index.
+                source: "/:image(og|opengraph-image)",
+                headers: [
+                    {
+                        key: "X-Robots-Tag",
+                        value: "noindex",
+                    },
+                ],
+            },
+            {
                 source: "/dashboard/:path*",
                 headers: [
                     {

@@ -30,13 +30,13 @@ export default function AuthShell({
             ? [
                   "Rechnungen, Angebote & E-Rechnungen (XRechnung, ZUGFeRD)",
                   "Kunden, Projekte, Zeiterfassung & Terminbuchung inklusive",
-                  "Dauerhaft kostenlos — kein Abo, keine Rechnungs-Limits",
+                  "Kostenlos und Open Source — kein Abo",
                   "Open Source (AGPL-3.0): Code prüfen oder selbst hosten",
               ]
             : [
                   "Invoices, quotes & e-invoices (XRechnung, ZUGFeRD)",
                   "Clients, projects, time tracking & booking included",
-                  "Free forever — no subscription, no invoice limits",
+                  "Free and open source — no subscription",
                   "Open source (AGPL-3.0): audit the code or self-host",
               ];
 
@@ -105,7 +105,7 @@ export default function AuthShell({
 
                 <p className={s.panelFoot}>
                     {l("Statt 8–33 €/Monat bei anderen Anbietern: ", "Instead of €8–33/month elsewhere: ")}
-                    <strong>{l("bei Rechly 0 € — für immer.", "Rechly is €0 — forever.")}</strong>{" "}
+                    <strong>{l("Rechly ist kostenlos und Open Source.", "Rechly is free and open source.")}</strong>{" "}
                     <a href={repoUrl} target="_blank" rel="noopener noreferrer">
                         GitHub
                     </a>

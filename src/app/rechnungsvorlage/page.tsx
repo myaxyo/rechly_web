@@ -24,7 +24,7 @@ export default function RechnungsvorlagePage() {
             path={path}
             eyebrow="RECHNUNGSVORLAGE KOSTENLOS · DIN 5008 & § 14 USTG"
             title="Rechnungsvorlage kostenlos: Muster für jede Branche"
-            intro="Wer eine Rechnungsvorlage sucht, möchte ohne Umwege eine saubere, finanzamtkonforme Rechnung erstellen. Entscheidend ist, dass alle Pflichtangaben nach § 14 UStG (bzw. § 19 UStG für Kleinunternehmer) enthalten sind, damit das Finanzamt die Rechnung problemlos anerkennt."
+            intro="Wer eine Rechnungsvorlage sucht, möchte ohne Umwege eine saubere Rechnung erstellen. Entscheidend ist, dass alle Pflichtangaben nach § 14 UStG (bzw. § 19 UStG für Kleinunternehmer) enthalten sind."
             summary="Bei Rechly wählen Sie aus 14 spezialisierten Branchen-Vorlagen (Handwerk, Gebäudereinigung, Bau § 13b, Kleinunternehmer, Freiberufler & Privat) und füllen Ihre Rechnung direkt kostenlos im Browser aus – inklusive fehlerfreiem PDF- und XRechnung-Download."
             keywordPills={[
                 "Rechnungsvorlage kostenlos",
@@ -102,14 +102,14 @@ export default function RechnungsvorlagePage() {
                 },
                 {
                     question:
-                        "Ist eine Rechnungsvorlage automatisch rechtssicher?",
+                        "Reicht eine Rechnungsvorlage allein aus?",
                     answer: "Nein. Eine Vorlage kann nur die Struktur unterstützen. Ob deine konkreten Rechnungen inhaltlich vollständig und passend für deinen Fall sind, musst du fachlich prüfen.",
                 },
             ]}
             clusterLinks={[
                 {
                     href: "/vorlagen",
-                    title: "Alle 14 Branchen-Rechnungsvorlagen",
+                    title: "Alle 16 Rechnungsvorlagen",
                     description:
                         "Direkter Zugriff auf alle kostenlosen Muster für Handwerk, Reinigung, Bau, IT & Heilberufe.",
                 },

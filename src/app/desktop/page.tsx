@@ -109,16 +109,8 @@ export default function DesktopSeoPage() {
                 downloadUrl:
                     "https://github.com/myaxyo/rechly_desktop/releases/latest/download/Rechly-Desktop-Setup-win-x64.exe",
                 installUrl: `${siteUrl}${path}#download`,
-                softwareVersion: "2.4.0",
                 license: "https://www.gnu.org/licenses/agpl-3.0.html",
                 isAccessibleForFree: true,
-                offers: {
-                    "@type": "Offer",
-                    price: "0",
-                    priceCurrency: "EUR",
-                    availability: "https://schema.org/InStock",
-                    url: `${siteUrl}${path}#download`,
-                },
                 featureList: [
                     "100 % Offline-Betrieb mit lokaler Datenbank ohne Cloud-Zwang",
                     "Uneingeschränkte Vollversion ohne Abo und ohne Rechnungslimit",
@@ -225,7 +217,7 @@ export default function DesktopSeoPage() {
                     <p className={s.heroText}>
                         Schluss mit teuren Cloud-Abos, künstlichen Rechnungslimits und unflexiblen Word-Vorlagen: Mit{" "}
                         <strong>Rechly Desktop</strong> installieren Sie ein vollwertiges, deutsches{" "}
-                        <strong>Open-Source-Fakturierungsprogramm</strong> direkt auf Ihrem PC oder Mac. Alle Kundendaten, Angebote und Rechnungen bleiben zu 100 % lokal auf Ihrer Festplatte – ohne Registrierung, ohne Cloud-Zwang und dauerhaft kostenlos.
+                        <strong>Open-Source-Fakturierungsprogramm</strong> direkt auf Ihrem PC oder Mac. Alle Kundendaten, Angebote und Rechnungen bleiben zu 100 % lokal auf Ihrer Festplatte – ohne Registrierung, ohne Cloud-Zwang, kostenlos und Open Source.
                     </p>
 
                     <div className={s.heroMeta}>
@@ -252,7 +244,7 @@ export default function DesktopSeoPage() {
                     <div className={s.facts}>
                         <div>
                             <p className={s.factLabel}>Lizenz & Preis</p>
-                            <p className={s.factValue}>0 € Vollversion</p>
+                            <p className={s.factValue}>Kostenlose Vollversion</p>
                             <p className={s.factSub}>Open Source (AGPL-3.0)</p>
                         </div>
                         <div>
@@ -389,7 +381,7 @@ export default function DesktopSeoPage() {
                             <tbody>
                                 <tr>
                                     <th scope="row">Laufende Kosten (3 Jahre)</th>
-                                    <td className={s.rechlyCol}>0 € (dauerhaft kostenlos)</td>
+                                    <td className={s.rechlyCol}>Kostenlos und Open Source</td>
                                     <td>ca. 540 € bis 1.440 €</td>
                                     <td>0 € bis 297 € (Office-Abo)</td>
                                 </tr>
@@ -611,7 +603,7 @@ export default function DesktopSeoPage() {
                         </Link>
                         <Link href="/vorlagen" className={s.clusterLink}>
                             <p className={s.clusterLinkTitle}>
-                                14 Branchen-Rechnungsvorlagen
+                                16 Rechnungsvorlagen
                                 <ArrowRight size={16} aria-hidden="true" />
                             </p>
                             <p>Muster für Handwerker, Gebäudereinigung, Kleinunternehmer, Bau (§ 13b) & Privat.</p>

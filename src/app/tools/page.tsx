@@ -114,10 +114,7 @@ export default function ToolsHubPage() {
                     name: tool.title,
                     url: `${siteUrl}${tool.path}`,
                     applicationCategory: "BusinessApplication",
-                    offers: {
-                        "@type": "Offer",
-                        price: "0",
-                        priceCurrency: "EUR" } })) },
+                    isAccessibleForFree: true })) },
         ] };
 
     return (
@@ -135,7 +132,7 @@ export default function ToolsHubPage() {
                     <p className={s.lede}>
                         Vom Rechnungsgenerator bis zum Verzugszinsen-Rechner: alle Tools kostenlos,
                         ohne Login und direkt im Browser. Und wenn du mehr brauchst, wächst Rechly mit —
-                        Rechnungen, Kunden und Termine in einem Konto für 0 €.
+                        Rechnungen, Kunden und Termine in einem Konto, kostenlos und Open Source.
                     </p>
                     <div className={hub.search}>
                         <div className="relative">

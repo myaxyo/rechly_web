@@ -93,11 +93,6 @@ export default function ToolLayout({
                 operatingSystem: "Web Browser",
                 inLanguage: "de-DE",
                 isAccessibleForFree: true,
-                offers: {
-                    "@type": "Offer",
-                    price: "0",
-                    priceCurrency: "EUR",
-                },
                 description,
             },
             {

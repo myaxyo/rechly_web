@@ -197,7 +197,7 @@ export default async function VorlageDetailPage({ params }: VorlagePageProps) {
                             href="/vorlagen"
                             className="inline-flex items-center gap-2 px-4 py-3.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-semibold text-sm transition-colors"
                         >
-                            Alle 14 Branchen-Vorlagen
+                            Alle 16 Rechnungsvorlagen
                         </Link>
                     </div>
                 </header>

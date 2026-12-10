@@ -26,7 +26,7 @@ export default function KostenloseRechnungssoftwarePage() {
             path={path}
             eyebrow="KOSTENLOSE VOLLVERSION · OFFLINE & OPEN SOURCE"
             title="Kostenlose Rechnungssoftware: Echte Vollversion, Open Source & offline – ohne Abo"
-            intro="„Kostenlos“ bedeutet bei vielen Anbietern eine kurze Testphase oder ein hartes Rechnungslimit. Rechly ist eine dauerhaft kostenlose Vollversion (Open Source unter AGPL-3.0) – ohne Abo, ohne Limits, mit XRechnung/ZUGFeRD und als 100 % Offline Desktop-App für Windows und macOS."
+            intro="„Kostenlos“ bedeutet bei vielen Anbietern eine kurze Testphase oder ein hartes Rechnungslimit. Rechly ist eine kostenlose Vollversion (Open Source unter AGPL-3.0) – ohne Abo, mit XRechnung/ZUGFeRD und als 100 % Offline Desktop-App für Windows und macOS."
             summary="Sie erhalten alle Kernfunktionen für Freelancer und kleine Unternehmen ohne Ablaufdatum: Rechnungen, Angebote, wiederkehrende Rechnungen, E-Rechnung, Bankabgleich und DATEV-Export – im Browser oder lokal ohne Cloud."
             keywordPills={[
                 "Rechnungsprogramm kostenlos Vollversion",
@@ -85,7 +85,7 @@ export default function KostenloseRechnungssoftwarePage() {
                 {
                     question:
                         "Gibt es wirklich Rechnungssoftware als kostenlose Vollversion ohne Abo?",
-                    answer: "Ja. Während die meisten Gratis-Angebote Testphasen oder limitierte Freemium-Stufen sind, ist Rechly als Open-Source-Projekt (AGPL-3.0) dauerhaft kostenlos als Vollversion nutzbar – ohne Rechnungslimit und ohne Abo.",
+                    answer: "Ja. Während die meisten Gratis-Angebote Testphasen oder limitierte Freemium-Stufen sind, ist Rechly als Open-Source-Projekt (AGPL-3.0) kostenlos als Vollversion nutzbar – ohne Abo.",
                 },
                 {
                     question:

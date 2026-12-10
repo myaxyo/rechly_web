@@ -72,8 +72,8 @@ export default function Footer() {
                         <p className={s.tagline}>{t("footer.tagline")}</p>
                         <p className={s.claim}>
                             {l(
-                                "Dauerhaft kostenlos: Rechnungen, E-Rechnungen, Angebote & Terminbuchung — ohne Abo und ohne Limits.",
-                                "Free forever: invoices, e-invoices, quotes & booking — no subscription and no limits.",
+                                "Kostenlos und Open Source: Rechnungen, E-Rechnungen, Angebote & Terminbuchung — ohne Abo.",
+                                "Free and open source: invoices, e-invoices, quotes & booking — no subscription.",
                             )}
                         </p>
                         <Link href="/register" className={s.cta}>

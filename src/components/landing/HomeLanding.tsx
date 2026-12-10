@@ -106,12 +106,12 @@ export default function HomeLanding() {
                         <h1 id="home-title">
                             {l("Kostenlose Rechnungssoftware.", "Free invoicing software.")}
                             <br />
-                            <span>{l("Ohne Abo. Ohne Limits.", "No subscription. No limits.")}</span>
+                            <span>{l("Ohne Abo. Open Source.", "No subscription. Open source.")}</span>
                         </h1>
                         <p className={s.heroText}>
                             {l(
-                                "Rechnungen, Angebote und E-Rechnungen erstellen, Kunden verwalten und Termine online buchen lassen — dauerhaft kostenlos statt 8–33 € im Monat. Für Selbstständige und kleine Unternehmen.",
-                                "Create invoices, quotes and e-invoices, manage clients and take bookings online — free forever instead of €8–33 a month. For freelancers and small businesses.",
+                                "Rechnungen, Angebote und E-Rechnungen erstellen, Kunden verwalten und Termine online buchen lassen — kostenlos und Open Source. Für Selbstständige und kleine Unternehmen.",
+                                "Create invoices, quotes and e-invoices, manage clients and take bookings online — free and open source. For freelancers and small businesses.",
                             )}
                         </p>
                         <div className={s.actions}>
@@ -521,15 +521,15 @@ export default function HomeLanding() {
                                     title: l("Kostenlose Rechnungssoftware Vollversion", "Free full-version invoicing software"),
                                     text: l(
                                         "Ohne Abo, ohne Limit, Open Source und auch als Offline Desktop-App.",
-                                        "No subscription, no limits, open source and available as an offline desktop app.",
+                                        "No subscription, open source and available as an offline desktop app.",
                                     ),
                                 },
                                 {
                                     href: "/lexoffice-alternative",
                                     title: l("lexoffice Alternative ohne Abo", "lexoffice alternative without subscription"),
                                     text: l(
-                                        "Umzug aus Lexware Office in 2 Minuten – Open Source & 0 € dauerhaft.",
-                                        "Switch from Lexware Office in 2 minutes — open source and free forever.",
+                                        "Umzug aus Lexware Office in 2 Minuten – Open Source und kostenlos.",
+                                        "Switch from Lexware Office in 2 minutes — open source and free.",
                                     ),
                                 },
                                 {

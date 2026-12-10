@@ -164,7 +164,7 @@ export const VORLAGEN_CATALOG: InvoiceTemplateDefinition[] = [
         category: "Handwerk & Bau",
         badge: "0 % USt Reverse Charge",
         description:
-            "Rechtssichere Vorlage für Bauleistungen zwischen Bauunternehmen nach § 13b Abs. 2 Nr. 4 UStG: Netto-Abrechnung mit amtlichem Pflichthinweis zur Steuerschuldnerschaft des Leistungsempfängers.",
+            "Vorlage für Bauleistungen zwischen Bauunternehmen nach § 13b Abs. 2 Nr. 4 UStG: Netto-Abrechnung mit amtlichem Pflichthinweis zur Steuerschuldnerschaft des Leistungsempfängers.",
         metaTitle: "§ 13b UStG Rechnung Muster: Subunternehmer & Bau (PDF)",
         metaDescription:
             "Kostenlose § 13b UStG Rechnungsvorlage & Muster für Subunternehmer und Bauleistungen: Netto-Rechnung mit amtlichem Reverse-Charge-Pflichttext sofort als PDF.",
@@ -239,7 +239,7 @@ export const VORLAGEN_CATALOG: InvoiceTemplateDefinition[] = [
         category: "Freelancer & Kreativ",
         badge: "Reform 2025/2026",
         description:
-            "Kostenlose Rechnungsvorlage für Kleinunternehmer nach § 19 UStG: Ohne Mehrwertsteuer, mit rechtssicherem Pflichthinweis und angepassten Umsatzgrenzen (25.000 € / 100.000 €).",
+            "Kostenlose Rechnungsvorlage für Kleinunternehmer nach § 19 UStG: Ohne Mehrwertsteuer, mit Hinweis auf die Kleinunternehmerregelung und angepassten Umsatzgrenzen (25.000 € / 100.000 €).",
         metaTitle: "Kleinunternehmer Rechnungsvorlage & Muster (§ 19 UStG PDF)",
         metaDescription:
             "Kostenlose Kleinunternehmer Rechnungsvorlage & Muster nach § 19 UStG: Ohne MwSt., inklusive Pflichthinweis, sofort online ausfüllen & als PDF herunterladen.",
@@ -635,7 +635,7 @@ export const VORLAGEN_CATALOG: InvoiceTemplateDefinition[] = [
             "Rechnungsvorlage für Heilpraktiker, Physiotherapeuten, Psychotherapeuten, Osteopathen und Ärzte: Umsatzsteuerfreie Heilbehandlung nach § 4 Nr. 14 UStG korrekt ausweisen.",
         metaTitle: "Rechnungsvorlage Heilpraktiker & Physiotherapie (§ 4 Nr. 14)",
         metaDescription:
-            "Kostenlose Rechnungsvorlage für Heilpraktiker, Physiotherapie & Psychotherapie: Steuerfreie Heilbehandlung nach § 4 Nr. 14 UStG rechtssicher abrechnen.",
+            "Kostenlose Rechnungsvorlage für Heilpraktiker, Physiotherapie & Psychotherapie: Steuerfreie Heilbehandlung nach § 4 Nr. 14 UStG übersichtlich abrechnen.",
         keywords: [
             "Rechnungsvorlage Heilpraktiker",
             "Rechnungsvorlage Physiotherapie Privatpatient",
@@ -848,7 +848,7 @@ export const VORLAGEN_CATALOG: InvoiceTemplateDefinition[] = [
         category: "Spezialrechnungen",
         badge: "Ohne Umsatzsteuer",
         description:
-            "Kostenlose Vorlage für eine Privatrechnung ohne Gewerbe: Gebrauchtwagen, Technik, Möbel oder einmalige Nachbarschafts-/Gefälligkeitsleistung rechtssicher mit Gewährleistungsausschluss abrechnen.",
+            "Kostenlose Vorlage für eine Privatrechnung ohne Gewerbe: Gebrauchtwagen, Technik, Möbel oder einmalige Nachbarschafts-/Gefälligkeitsleistung mit Gewährleistungsausschluss abrechnen.",
         metaTitle: "Rechnung schreiben als Privatperson: Vorlage & Muster (PDF)",
         metaDescription:
             "Privatrechnung ohne Gewerbe kostenlos als PDF erstellen: Muster & Vorlage für Privatverkauf oder einmalige Leistung – ohne MwSt. mit Gewährleistungsausschluss.",
@@ -914,7 +914,7 @@ export const VORLAGEN_CATALOG: InvoiceTemplateDefinition[] = [
             "Rechnungsvorlage für Musiker, DJs, Bands, Schauspieler und bildende Künstler: Gagenabrechnung, Fahrtkosten, § 4 Nr. 20a UStG / 7 % / 19 % USt und Künstlersozialkasse.",
         metaTitle: "Rechnungsvorlage Musiker, DJ & Künstler: Gagen-Muster (PDF)",
         metaDescription:
-            "Kostenlose Rechnungsvorlage für Musiker, DJs, Bands & Künstler: Gagen, Technik-Pauschalen und Reisekosten rechtssicher abrechnen und als PDF herunterladen.",
+            "Kostenlose Rechnungsvorlage für Musiker, DJs, Bands & Künstler: Gagen, Technik-Pauschalen und Reisekosten übersichtlich abrechnen und als PDF herunterladen.",
         keywords: [
             "Rechnungsvorlage Musiker",
             "Rechnungsvorlage DJ",
@@ -1054,7 +1054,7 @@ export const VORLAGEN_CATALOG: InvoiceTemplateDefinition[] = [
         category: "Spezialrechnungen",
         badge: "1. / 2. Abschlag",
         description:
-            "Kostenlose Vorlage für eine Abschlagsrechnung (Anzahlung / Teilrechnung) nach § 632a BGB und § 16 VOB/B: Liquidität während laufender Projekte rechtssicher sichern.",
+            "Kostenlose Vorlage für eine Abschlagsrechnung (Anzahlung / Teilrechnung) nach § 632a BGB und § 16 VOB/B: Liquidität während laufender Projekte sichern.",
         metaTitle: "Abschlagsrechnung Vorlage & Muster kostenlos (§ 632a PDF)",
         metaDescription:
             "Abschlagsrechnung & Anzahlungsrechnung online erstellen: Vorlage nach § 632a BGB und VOB/B mit Umsatzsteuerausweis für Handwerk, Bau, Agenturen und IT-Projekte.",
@@ -1116,7 +1116,7 @@ export const VORLAGEN_CATALOG: InvoiceTemplateDefinition[] = [
         category: "Spezialrechnungen",
         badge: "Inkl. Abschlags-Abzug",
         description:
-            "Rechtssichere Schlussrechnung Vorlage nach § 14 Abs. 5 UStG: Gesamtleistung aufführen, erhaltene Abschlagszahlungen (Netto + USt) sauber abziehen und Restzahlung ausweisen.",
+            "Schlussrechnung Vorlage nach § 14 Abs. 5 UStG: Gesamtleistung aufführen, erhaltene Abschlagszahlungen (Netto + USt) sauber abziehen und Restzahlung ausweisen.",
         metaTitle: "Schlussrechnung Vorlage & Muster (mit Abschlags-Abzug PDF)",
         metaDescription:
             "Schlussrechnung nach § 14 Abs. 5 UStG und VOB/B online erstellen: Gesamtleistung abzüglich gezahlter Abschläge und Umsatzsteuer fehlerfrei berechnen.",

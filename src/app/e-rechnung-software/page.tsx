@@ -6,7 +6,7 @@ const path = "/e-rechnung-software";
 export const metadata = createPageMetadata({
     title: "E-Rechnung-Software: XRechnung & ZUGFeRD erstellen",
     description:
-        "Kostenlose E-Rechnung Software für Deutschland: XRechnung 3.0 & ZUGFeRD 2.3 (EN 16931) rechtskonform erstellen, prüfen und versenden. 100% kostenlos & ohne Abo!",
+        "Kostenlose E-Rechnung Software für Deutschland: XRechnung 3.0 & ZUGFeRD 2.3 (EN 16931) erstellen, ansehen und exportieren. Kostenlos, Open Source und ohne Abo.",
     path,
     type: "article",
     keywords: [
@@ -26,7 +26,7 @@ export default function ERechnungSoftwarePage() {
             path={path}
             eyebrow="E-RECHNUNG SOFTWARE"
             title="E-Rechnung Software kostenlos: XRechnung & ZUGFeRD nach EN 16931"
-            intro="Seit 2025 gilt in Deutschland die E-Rechnungspflicht im B2B-Geschäftsverkehr. Mit Rechly erstellst, prüfst und exportierst du rechtskonforme elektronische Rechnungen im XML-Format (XRechnung 3.0) und als hybrides PDF (ZUGFeRD 2.3) – dauerhaft kostenlos und ohne Abo."
+            intro="Seit 2025 gilt in Deutschland die E-Rechnungspflicht im B2B-Geschäftsverkehr. Mit Rechly erstellst, prüfst und exportierst du elektronische Rechnungen im XML-Format (XRechnung 3.0) und als hybrides PDF (ZUGFeRD 2.3) – kostenlos und Open Source."
             summary="Rechly deckt den kompletten E-Rechnungs-Lebenszyklus ab: Valide XML-Generierung nach EN 16931, Leitweg-ID-Prüfung für öffentliche Auftraggeber (B2G), Rechnungsprüfung mit integriertem Viewer und unkomplizierter PDF-Export."
             keywordPills={[
                 "E-Rechnung Software kostenlos",
@@ -71,7 +71,7 @@ export default function ERechnungSoftwarePage() {
             ]}
             faqs={[
                 {
-                    question: "Ist die E-Rechnung Funktion in Rechly wirklich dauerhaft kostenlos?",
+                    question: "Ist die E-Rechnung-Funktion in Rechly kostenlos?",
                     answer: "Ja. Als Open-Source-Software gibt es bei Rechly keine Rechnungsbegrenzung, keine Paywall und keine versteckten Gebühren für den XML-Export.",
                 },
                 {
