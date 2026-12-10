@@ -387,7 +387,7 @@ export const PLATFORM_GUIDES: HelpGuide[] = [
                 id: "welcher-bericht",
                 title: "1. Dashboard, Berichte und Steuerzahlen unterscheiden",
                 paragraphs: [
-                    "Die Startübersicht zeigt Arbeits- und Orientierungswerte: Rechnungsstatus, bezahlte und offene Beträge, neueste Rechnungen und Schnellaktionen. Je nach Datenbestand können zusätzlich Prognosen, KPI-Hinweise, Spätzahler-Risiken und Kundensegmente beziehungsweise Auffälligkeiten erscheinen. Diese Auswertungen helfen beim Priorisieren, sind aber keine geprüfte Buchführung.",
+                    "Die Startübersicht zeigt Arbeits- und Orientierungswerte: offene, überfällige und bezahlte Beträge, Entwürfe und die neuesten Rechnungen. Ab einigen Rechnungen können zusätzlich Prognosen, KPI-Hinweise, Spätzahler-Risiken und Kundensegmente beziehungsweise Auffälligkeiten erscheinen. Diese Auswertungen helfen beim Priorisieren, sind aber keine geprüfte Buchführung.",
                     "Unter Berichte & Controlling findest du die vorbereitenden Steuerauswertungen: Umsatzsteuervoranmeldung (UStVA) nach Quartal und eine vereinfachte Einnahmenüberschussrechnung (EÜR) nach Jahr. Wenn aktiviert, kommen Projektcontrolling und Terminbuchungs-Auswertungen hinzu.",
                 ],
                 links: [{ label: "Berichte & Controlling öffnen", href: "/dashboard/reports" }],
