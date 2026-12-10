@@ -3,11 +3,10 @@
 import { useEffect, useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import {
-    ArrowLeft, Bot, CheckCircle2, Clock, Copy, Download, FileDown, FileText, Loader2,
-    Mail, Pencil, Printer, QrCode, RotateCcw, Save, Trash2,
+    ArrowLeft, Bot, CheckCircle2, ChevronDown, Copy, Download, Ellipsis, FileDown, FileText, Link2, Link2Off,
+    Loader2, Mail, Pencil, Printer, QrCode, RefreshCw, RotateCcw, Save, Send, Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -18,7 +17,8 @@ import {
     Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
 import {
-    DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
+    DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuSub,
+    DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
     Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle,
@@ -28,7 +28,6 @@ import {
     AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { cn } from "@/lib/utils";
 import {
     getInvoiceById,
     updateInvoiceStatus,
@@ -37,6 +36,8 @@ import {
 import { createInvoiceTemplate } from "@/lib/invoiceTemplateService";
 import { getCompanyInfo } from "@/lib/companyService";
 import DunningCard from "@/components/DunningCard";
+import InvoiceStatusBadge from "@/components/dashboard/InvoiceStatusBadge";
+import { daysOverdue } from "@/lib/invoiceStatus";
 import { ComplianceReportCard } from "@/components/dashboard/ComplianceReportCard";
 import { runInvoiceAssistant } from "@/lib/aiService";
 import { displayUnitPrice, formatCurrency, normalizePriceMode } from "@/lib/currencyUtils";
@@ -54,20 +55,6 @@ export default function InvoiceDetailPage() {
     const params = useParams();
     const invoiceId = params.id as string;
     const { language, t } = useLanguage();
-
-    const statusConfig: Record<
-        string,
-        { badgeClass: string; label: string; icon: React.ReactNode }
-    > = {
-        draft: { badgeClass: "bg-secondary text-secondary-foreground", label: t("status.draft"), icon: <Pencil className="size-3" /> },
-        sent: { badgeClass: "bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300", label: t("status.sent"), icon: <Mail className="size-3" /> },
-        paid: { badgeClass: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300", label: t("status.paid"), icon: <CheckCircle2 className="size-3" /> },
-        cancelled: {
-            badgeClass: "bg-secondary text-secondary-foreground",
-            label: t("status.cancelled"),
-            icon: <Clock className="size-3" />,
-        },
-    };
 
     const [loading, setLoading] = useState(true);
     const [invoice, setInvoice] = useState<InvoiceWithDetails | null>(null);
@@ -372,7 +359,18 @@ export default function InvoiceDetailPage() {
         return null;
     }
 
-    const config = statusConfig[invoice.status] || statusConfig.draft;
+    const overdueDays = daysOverdue(invoice);
+    const openPdf = () => router.push(`/dashboard/invoices/${invoice.id}/pdf`);
+    const sendByEmail = () => {
+        if (invoice.client?.email) {
+            window.open(
+                `mailto:${invoice.client.email}?subject=${t("invoiceDetail.invoiceSubject")} ${invoice.invoice_number}`,
+                "_blank",
+            );
+        } else {
+            toast.warning(t("invoiceDetail.noEmail"));
+        }
+    };
     const clientAddress = invoice.client
         ? `${invoice.client.address_line1}\n${invoice.client.postal_code} ${invoice.client.city}`
         : "";
@@ -402,84 +400,123 @@ export default function InvoiceDetailPage() {
 
     return (
         <div className="flex flex-col gap-6">
-            {/* Header */}
-            <div className="flex flex-wrap items-center justify-between gap-4">
-                <div className="flex flex-wrap items-center gap-3">
-                    <Button type="button" variant="outline" onClick={() => router.push("/dashboard/invoices")}>
+            {/* Header: one main action for the current status, everything else in two menus */}
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+                <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+                    <Button type="button" variant="ghost" size="icon" aria-label={t("invoiceDetail.back")} onClick={() => router.push("/dashboard/invoices")}>
                         <ArrowLeft />
-                        {t("invoiceDetail.back")}
                     </Button>
                     <h2 className="text-xl font-semibold">{invoice.invoice_number}</h2>
-                    <Badge className={cn("gap-1", config.badgeClass)}>
-                        {config.icon}
-                        {config.label}
-                    </Badge>
+                    <InvoiceStatusBadge invoice={invoice} />
+                    {overdueDays > 0 && (
+                        <span className="text-sm font-medium text-destructive">
+                            {(overdueDays === 1 ? t("invoices.dayOverdue") : t("invoices.daysOverdue")).replace("{0}", String(overdueDays))}
+                        </span>
+                    )}
                 </div>
 
                 <div className="flex flex-wrap gap-2">
-                    <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                            <Button type="button" variant="outline">{t("invoiceDetail.changeStatus")}</Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                            <DropdownMenuItem onClick={() => void handleStatusChange("draft")}>{t("invoiceDetail.markDraft")}</DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => void handleStatusChange("sent")}>{t("invoiceDetail.markSent")}</DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => void handleStatusChange("paid")}>{t("invoiceDetail.markPaid")}</DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => void handleStatusChange("cancelled")}>{t("invoiceDetail.markCancelled")}</DropdownMenuItem>
-                        </DropdownMenuContent>
-                    </DropdownMenu>
                     {invoice.status === "draft" && (
-                        <Button type="button" variant="outline" onClick={() => router.push(`/dashboard/invoices/${invoice.id}/edit`)}>
-                            <Pencil />
-                            {t("invoices.edit")}
+                        <>
+                            <Button type="button" onClick={() => void handleStatusChange("sent")}>
+                                <Send />
+                                {t("invoices.markSent")}
+                            </Button>
+                            <Button type="button" variant="outline" onClick={() => router.push(`/dashboard/invoices/${invoice.id}/edit`)}>
+                                <Pencil />
+                                {t("invoices.edit")}
+                            </Button>
+                        </>
+                    )}
+                    {invoice.status === "sent" && (
+                        <Button type="button" onClick={() => void handleStatusChange("paid")}>
+                            <CheckCircle2 />
+                            {t("invoices.markPaid")}
                         </Button>
                     )}
-                    <Button type="button" onClick={() => router.push(`/dashboard/invoices/${invoice.id}/pdf`)}>
-                        <FileDown />
-                        PDF
-                    </Button>
-                    <Button type="button" variant="outline" disabled={downloadingFormat === "zugferd"}
-                        onClick={() => void handleDownloadEInvoice("zugferd")} title={t("erechnung.zugferdTooltip")}>
-                        {downloadingFormat === "zugferd" ? <Loader2 className="animate-spin" /> : <FileDown />}
-                        {t("erechnung.downloadZUGFeRDBtn")}
-                    </Button>
-                    <Button type="button" variant="outline" disabled={downloadingFormat === "xrechnung"}
-                        onClick={() => void handleDownloadEInvoice("xrechnung")} title={t("erechnung.xrechnungTooltip")}>
-                        {downloadingFormat === "xrechnung" ? <Loader2 className="animate-spin" /> : <FileText />}
-                        {t("erechnung.downloadXRechnungBtn")}
-                    </Button>
-                    <Button type="button" variant="outline"
-                        onClick={() => router.push(`/dashboard/invoices/create?duplicate=${invoice.id}`)}>
-                        <Copy />
-                        {t("invoiceDetail.duplicateInvoice")}
-                    </Button>
-                    {invoice.status !== "draft" && invoice.status !== "cancelled" && (
-                        invoice.share_token ? (
-                            <Button type="button" variant="outline" disabled={shareLoading} onClick={() => void handleRevokeShare()}>
-                                {shareLoading && <Loader2 className="animate-spin" />}
-                                {language === "de" ? "Link deaktivieren" : "Disable link"}
+
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button type="button" variant={invoice.status === "paid" || invoice.status === "cancelled" ? "default" : "outline"}>
+                                {downloadingFormat ? <Loader2 className="animate-spin" /> : <FileDown />}
+                                {t("invoiceDetail.documents")}
+                                <ChevronDown />
                             </Button>
-                        ) : (
-                            <Button type="button" variant="outline" disabled={shareLoading} onClick={() => void handleShareInvoice()}>
-                                {shareLoading && <Loader2 className="animate-spin" />}
-                                {language === "de" ? "Link teilen" : "Share link"}
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="w-60">
+                            <DropdownMenuItem onClick={openPdf}><FileDown />{t("invoiceDetail.viewPdf")}</DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => router.push(`/dashboard/invoices/${invoice.id}/pdf?print=true`)}>
+                                <Printer />{t("invoiceDetail.print")}
+                            </DropdownMenuItem>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem disabled={downloadingFormat === "zugferd"} title={t("erechnung.zugferdTooltip")}
+                                onClick={() => void handleDownloadEInvoice("zugferd")}>
+                                <FileDown />{t("erechnung.downloadZUGFeRDBtn")}
+                            </DropdownMenuItem>
+                            <DropdownMenuItem disabled={downloadingFormat === "xrechnung"} title={t("erechnung.xrechnungTooltip")}
+                                onClick={() => void handleDownloadEInvoice("xrechnung")}>
+                                <FileText />{t("erechnung.downloadXRechnungBtn")}
+                            </DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+
+                    <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                            <Button type="button" variant="outline" disabled={shareLoading || draftingReminder}>
+                                {shareLoading || draftingReminder ? <Loader2 className="animate-spin" /> : <Ellipsis />}
+                                {t("invoiceDetail.more")}
                             </Button>
-                        )
-                    )}
-                    <Button type="button" variant="outline"
-                        onClick={() => {
-                            setTemplateName(invoice.invoice_number);
-                            setTemplateModalOpen(true);
-                        }}>
-                        <Save />
-                        {t("invoiceDetail.saveAsTemplate")}
-                    </Button>
-                    <Button type="button" variant="destructive" onClick={handleDelete}>
-                        <Trash2 />
-                        {t("invoiceDetail.delete")}
-                    </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="w-64">
+                            <DropdownMenuItem onClick={sendByEmail}><Mail />{t("invoiceDetail.sendEmail")}</DropdownMenuItem>
+                            {invoice.status === "sent" && (
+                                <DropdownMenuItem onClick={() => void handleDraftReminder()}>
+                                    <Bot />{t("invoiceDetail.aiReminder")}
+                                </DropdownMenuItem>
+                            )}
+                            {invoice.status !== "draft" && invoice.status !== "cancelled" && (
+                                invoice.share_token ? (
+                                    <DropdownMenuItem onClick={() => void handleRevokeShare()}>
+                                        <Link2Off />{t("invoiceDetail.disableLink")}
+                                    </DropdownMenuItem>
+                                ) : (
+                                    <DropdownMenuItem onClick={() => void handleShareInvoice()}>
+                                        <Link2 />{t("invoiceDetail.shareLink")}
+                                    </DropdownMenuItem>
+                                )
+                            )}
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem onClick={() => router.push(`/dashboard/invoices/create?duplicate=${invoice.id}`)}>
+                                <Copy />{t("invoiceDetail.duplicateInvoice")}
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => { setTemplateName(invoice.invoice_number); setTemplateModalOpen(true); }}>
+                                <Save />{t("invoiceDetail.saveAsTemplate")}
+                            </DropdownMenuItem>
+                            {invoice.status !== "draft" && (
+                                <DropdownMenuItem onClick={() => setCorrectionModalOpen(true)}>
+                                    <RotateCcw />{t("invoiceDetail.cancelCorrection")}
+                                </DropdownMenuItem>
+                            )}
+                            <DropdownMenuSub>
+                                <DropdownMenuSubTrigger><RefreshCw />{t("invoiceDetail.changeStatus")}</DropdownMenuSubTrigger>
+                                <DropdownMenuSubContent>
+                                    <DropdownMenuItem disabled={invoice.status === "draft"} onClick={() => void handleStatusChange("draft")}>{t("invoiceDetail.markDraft")}</DropdownMenuItem>
+                                    <DropdownMenuItem disabled={invoice.status === "sent"} onClick={() => void handleStatusChange("sent")}>{t("invoiceDetail.markSent")}</DropdownMenuItem>
+                                    <DropdownMenuItem disabled={invoice.status === "paid"} onClick={() => void handleStatusChange("paid")}>{t("invoiceDetail.markPaid")}</DropdownMenuItem>
+                                    <DropdownMenuItem disabled={invoice.status === "cancelled"} onClick={() => void handleStatusChange("cancelled")}>{t("invoiceDetail.markCancelled")}</DropdownMenuItem>
+                                </DropdownMenuSubContent>
+                            </DropdownMenuSub>
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem variant="destructive" onClick={handleDelete}>
+                                <Trash2 />{t("invoiceDetail.delete")}
+                            </DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
                 </div>
             </div>
+
+            {/* Overdue invoices and their reminder history come first */}
+            <DunningCard invoice={invoice} company={company} />
 
             {/* Invoice Info */}
             <Card>
@@ -511,7 +548,32 @@ export default function InvoiceDetailPage() {
             <Card>
                 <CardHeader><CardTitle>{t("invoiceDetail.positions")}</CardTitle></CardHeader>
                 <CardContent className="flex flex-col gap-4">
-                    <div className="overflow-x-auto">
+                    {/* Phones: one block per position instead of a six-column table */}
+                    <ul className="flex flex-col divide-y divide-border md:hidden">
+                        {(invoice.items || []).length === 0 ? (
+                            <li className="py-6 text-center text-sm text-muted-foreground">{t("invoiceDetail.noPositions")}</li>
+                        ) : (
+                            (invoice.items || []).map((item) => (
+                                <li key={item.id} className="flex flex-col gap-1 py-3 first:pt-0">
+                                    <span className="flex items-start justify-between gap-3">
+                                        <span className="min-w-0 break-words">{item.description}</span>
+                                        <span className="shrink-0 font-medium tabular-nums">{formatCurrency(item.total)}</span>
+                                    </span>
+                                    <span className="text-xs text-muted-foreground">
+                                        {item.quantity} {item.unit_of_measure} × {formatCurrency(displayUnitPrice(item.price, item.tax_rate_percent, normalizePriceMode(invoice.price_mode)))}
+                                        {" · "}{t("invoiceDetail.vat")} {item.tax_rate_percent}%
+                                    </span>
+                                    {formatServicePeriod(item.service_date_start, item.service_date_end) && (
+                                        <span className="text-xs text-muted-foreground">
+                                            {t("invoiceDetail.servicePeriod")}: {formatServicePeriod(item.service_date_start, item.service_date_end)}
+                                        </span>
+                                    )}
+                                </li>
+                            ))
+                        )}
+                    </ul>
+
+                    <div className="hidden overflow-x-auto md:block">
                         <Table>
                             <TableHeader>
                                 <TableRow>
@@ -694,61 +756,6 @@ export default function InvoiceDetailPage() {
                 hasServicePeriod={Boolean(invoice.delivery_date || invoice.delivery_date_start || invoice.delivery_date_end)}
                 hasBuyerLeitwegOrVat={Boolean(invoice.client?.leitweg_id || invoice.client?.vat_id)}
             />
-
-            {/* Actions */}
-            <Card>
-                <CardHeader><CardTitle>{t("invoiceDetail.actions")}</CardTitle></CardHeader>
-                <CardContent>
-                    <div className="flex flex-wrap gap-2">
-                        <Button type="button" variant="outline" onClick={() => router.push(`/dashboard/invoices/${invoice.id}/pdf`)}>
-                            <FileDown />
-                            {t("invoiceDetail.viewPdf")}
-                        </Button>
-                        <Button type="button" variant="outline"
-                            onClick={() => router.push(`/dashboard/invoices/${invoice.id}/pdf?print=true`)}>
-                            <Printer />
-                            {t("invoiceDetail.print")}
-                        </Button>
-                        <Button type="button" variant="outline" disabled={downloadingFormat === "zugferd"}
-                            onClick={() => void handleDownloadEInvoice("zugferd")} title={t("erechnung.zugferdTooltip")}>
-                            {downloadingFormat === "zugferd" ? <Loader2 className="animate-spin" /> : <FileDown />}
-                            {t("erechnung.downloadZUGFeRDBtn")}
-                        </Button>
-                        <Button type="button" variant="outline" disabled={downloadingFormat === "xrechnung"}
-                            onClick={() => void handleDownloadEInvoice("xrechnung")} title={t("erechnung.xrechnungTooltip")}>
-                            {downloadingFormat === "xrechnung" ? <Loader2 className="animate-spin" /> : <FileText />}
-                            {t("erechnung.downloadXRechnungBtn")}
-                        </Button>
-                        <Button type="button" variant="outline" onClick={() => setCorrectionModalOpen(true)} disabled={invoice.status === "draft"}>
-                            <RotateCcw />
-                            {t("invoiceDetail.cancelCorrection")}
-                        </Button>
-                        <Button type="button" variant="outline" disabled={draftingReminder} onClick={() => void handleDraftReminder()}>
-                            {draftingReminder ? <Loader2 className="animate-spin" /> : <Bot />}
-                            {t("invoiceDetail.aiReminder")}
-                        </Button>
-                        <Button
-                            type="button"
-                            variant="outline"
-                            onClick={() => {
-                                if (invoice.client?.email) {
-                                    window.open(
-                                        `mailto:${invoice.client.email}?subject=${t("invoiceDetail.invoiceSubject")} ${invoice.invoice_number}`,
-                                        "_blank",
-                                    );
-                                } else {
-                                    toast.warning(t("invoiceDetail.noEmail"));
-                                }
-                            }}
-                        >
-                            <Mail />
-                            {t("invoiceDetail.sendEmail")}
-                        </Button>
-                    </div>
-                </CardContent>
-            </Card>
-
-            <DunningCard invoice={invoice} company={company} />
 
             {/* Correction dialog */}
             <Dialog open={correctionModalOpen} onOpenChange={setCorrectionModalOpen}>

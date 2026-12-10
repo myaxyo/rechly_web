@@ -7,6 +7,7 @@ import DecimalInput from "@/components/DecimalInput";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { isInvoiceOverdue } from "@/lib/invoiceStatus";
 import { Label } from "@/components/ui/label";
 import {
     Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle,
@@ -58,12 +59,7 @@ export default function DunningCard({ invoice, company }: DunningCardProps) {
         load();
     }, [load]);
 
-    const today = new Date().toISOString().slice(0, 10);
-    const isOverdue =
-        invoice.status === "sent" &&
-        !!invoice.due_date &&
-        invoice.due_date < today &&
-        !invoice.correction_type;
+    const isOverdue = isInvoiceOverdue(invoice);
 
     if (!isOverdue && notices.length === 0) return null;
 
@@ -106,7 +102,7 @@ export default function DunningCard({ invoice, company }: DunningCardProps) {
     };
 
     return (
-        <Card className="mt-6">
+        <Card>
             <CardHeader>
                 <CardTitle>Mahnwesen</CardTitle>
                 {maxLevel < 3 && isOverdue && (
