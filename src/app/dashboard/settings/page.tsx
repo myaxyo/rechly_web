@@ -451,10 +451,7 @@ export default function SettingsPage() {
 
     return (
         <div className="flex flex-col gap-4">
-            <div>
-                <h2 className="text-xl font-semibold">{t("settings.title")}</h2>
-                <HelpLink href="/hilfe/erste-schritte#firma" label="Hilfe zur Einrichtung" />
-            </div>
+            <div><HelpLink href="/hilfe/erste-schritte#firma" label="Hilfe zur Einrichtung" /></div>
 
             <Tabs value={activeTab} onValueChange={setActiveTab}>
                 <TabsList className="h-auto! max-w-full flex-wrap justify-start *:flex-none">

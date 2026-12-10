@@ -366,7 +366,6 @@ export default function CalendarWorkspace() {
 
     return (
         <WorkspaceFrame
-            title={l("Kalender & Termine", "Calendar & Scheduling")}
             description={
                 l(
                     "Alle Termine, Online-Kundenbuchungen, Sperrzeiten, Aufgabenfristen und fälligen Rechnungen in einem zentralen Kalender.",

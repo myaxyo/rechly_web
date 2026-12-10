@@ -360,8 +360,6 @@ export default function TermineSchedulingHubPage() {
         <div className="dashboard-page">
             <section className="dashboard-welcome">
                 <div>
-                    <div className="dashboard-eyebrow">{l("Planung & Online-Buchung", "Scheduling & Online Booking")}</div>
-                    <h1>{l("Terminbuchungen & Verfügbarkeit", "Bookings & Availability")}</h1>
                     <p>
                         {l(
                             "Kundenbuchungen verwalten, Arbeitszeiten pflegen und abgeschlossene Termine direkt als Rechnung übernehmen.",

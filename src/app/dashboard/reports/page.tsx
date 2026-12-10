@@ -176,8 +176,7 @@ export default function ReportsPage() {
     return (
         <div className="flex max-w-[1200px] flex-col gap-4">
             <div>
-                <h2 className="text-2xl font-semibold">{l("Berichte, Steuern & Controlling", "Reports, Tax & Controlling")}</h2>
-                <p className="mt-1 text-sm text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                     {l(
                         "Steuerauswertungen (UStVA & EÜR), Projektcontrolling und Terminbuchungs-Auswertungen an einem zentralen Ort.",
                         "Tax reports (VAT & EÜR), project profitability and appointment booking analytics in one place.",

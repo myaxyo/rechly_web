@@ -1,6 +1,5 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -29,23 +28,8 @@ export function useResource<T>(url: string) {
     }
     return { data, error, setError, loading, busy, load, mutate };
 }
-export function WorkspaceLinks() {
+/** `title` is optional: pages named in the top bar pass only a description. */
+export function WorkspaceFrame({ title, description, error, retry, children }: { title?: string; description: string; error?: string; retry: () => void; children: React.ReactNode }) {
     const { l } = useWords();
-    return <nav className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-        <Link href="/dashboard" className="text-primary hover:underline">{l("Dashboard", "Dashboard")}</Link>
-        <span className="text-muted-foreground">·</span>
-        <Link href="/dashboard/calendar" className="text-primary hover:underline">{l("Kalender & Termine", "Calendar")}</Link>
-        <span className="text-muted-foreground">·</span>
-        <Link href="/dashboard/termine/buchungen" className="text-primary hover:underline">{l("Buchungen & Zeiten", "Bookings & Hours")}</Link>
-        <span className="text-muted-foreground">·</span>
-        <Link href="/dashboard/workspace" className="text-primary hover:underline">{l("Projekte & Aufgaben", "Projects & Tasks")}</Link>
-        <span className="text-muted-foreground">·</span>
-        <Link href="/dashboard/workspace/time" className="text-primary hover:underline">{l("Zeiterfassung", "Time & Billing")}</Link>
-        <span className="text-muted-foreground">·</span>
-        <Link href="/dashboard/reports?tab=projects" className="text-primary hover:underline">{l("Projektcontrolling", "Project Controlling")}</Link>
-    </nav>;
-}
-export function WorkspaceFrame({ title, description, error, retry, children }: { title: string; description: string; error?: string; retry: () => void; children: React.ReactNode }) {
-    const { l } = useWords();
-    return <div className="mx-auto w-full max-w-[1280px]"><WorkspaceLinks /><h2 className="text-2xl font-semibold">{title}</h2><p className="mt-1 text-sm text-muted-foreground">{description}</p>{error && <Alert variant="destructive" className="mb-4"><AlertTitle>{error}</AlertTitle><AlertDescription><Button type="button" size="sm" className="mt-2" onClick={retry}>{l("Erneut versuchen", "Retry")}</Button></AlertDescription></Alert>}{children}</div>;
+    return <div className="mx-auto w-full max-w-[1280px]">{title && <h2 className="text-2xl font-semibold">{title}</h2>}<p className={`mb-4 text-sm text-muted-foreground ${title ? "mt-1" : ""}`}>{description}</p>{error && <Alert variant="destructive" className="mb-4"><AlertTitle>{error}</AlertTitle><AlertDescription><Button type="button" size="sm" className="mt-2" onClick={retry}>{l("Erneut versuchen", "Retry")}</Button></AlertDescription></Alert>}{children}</div>;
 }

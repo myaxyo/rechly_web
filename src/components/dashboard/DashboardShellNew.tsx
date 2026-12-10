@@ -72,7 +72,7 @@ const pageTitles: Record<string, string> = {
     "/dashboard": "dashboard.home",
     "/dashboard/invoices": "dashboard.invoices",
     "/dashboard/offers": "dashboard.offers",
-    "/dashboard/recurring": "dashboard.recurring",
+    "/dashboard/recurring": "recurring.title",
     "/dashboard/clients": "dashboard.clients",
     "/dashboard/products": "dashboard.products",
     "/dashboard/expenses": "dashboard.expenses",
@@ -159,7 +159,7 @@ export default function DashboardShellNew({ children }: { children: ReactNode })
         : selectedKey === "/dashboard/calendar"
           ? de ? "Kalender & Termine" : "Calendar"
           : selectedKey === "/dashboard/termine/buchungen"
-            ? de ? "Buchungen & Verfügbarkeit" : "Bookings & Availability"
+            ? de ? "Buchungen & Zeiten" : "Bookings & Hours"
             : selectedKey === "/dashboard/workspace"
               ? de ? "Projekte & Aufgaben" : "Projects & Tasks"
               : selectedKey === "/dashboard/workspace/time"

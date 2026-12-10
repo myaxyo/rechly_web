@@ -18,7 +18,6 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { useLanguage } from "@/contexts/LanguageContext";
 import type { BusinessCollection, BusinessData, BusinessDocument, BusinessTask } from "@/lib/workspace/domain";
-import { WorkspaceLinks } from "@/components/workspace/common";
 import TaskBoard from "@/components/workspace/TaskBoard";
 
 type RecordData = BusinessData[BusinessCollection][number];
@@ -156,9 +155,8 @@ export default function Workspace() {
     return <div style={{ maxWidth: 1200, margin: "0 auto" }}>
         <AlertDialog open={discardOpen} onOpenChange={setDiscardOpen}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>{l("Ungespeicherte Änderungen verwerfen?", "Discard unsaved changes?")}</AlertDialogTitle></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>{l("Weiter bearbeiten", "Keep editing")}</AlertDialogCancel><AlertDialogAction onClick={() => { setDiscardOpen(false); setEditing(null); setDirty(false); }}>{l("Verwerfen", "Discard")}</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
         <AlertDialog open={!!deleteId} onOpenChange={o => { if (!o) setDeleteId(null); }}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>{l("Eintrag endgültig löschen?", "Permanently delete this record?")}</AlertDialogTitle></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>{l("Abbrechen", "Cancel")}</AlertDialogCancel><AlertDialogAction onClick={() => { const id = deleteId; setDeleteId(null); if (id) void remove(id); }}>{l("Löschen", "Delete")}</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
-        <WorkspaceLinks />
         <div className="flex w-full flex-col gap-6">
-            <div><h2 className="text-2xl font-semibold">{l("Arbeitsbereich", "Workspace")}</h2>
+            <div>
                 <p className="text-sm text-muted-foreground">{l("Projekte planen, Aufgaben organisieren und Geschäftsdokumente schreiben – nur wenn Sie es brauchen.", "Plan projects, organize tasks and write business documents whenever you need them.")}</p>
                 <div className="flex flex-wrap gap-2"><Badge variant="secondary">{data.projects.filter(p => p.status === "active").length} {l("aktive Projekte", "active projects")}</Badge><Badge variant="secondary">{data.tasks.filter(t => t.status !== "done").length} {l("offene Aufgaben", "open tasks")}</Badge><Badge variant="secondary">{data.documents.length} {labels.documents}</Badge></div>
             </div>
