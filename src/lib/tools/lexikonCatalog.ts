@@ -166,7 +166,7 @@ export const LEXIKON_CATALOG: LexikonEntry[] = [
             {
                 heading: "Was ändert sich zum 1. Januar 2027?",
                 paragraphs: [
-                    "Zum Jahreswechsel endet die erste Stufe der Übergangsregelung für Rechnungsaussteller. Unternehmen, deren Gesamtumsatz (§ 19 Abs. 3 UStG) im Jahr 2026 über 800.000 € lag, müssen für inländische B2B-Umsätze ab dem 1. Januar 2027 E-Rechnungen ausstellen.",
+                    "Zum Jahreswechsel endet die erste Stufe der Übergangsregelung für Rechnungsaussteller. Unternehmen, deren Gesamtumsatz (§ 19 Abs. 2 UStG) im Jahr 2026 über 800.000 € lag, müssen für inländische B2B-Umsätze ab dem 1. Januar 2027 E-Rechnungen ausstellen.",
                     "Unternehmen bis 800.000 € Gesamtumsatz dürfen im Jahr 2027 weiterhin Papierrechnungen ausstellen und mit Zustimmung des Empfängers auch sonstige elektronische Rechnungen wie ein einfaches PDF. Ab dem 1. Januar 2028 gilt die Ausstellungspflicht dann für alle inländischen Unternehmen bei inländischen B2B-Umsätzen.",
                     "Für den Empfang gibt es keine Übergangsfrist: Seit dem 1. Januar 2025 muss jedes Unternehmen E-Rechnungen entgegennehmen können. Dafür genügt nach Angaben der IHK bereits ein E-Mail-Postfach.",
                     "Quelle: IHK Region Stuttgart, „E-Rechnungen“ (Stand 15.10.2026) sowie § 14 und § 27 Abs. 38 UStG. Stand dieser Seite: 10.12.2026. Die Übersicht ersetzt keine Steuerberatung.",
@@ -197,7 +197,7 @@ export const LEXIKON_CATALOG: LexikonEntry[] = [
             },
             {
                 question: "Welcher Umsatz zählt für die 800.000-Euro-Grenze?",
-                answer: "Maßgeblich ist der Gesamtumsatz im Sinne von § 19 Abs. 3 UStG im Kalenderjahr 2026. Liegt er über 800.000 €, müssen Sie ab dem 1. Januar 2027 für inländische B2B-Umsätze E-Rechnungen ausstellen.",
+                answer: "Maßgeblich ist der Gesamtumsatz im Sinne von § 19 Abs. 2 UStG im Kalenderjahr 2026. Liegt er über 800.000 €, müssen Sie ab dem 1. Januar 2027 für inländische B2B-Umsätze E-Rechnungen ausstellen.",
             },
             {
                 question: "Gilt die E-Rechnungspflicht auch für Rechnungen an Privatkunden (B2C)?",

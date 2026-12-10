@@ -245,7 +245,7 @@ export const VORLAGEN_CATALOG: InvoiceTemplateDefinition[] = [
             {
                 title: "Lohnanteil für Privatkunden ausweisen (§ 35a EStG)",
                 body: [
-                    "Privatkunden können 20 % der Arbeitskosten für Handwerkerleistungen im eigenen Haushalt von der Einkommensteuer abziehen, höchstens 1.200 € im Jahr (§ 35a Abs. 3 EStG). Begünstigt sind Arbeitslohn, Fahrt- und Maschinenkosten, nicht das Material.",
+                    "Privatkunden können 20 % der Arbeitskosten für Handwerkerleistungen im eigenen Haushalt von der Einkommensteuer abziehen, höchstens 1.200 € im Jahr (§ 35a Abs. 3 EStG). Begünstigt sind nur Arbeitskosten, nicht das Material (§ 35a Abs. 5 Satz 2 EStG).",
                     "Voraussetzung ist eine Rechnung und die Zahlung auf das Konto des Betriebs (§ 35a Abs. 5 Satz 3 EStG). Deshalb sollten Arbeits- und Materialkosten auf der Rechnung getrennt stehen.",
                 ],
             },
@@ -355,7 +355,7 @@ export const VORLAGEN_CATALOG: InvoiceTemplateDefinition[] = [
             {
                 title: "Lohnanteil für Privatkunden ausweisen (§ 35a EStG)",
                 body: [
-                    "Privatkunden können 20 % der Arbeitskosten für Handwerkerleistungen im eigenen Haushalt von der Einkommensteuer abziehen, höchstens 1.200 € im Jahr (§ 35a Abs. 3 EStG). Begünstigt sind Arbeitslohn, Fahrt- und Maschinenkosten, nicht das Material.",
+                    "Privatkunden können 20 % der Arbeitskosten für Handwerkerleistungen im eigenen Haushalt von der Einkommensteuer abziehen, höchstens 1.200 € im Jahr (§ 35a Abs. 3 EStG). Begünstigt sind nur Arbeitskosten, nicht das Material (§ 35a Abs. 5 Satz 2 EStG).",
                     "Voraussetzung ist eine Rechnung und die Zahlung auf das Konto des Betriebs (§ 35a Abs. 5 Satz 3 EStG). Deshalb sollten Arbeits- und Materialkosten auf der Rechnung getrennt stehen.",
                 ],
             },
