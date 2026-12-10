@@ -3,9 +3,17 @@
  */
 
 /**
+ * Amounts that round to zero are shown as plain zero, never as "-0,00 €"
+ * (floating point sums such as 0.1 + 0.2 - 0.3 leave a tiny negative rest).
+ */
+const withoutNegativeZero = (amount: number): number =>
+    Math.abs(amount) < 0.005 ? 0 : amount;
+
+/**
  * Format currency in German format (1.234,56 €)
  */
-export const formatCurrencyGerman = (amount: number): string => {
+export const formatCurrencyGerman = (value: number): string => {
+    const amount = withoutNegativeZero(value);
     try {
         return new Intl.NumberFormat("de-DE", {
             style: "currency",
@@ -22,7 +30,8 @@ export const formatCurrencyGerman = (amount: number): string => {
 /**
  * Format currency in English format (€1,234.56)
  */
-export const formatCurrencyEnglish = (amount: number): string => {
+export const formatCurrencyEnglish = (value: number): string => {
+    const amount = withoutNegativeZero(value);
     try {
         return new Intl.NumberFormat("en-US", {
             style: "currency",

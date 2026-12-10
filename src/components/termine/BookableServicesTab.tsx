@@ -39,6 +39,7 @@ import {
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { formatCurrency } from "@/lib/currencyUtils";
 import { del, get, patch, post } from "@/lib/termine/client";
 import type { Product, ProductFormData } from "@/types";
 
@@ -475,7 +476,7 @@ export default function BookableServicesTab({
                                     </SelectItem>
                                     {products.map((p) => (
                                         <SelectItem key={p.id} value={p.id ?? ""}>
-                                            {`${p.name} (${p.price.toFixed(2)} € · ${p.tax_rate_percent}% USt.)`}
+                                            {`${p.name} (${formatCurrency(p.price, language)} · ${p.tax_rate_percent}% USt.)`}
                                         </SelectItem>
                                     ))}
                                 </SelectContent>

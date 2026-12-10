@@ -26,6 +26,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { formatCurrency } from "@/lib/currencyUtils";
 import {
     MIGRATION_SOURCES,
     aggregateMigrationInputs,
@@ -1077,7 +1078,7 @@ export default function MigrationWizard({
                                     columns={[
                                         { title: isDe ? "Bezeichnung" : "Name", dataIndex: "name", render: (v) => <span className="font-semibold">{String(v ?? "")}</span> },
                                         { title: isDe ? "Beschreibung" : "Description", dataIndex: "description", render: (v) => String(v ?? "") || "—" },
-                                        { title: isDe ? "Nettopreis" : "Net Price", dataIndex: "price", render: (v) => `${Number(v).toFixed(2)} €` },
+                                        { title: isDe ? "Nettopreis" : "Net Price", dataIndex: "price", render: (v) => formatCurrency(Number(v), language) },
                                         { title: isDe ? "MwSt." : "VAT", dataIndex: "tax_rate_percent", render: (v) => `${String(v ?? "")} %` },
                                         { title: isDe ? "Einheit" : "Unit", dataIndex: "unit_of_measure" },
                                     ]}
@@ -1100,9 +1101,9 @@ export default function MigrationWizard({
                                             { title: isDe ? "Rechnungs-Nr." : "Invoice No.", dataIndex: "invoice_number", render: (v) => <span className="font-semibold">{String(v ?? "")}</span> },
                                             { title: isDe ? "Datum" : "Date", dataIndex: "issue_date" },
                                             { title: isDe ? "Kunde" : "Client", dataIndex: "client_name" },
-                                            { title: isDe ? "Netto" : "Net", dataIndex: "subtotal", render: (v) => `${Number(v).toFixed(2)} €` },
-                                            { title: isDe ? "MwSt." : "VAT", dataIndex: "total_vat", render: (v) => `${Number(v).toFixed(2)} €` },
-                                            { title: isDe ? "Brutto" : "Gross", dataIndex: "total_gross", render: (v) => <span className="font-semibold">{Number(v).toFixed(2)} €</span> },
+                                            { title: isDe ? "Netto" : "Net", dataIndex: "subtotal", render: (v) => formatCurrency(Number(v), language) },
+                                            { title: isDe ? "MwSt." : "VAT", dataIndex: "total_vat", render: (v) => formatCurrency(Number(v), language) },
+                                            { title: isDe ? "Brutto" : "Gross", dataIndex: "total_gross", render: (v) => <span className="font-semibold">{formatCurrency(Number(v), language)}</span> },
                                             {
                                                 title: "Status",
                                                 dataIndex: "status",
@@ -1126,8 +1127,8 @@ export default function MigrationWizard({
                                         { title: isDe ? "Lieferant" : "Vendor", dataIndex: "vendor_name", render: (v) => <span className="font-semibold">{String(v ?? "")}</span> },
                                         { title: isDe ? "Beschreibung" : "Description", dataIndex: "description" },
                                         { title: isDe ? "Kategorie" : "Category", dataIndex: "category", render: (v) => <Badge variant="secondary">{String(v ?? "")}</Badge> },
-                                        { title: isDe ? "Netto" : "Net", dataIndex: "amount_net", render: (v) => `${Number(v).toFixed(2)} €` },
-                                        { title: isDe ? "Brutto" : "Gross", dataIndex: "amount_gross", render: (v) => <span className="font-semibold">{Number(v).toFixed(2)} €</span> },
+                                        { title: isDe ? "Netto" : "Net", dataIndex: "amount_net", render: (v) => formatCurrency(Number(v), language) },
+                                        { title: isDe ? "Brutto" : "Gross", dataIndex: "amount_gross", render: (v) => <span className="font-semibold">{formatCurrency(Number(v), language)}</span> },
                                     ]}
                                 />
                             </TabsContent>

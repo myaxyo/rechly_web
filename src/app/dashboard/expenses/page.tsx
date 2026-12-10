@@ -58,7 +58,7 @@ const DEFAULT_FORM: ExpenseFormData = {
 };
 
 export default function ExpensesPage() {
-    const { t } = useLanguage();
+    const { language, t } = useLanguage();
     const {
         expenses,
         loading,
@@ -315,8 +315,8 @@ export default function ExpensesPage() {
     const pageExpenses = sortedExpenses.slice((safePage - 1) * pageSize, safePage * pageSize);
 
     const stats = [
-        { label: t("expenses.monthTotal"), value: `€ ${currentMonthTotal.toFixed(2)}` },
-        { label: t("expenses.ytdTotal"), value: `€ ${ytdTotal.toFixed(2)}` },
+        { label: t("expenses.monthTotal"), value: formatCurrency(currentMonthTotal, language) },
+        { label: t("expenses.ytdTotal"), value: formatCurrency(ytdTotal, language) },
         { label: t("expenses.count"), value: String(expenses.length) },
     ];
 
@@ -384,8 +384,8 @@ export default function ExpensesPage() {
                                                 {t(`expenses.category.${record.category}`) || record.category}
                                             </Badge>
                                         </TableCell>
-                                        <TableCell className="text-right">{formatCurrency(record.amount_gross)}</TableCell>
-                                        <TableCell className="text-right">{formatCurrency(record.vat_amount)}</TableCell>
+                                        <TableCell className="text-right">{formatCurrency(record.amount_gross, language)}</TableCell>
+                                        <TableCell className="text-right">{formatCurrency(record.vat_amount, language)}</TableCell>
                                         <TableCell>
                                             <div className="flex justify-end gap-1">
                                                 <Button type="button" variant="outline" size="icon-sm" onClick={() => openEdit(record)} aria-label={t("expenses.editTitle")}>
