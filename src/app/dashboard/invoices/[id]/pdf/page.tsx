@@ -27,7 +27,7 @@ import QRCode from "qrcode";
 import { buildGirocodePayload } from "@/lib/girocode";
 import { getInvoiceById } from "@/lib/invoiceService";
 import { getCompanyInfo } from "@/lib/companyService";
-import { formatCurrency } from "@/lib/currencyUtils";
+import { displayUnitPrice, formatCurrency, normalizePriceMode } from "@/lib/currencyUtils";
 import { formatDateGerman } from "@/lib/dateUtils";
 import { formatServicePeriod } from "@/lib/invoiceForm";
 import { isPdfSafeLogo } from "@/lib/companyLogo";
@@ -412,13 +412,13 @@ const InvoicePDF = ({
                             {t("invoicePdf.unit")}
                         </Text>
                         <Text style={[styles.colPrice, styles.headerText]}>
-                            {t("invoicePdf.price")}
+                            {invoice.price_mode === "gross" ? t("invoicePdf.priceGross") : t("invoicePdf.price")}
                         </Text>
                         <Text style={[styles.colTax, styles.headerText]}>
                             {t("invoicePdf.vat")}
                         </Text>
                         <Text style={[styles.colTotal, styles.headerText]}>
-                            {t("invoicePdf.total")}
+                            {invoice.price_mode === "gross" ? t("invoicePdf.totalGross") : t("invoicePdf.total")}
                         </Text>
                     </View>
 
@@ -444,7 +444,7 @@ const InvoicePDF = ({
                                     {item.unit_of_measure}
                                 </Text>
                                 <Text style={styles.colPrice}>
-                                    {formatCurrency(item.price)}
+                                    {formatCurrency(displayUnitPrice(item.price, item.tax_rate_percent, normalizePriceMode(invoice.price_mode)))}
                                 </Text>
                                 <Text style={styles.colTax}>
                                     {item.tax_rate_percent}%

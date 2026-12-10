@@ -39,7 +39,7 @@ import { getCompanyInfo } from "@/lib/companyService";
 import DunningCard from "@/components/DunningCard";
 import { ComplianceReportCard } from "@/components/dashboard/ComplianceReportCard";
 import { runInvoiceAssistant } from "@/lib/aiService";
-import { formatCurrency } from "@/lib/currencyUtils";
+import { displayUnitPrice, formatCurrency, normalizePriceMode } from "@/lib/currencyUtils";
 import { formatDateGerman } from "@/lib/dateUtils";
 import { formatServicePeriod } from "@/lib/invoiceForm";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -518,7 +518,7 @@ export default function InvoiceDetailPage() {
                                     <TableHead>{t("invoiceDetail.description")}</TableHead>
                                     <TableHead className="w-[100px] text-right">{t("invoiceDetail.quantity")}</TableHead>
                                     <TableHead className="w-[100px]">{t("invoiceDetail.unit")}</TableHead>
-                                    <TableHead className="w-[120px] text-right">{t("invoiceDetail.unitPrice")}</TableHead>
+                                    <TableHead className="w-[120px] text-right">{invoice.price_mode === "gross" ? t("invoiceCreate.unitPriceGross") : t("invoiceDetail.unitPrice")}</TableHead>
                                     <TableHead className="w-[80px] text-right">{t("invoiceDetail.vat")}</TableHead>
                                     <TableHead className="w-[120px] text-right">{t("invoiceDetail.total")}</TableHead>
                                 </TableRow>
@@ -543,7 +543,7 @@ export default function InvoiceDetailPage() {
                                             </TableCell>
                                             <TableCell className="text-right">{item.quantity}</TableCell>
                                             <TableCell>{item.unit_of_measure}</TableCell>
-                                            <TableCell className="text-right">{formatCurrency(item.price)}</TableCell>
+                                            <TableCell className="text-right">{formatCurrency(displayUnitPrice(item.price, item.tax_rate_percent, normalizePriceMode(invoice.price_mode)))}</TableCell>
                                             <TableCell className="text-right">{item.tax_rate_percent}%</TableCell>
                                             <TableCell className="text-right font-medium">{formatCurrency(item.total)}</TableCell>
                                         </TableRow>

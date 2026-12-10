@@ -1,3 +1,4 @@
+import { calculateLineItemTotals, normalizePriceMode, roundCurrency } from "@/lib/currencyUtils";
 import { NextRequest, NextResponse } from "next/server";
 import { Query, ID, Permission, Role } from "node-appwrite";
 import {
@@ -70,19 +71,20 @@ export async function POST(
         // For credit_note: negate all item quantities. For correction: copy as-is (draft).
         const quantityMultiplier = type === "credit_note" ? -1 : 1;
 
-        // Recalculate totals with negated quantities
+        // Recalculate totals with negated quantities (same rounding and
+        // price mode as the original, so a credit note mirrors it exactly).
+        const priceMode = normalizePriceMode(original.priceMode);
         let subtotal = 0;
         let totalVat = 0;
         let totalGross = 0;
 
         const clonedItems = itemsRes.documents.map((item) => {
             const qty = item.quantity * quantityMultiplier;
-            const net =
-                qty * item.price * (1 - (item.discountPercent ?? 0) / 100);
-            const tax = (net * (item.taxRatePercent ?? 19)) / 100;
-            subtotal += net;
-            totalVat += tax;
-            totalGross += net + tax;
+            const taxRate = item.taxRatePercent ?? 19;
+            const calc = calculateLineItemTotals(qty, item.price, taxRate, item.discountPercent ?? 0, priceMode);
+            subtotal += calc.netAfterDiscount;
+            totalVat += calc.taxAmount;
+            totalGross += calc.total;
             return {
                 productId: item.productId || null,
                 description: item.description,
@@ -90,13 +92,16 @@ export async function POST(
                 quantity: qty,
                 unitOfMeasure: item.unitOfMeasure || "Stück",
                 price: item.price,
-                taxRatePercent: item.taxRatePercent ?? 19,
+                taxRatePercent: taxRate,
                 discountPercent: item.discountPercent ?? 0,
-                subtotal: net,
-                taxAmount: tax,
-                total: net + tax,
+                subtotal: calc.subtotal,
+                taxAmount: calc.taxAmount,
+                total: calc.total,
             };
         });
+        subtotal = roundCurrency(subtotal);
+        totalVat = roundCurrency(totalVat);
+        totalGross = roundCurrency(totalGross);
 
         await databases.createDocument(
             DATABASE_ID,
@@ -119,6 +124,7 @@ export async function POST(
                 paymentTerms: original.paymentTerms || null,
                 correctionType: type,
                 correctsInvoiceId: id,
+                ...(priceMode === "gross" ? { priceMode } : {}),
             },
             permissions,
         );

@@ -11,7 +11,7 @@ import {
     deleteOffer,
     convertOfferToInvoice,
 } from "@/lib/offerService";
-import { formatCurrency } from "@/lib/currencyUtils";
+import { displayUnitPrice, formatCurrency, normalizePriceMode } from "@/lib/currencyUtils";
 import type { OfferWithDetails, OfferStatus } from "@/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -202,7 +202,7 @@ export default function OfferDetailPage() {
                                     <TableRow>
                                         <TableHead>{t("invoiceCreate.description")}</TableHead>
                                         <TableHead className="w-[90px] text-right">{t("invoiceCreate.quantity")}</TableHead>
-                                        <TableHead className="w-[120px] text-right">{t("invoiceCreate.unitPrice")}</TableHead>
+                                        <TableHead className="w-[120px] text-right">{offer.price_mode === "gross" ? t("invoiceCreate.unitPriceGross") : t("invoiceCreate.unitPrice")}</TableHead>
                                         <TableHead className="w-[80px] text-right">MwSt.</TableHead>
                                         <TableHead className="w-[120px] text-right">{t("invoiceCreate.lineTotal")}</TableHead>
                                     </TableRow>
@@ -212,7 +212,7 @@ export default function OfferDetailPage() {
                                         <TableRow key={item.id}>
                                             <TableCell>{item.description}</TableCell>
                                             <TableCell className="text-right">{item.quantity}</TableCell>
-                                            <TableCell className="text-right">{formatCurrency(item.price)}</TableCell>
+                                            <TableCell className="text-right">{formatCurrency(displayUnitPrice(item.price, item.tax_rate_percent, normalizePriceMode(offer.price_mode)))}</TableCell>
                                             <TableCell className="text-right">{item.tax_rate_percent}%</TableCell>
                                             <TableCell className="text-right">{formatCurrency(item.total)}</TableCell>
                                         </TableRow>

@@ -27,7 +27,16 @@ import dayjs from "dayjs";
 import { getAllClients } from "@/lib/clientService";
 import { getAllProducts } from "@/lib/productService";
 import { createOffer } from "@/lib/offerService";
-import { formatCurrency, calculateInvoiceTotals } from "@/lib/currencyUtils";
+import {
+    formatCurrency,
+    calculateInvoiceTotals,
+    calculateLineItemTotals,
+    displayUnitPrice,
+    storedUnitPrice,
+    type PriceMode,
+} from "@/lib/currencyUtils";
+import { retaxLinePrice } from "@/lib/invoiceForm";
+import { PriceModeToggle, readPreferredPriceMode } from "@/components/dashboard/PriceModeToggle";
 import type {
     Client,
     Product,
@@ -62,6 +71,11 @@ export default function OfferCreatePage() {
     const [products, setProducts] = useState<Product[]>([]);
     const [selectedClient, setSelectedClient] = useState<Client | null>(null);
     const [lineItems, setLineItems] = useState<LineItem[]>([]);
+    // Line prices in state are always net; gross mode only changes entry/display.
+    const [priceMode, setPriceMode] = useState<PriceMode>("net");
+    useEffect(() => {
+        setPriceMode(readPreferredPriceMode());
+    }, []);
     const [offerDate, setOfferDate] = useState(dayjs());
     const [validUntil, setValidUntil] = useState(dayjs().add(30, "day"));
     const [offerNumber, setOfferNumber] = useState("");
@@ -136,9 +150,18 @@ export default function OfferCreatePage() {
         value: string | number,
     ) => {
         setLineItems((prev) =>
-            prev.map((item) =>
-                item.key === key ? { ...item, [field]: value } : item,
-            ),
+            prev.map((item) => {
+                if (item.key !== key) return item;
+                if (field === "tax_rate_percent") {
+                    const rate = Number(value);
+                    return {
+                        ...item,
+                        tax_rate_percent: rate,
+                        price: retaxLinePrice(item.price, item.tax_rate_percent, rate, priceMode),
+                    };
+                }
+                return { ...item, [field]: value };
+            }),
         );
     };
 
@@ -153,6 +176,7 @@ export default function OfferCreatePage() {
             tax_rate_percent: item.tax_rate_percent,
             discount_percent: item.discount_percent,
         })),
+        priceMode,
     );
 
     const handleCreate = async () => {
@@ -167,6 +191,7 @@ export default function OfferCreatePage() {
                 purchase_order_ref: purchaseOrderRef.trim() || undefined,
                 notes: notes || undefined,
                 payment_terms: paymentTerms || undefined,
+                price_mode: priceMode,
                 items: lineItems.map(
                     (item): OfferItemFormData => ({
                         description: item.description,
@@ -258,6 +283,9 @@ export default function OfferCreatePage() {
                                 {t("invoiceCreate.addEmptyLine")}
                             </Button>
                         </div>
+                        {!smallBusiness && (
+                            <PriceModeToggle value={priceMode} onChange={setPriceMode} />
+                        )}
 
                         <div className="overflow-x-auto">
                             <Table>
@@ -265,7 +293,7 @@ export default function OfferCreatePage() {
                                     <TableRow>
                                         <TableHead>{t("invoiceCreate.description")}</TableHead>
                                         <TableHead className="w-[110px]">{t("invoiceCreate.quantity")}</TableHead>
-                                        <TableHead className="w-[140px]">{t("invoiceCreate.unitPrice")}</TableHead>
+                                        <TableHead className="w-[140px]">{priceMode === "gross" ? t("invoiceCreate.unitPriceGross") : t("invoiceCreate.unitPrice")}</TableHead>
                                         <TableHead className="w-[110px]">MwSt.</TableHead>
                                         <TableHead className="w-[110px] text-right">{t("invoiceCreate.lineTotal")}</TableHead>
                                         <TableHead className="w-[50px]"><span className="sr-only">Delete</span></TableHead>
@@ -280,8 +308,13 @@ export default function OfferCreatePage() {
                                         </TableRow>
                                     ) : (
                                         lineItems.map((record) => {
-                                            const net = record.quantity * record.price * (1 - record.discount_percent / 100);
-                                            const gross = net * (1 + record.tax_rate_percent / 100);
+                                            const gross = calculateLineItemTotals(
+                                                record.quantity,
+                                                record.price,
+                                                record.tax_rate_percent,
+                                                record.discount_percent,
+                                                priceMode,
+                                            ).total;
                                             return (
                                                 <TableRow key={record.key}>
                                                     <TableCell className="min-w-[180px]">
@@ -303,11 +336,11 @@ export default function OfferCreatePage() {
                                                     </TableCell>
                                                     <TableCell>
                                                         <DecimalInput
-                                                            value={record.price}
+                                                            value={displayUnitPrice(record.price, record.tax_rate_percent, priceMode)}
                                                             min={0}
                                                             step={0.01}
                                                             addonAfter="€"
-                                                            onChange={(v) => updateLineItem(record.key, "price", v ?? 0)}
+                                                            onChange={(v) => updateLineItem(record.key, "price", storedUnitPrice(v ?? 0, record.tax_rate_percent, priceMode))}
                                                             style={{ width: "100%" }}
                                                         />
                                                     </TableCell>

@@ -1,3 +1,4 @@
+import { normalizePriceMode } from "@/lib/currencyUtils";
 import { readEInvoiceData } from "@/lib/eRechnung/identifiers";
 import { buildAttachmentDisposition } from "@/lib/eRechnung/disposition";
 import { NextRequest, NextResponse } from "next/server";
@@ -145,6 +146,7 @@ export async function GET(
             status: doc.status || "draft",
             correction_type: doc.correctionType ?? null,
             corrects_invoice_id: doc.correctsInvoiceId ?? null,
+            price_mode: normalizePriceMode(doc.priceMode),
             notes: doc.notes ?? undefined,
             payment_terms: doc.paymentTerms ?? undefined,
             purchase_order_ref: doc.purchaseOrderRef ?? undefined,

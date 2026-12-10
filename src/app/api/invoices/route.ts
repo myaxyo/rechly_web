@@ -1,3 +1,4 @@
+import { normalizePriceMode } from "@/lib/currencyUtils";
 import { IdentifierValidationError } from "@/lib/eRechnung/identifiers";
 import { NextRequest, NextResponse } from "next/server";
 import { Query } from "node-appwrite";
@@ -94,6 +95,7 @@ export async function GET() {
             delivery_date_end: doc.deliveryDateEnd ?? undefined,
             payment_terms: doc.paymentTerms ?? undefined,
             correction_type: doc.correctionType ?? null,
+            price_mode: normalizePriceMode(doc.priceMode),
             corrects_invoice_id: doc.correctsInvoiceId ?? null,
             created_at: new Date(doc.$createdAt).getTime(),
             updated_at: new Date(doc.$updatedAt).getTime(),

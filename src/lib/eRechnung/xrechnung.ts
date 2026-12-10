@@ -4,6 +4,7 @@ import { parseEInvoiceData, parseGTIN, type PartyIdentifier } from "./identifier
  */
 
 import type { InvoiceWithDetails, UserCompany } from "@/types";
+import { calculateLineItemTotals, normalizePriceMode } from "@/lib/currencyUtils";
 
 export function escapeXml(str: string): string {
     return String(str)
@@ -174,12 +175,26 @@ export function generateXRechnungXML(
     const sellerVatId = company.vat_id || "";
     const sellerTaxNum = company.tax_number || "";
 
+    // XML amounts are always NET (EN 16931). Stored item prices are net in
+    // both price modes; in gross mode the line net amounts are derived from
+    // the gross line totals, exactly as when the invoice totals were stored.
+    const priceMode = normalizePriceMode(invoice.price_mode);
+    const lineCalcs = invoice.items.map((item) =>
+        calculateLineItemTotals(
+            item.quantity,
+            item.price,
+            item.tax_rate_percent,
+            item.discount_percent || 0,
+            priceMode,
+        ),
+    );
+
     // Build line items
     const lineItems = invoice.items
         .map((item, index) => {
             const rawNetUnitPrice =
                 item.price * (1 - (item.discount_percent || 0) / 100);
-            const lineNet = item.quantity * rawNetUnitPrice;
+            const lineNet = lineCalcs[index].netAfterDiscount;
             // EN 16931 BR-27 forbids a negative net unit price (BT-146).
             // Normalize negative-price discount lines to positive ChargeAmount + negated BilledQuantity
             // so ChargeAmount * BilledQuantity === LineTotalAmount (PEPPOL-EN16931-R120).
@@ -224,12 +239,11 @@ export function generateXRechnungXML(
 
     // Collect unique VAT rates for tax breakdown
     const vatBreakdown = new Map<number, { net: number; vat: number }>();
-    for (const item of invoice.items) {
-        const net =
-            item.quantity *
-            item.price *
-            (1 - (item.discount_percent || 0) / 100);
-        const vatAmt = (net * item.tax_rate_percent) / 100;
+    for (const [index, item] of invoice.items.entries()) {
+        // Sum of the rounded line amounts: equals the stored header totals
+        // (BR-CO-10/BR-CO-14) and the per-rate line sums (BR-S-08).
+        const net = lineCalcs[index].netAfterDiscount;
+        const vatAmt = lineCalcs[index].taxAmount;
         const existing = vatBreakdown.get(item.tax_rate_percent) || {
             net: 0,
             vat: 0,

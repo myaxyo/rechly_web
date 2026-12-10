@@ -8,7 +8,7 @@ import {
     validateNumberPattern,
 } from "@/lib/invoiceNumbering";
 import { parseGTIN, readEInvoiceData, snapshotIdentifiers, type EInvoiceData } from "@/lib/eRechnung/identifiers";
-import { calculateInvoiceTotals, calculateLineItemTotals } from "@/lib/currencyUtils";
+import { calculateInvoiceTotals, calculateLineItemTotals, normalizePriceMode, type PriceMode } from "@/lib/currencyUtils";
 import { allDocuments } from "@/lib/server/pagination";
 
 /**
@@ -84,6 +84,7 @@ export function buildInvoiceContent(body: Body, items: InvoiceItemInput[], ident
     const deliveryDateStart = optionalDate(body.delivery_date_start);
     const deliveryDateEnd = optionalDate(body.delivery_date_end);
     const legacyDeliveryDate = optionalDate(body.delivery_date);
+    const priceMode = normalizePriceMode(body.price_mode);
 
     const totals = calculateInvoiceTotals(
         items.map((item) => ({
@@ -92,6 +93,7 @@ export function buildInvoiceContent(body: Body, items: InvoiceItemInput[], ident
             tax_rate_percent: item.tax_rate_percent,
             discount_percent: item.discount_percent || 0,
         })),
+        priceMode,
     );
 
     const fields: Record<string, unknown> = {
@@ -109,14 +111,37 @@ export function buildInvoiceContent(body: Body, items: InvoiceItemInput[], ident
                 : null,
         deliveryDate: deliveryDateEnd ?? deliveryDateStart ?? legacyDeliveryDate ?? null,
         paymentTerms: body.payment_terms || null,
+        // Gross mode needs the priceMode attribute (scripts/migrate-price-mode.mjs);
+        // net is the default and is never written on create, so older schemas keep working.
+        ...(priceMode === "gross" ? { priceMode } : {}),
     };
-    return { fields, deliveryDateStart, deliveryDateEnd };
+    return { fields, deliveryDateStart, deliveryDateEnd, priceMode };
+}
+
+export const PRICE_MODE_SCHEMA_MESSAGE =
+    "Bruttopreise sind auf dieser Installation noch nicht eingerichtet (Attribut priceMode fehlt). Bitte scripts/migrate-price-mode.mjs ausführen oder Nettopreise verwenden.";
+
+/**
+ * Maps a schema error caused by a missing priceMode attribute to a clear
+ * message. Gross documents are never stored without their mode, because
+ * their totals would then be reinterpreted as net on the next edit.
+ */
+export function priceModeSchemaError(error: unknown, priceMode: PriceMode): unknown {
+    const msg = (error as { message?: string })?.message || "";
+    if (priceMode === "gross" && msg.includes("Unknown attribute") && msg.includes("priceMode")) {
+        return new InvoiceWriteError(PRICE_MODE_SCHEMA_MESSAGE, 409);
+    }
+    return error;
 }
 
 /** Item documents ready to store (service dates omitted when empty). */
-export function buildItemDocuments(invoiceId: string, items: InvoiceItemInput[]): Record<string, unknown>[] {
+export function buildItemDocuments(
+    invoiceId: string,
+    items: InvoiceItemInput[],
+    priceMode: PriceMode = "net",
+): Record<string, unknown>[] {
     return items.map((item) => {
-        const calc = calculateLineItemTotals(item.quantity, item.price, item.tax_rate_percent, item.discount_percent || 0);
+        const calc = calculateLineItemTotals(item.quantity, item.price, item.tax_rate_percent, item.discount_percent || 0, priceMode);
         return {
             invoiceId,
             productId: item.product_id || null,
@@ -231,7 +256,7 @@ export async function createInvoiceRecord(
         throw new InvoiceWriteError(NUMBER_TAKEN_MESSAGE, 409);
     }
 
-    const { fields, deliveryDateStart, deliveryDateEnd } = buildInvoiceContent(body, items, identifiers);
+    const { fields, deliveryDateStart, deliveryDateEnd, priceMode } = buildInvoiceContent(body, items, identifiers);
     const invoiceId = ID.unique();
     const invoiceData: Record<string, unknown> = {
         userId,
@@ -262,7 +287,11 @@ export async function createInvoiceRecord(
             } catch (retryError) {
                 const retryMsg = (retryError as { message?: string })?.message || "";
                 if (!retryMsg.includes("Unknown attribute")) throw retryError;
-                await databases.createDocument(DATABASE_ID, COLLECTIONS.INVOICES, invoiceId, invoiceData, permissions);
+                try {
+                    await databases.createDocument(DATABASE_ID, COLLECTIONS.INVOICES, invoiceId, invoiceData, permissions);
+                } catch (lastError) {
+                    throw priceModeSchemaError(lastError, priceMode);
+                }
             }
         } else if (errCode === 409) {
             return { id: invoiceId, invoiceNumber };
@@ -271,7 +300,7 @@ export async function createInvoiceRecord(
         }
     }
 
-    await createItemDocuments(databases, userId, buildItemDocuments(invoiceId, items));
+    await createItemDocuments(databases, userId, buildItemDocuments(invoiceId, items, priceMode));
 
     if (allocatedSeq > 0) {
         try {

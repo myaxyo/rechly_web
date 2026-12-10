@@ -253,6 +253,17 @@ export async function POST(request: NextRequest) {
                         false,
                     ),
             ],
+            [
+                "offers.priceMode",
+                () =>
+                    databases.createStringAttribute(
+                        DATABASE_ID,
+                        "offers",
+                        "priceMode",
+                        8,
+                        false,
+                    ),
+            ],
         ];
         for (const [name, fn] of offerAttrs)
             results.push(await safeCreate(fn, `attr:${name}`));

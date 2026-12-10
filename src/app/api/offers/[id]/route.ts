@@ -1,3 +1,4 @@
+import { normalizePriceMode } from "@/lib/currencyUtils";
 import { NextRequest, NextResponse } from "next/server";
 import { Query } from "node-appwrite";
 import {
@@ -86,6 +87,7 @@ export async function GET(
             purchase_order_ref: doc.purchaseOrderRef ?? undefined,
             payment_terms: doc.paymentTerms ?? undefined,
             converted_invoice_id: doc.convertedInvoiceId ?? null,
+            price_mode: normalizePriceMode(doc.priceMode),
             created_at: new Date(doc.$createdAt).getTime(),
             updated_at: new Date(doc.$updatedAt).getTime(),
             client,

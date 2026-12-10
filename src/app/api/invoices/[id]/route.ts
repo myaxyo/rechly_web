@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { deleteTimeInvoice, isTimeInvoice } from "@/lib/workspace/work";
 import { WorkspaceError } from "@/lib/workspace/repository";
 import { Query } from "node-appwrite";
+import { normalizePriceMode } from "@/lib/currencyUtils";
 import {
     createSessionClient,
     createAdminClient,
@@ -13,6 +14,7 @@ import { isCollectionNotFound } from "@/lib/appwrite-errors";
 import {
     buildInvoiceContent,
     buildItemDocuments,
+    priceModeSchemaError,
     InvoiceWriteError,
     numberExists,
     NUMBER_TAKEN_MESSAGE,
@@ -151,6 +153,7 @@ export async function GET(
             correction_type: doc.correctionType ?? null,
             corrects_invoice_id: doc.correctsInvoiceId ?? null,
             share_token: doc.shareToken ?? undefined,
+            price_mode: normalizePriceMode(doc.priceMode),
             created_at: new Date(doc.$createdAt).getTime(),
             updated_at: new Date(doc.$updatedAt).getTime(),
             client,
@@ -245,7 +248,7 @@ export async function PUT(
             if (invoiceNumber !== existing.invoiceNumber && (await numberExists(databases, user.$id, invoiceNumber, id))) {
                 return NextResponse.json({ error: NUMBER_TAKEN_MESSAGE }, { status: 409 });
             }
-            const { fields, deliveryDateStart, deliveryDateEnd } = buildInvoiceContent(body, items, identifiers);
+            const { fields, deliveryDateStart, deliveryDateEnd, priceMode } = buildInvoiceContent(body, items, identifiers);
             const update: Record<string, unknown> = {
                 ...fields,
                 invoiceNumber,
@@ -257,15 +260,21 @@ export async function PUT(
             const periodAttrs: Record<string, unknown> = {
                 ...("deliveryDateStart" in existing || deliveryDateStart ? { deliveryDateStart: deliveryDateStart ?? null } : {}),
                 ...("deliveryDateEnd" in existing || deliveryDateEnd ? { deliveryDateEnd: deliveryDateEnd ?? null } : {}),
+                // Switching a gross draft back to net clears the stored mode.
+                ...(priceMode === "net" && "priceMode" in existing ? { priceMode: null } : {}),
             };
 
-            await replaceDraftItems(databases, user.$id, id, buildItemDocuments(id, items), async () => {
+            await replaceDraftItems(databases, user.$id, id, buildItemDocuments(id, items, priceMode), async () => {
                 try {
                     await databases.updateDocument(DATABASE_ID, COLLECTIONS.INVOICES, id, { ...update, ...periodAttrs });
                 } catch (updateError) {
                     const errMsg = (updateError as { message?: string })?.message || "";
-                    if (!errMsg.includes("Unknown attribute") || !Object.keys(periodAttrs).length) throw updateError;
-                    await databases.updateDocument(DATABASE_ID, COLLECTIONS.INVOICES, id, update);
+                    if (!errMsg.includes("Unknown attribute") || !Object.keys(periodAttrs).length) throw priceModeSchemaError(updateError, priceMode);
+                    try {
+                        await databases.updateDocument(DATABASE_ID, COLLECTIONS.INVOICES, id, update);
+                    } catch (retryError) {
+                        throw priceModeSchemaError(retryError, priceMode);
+                    }
                 }
             });
 
