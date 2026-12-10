@@ -236,6 +236,7 @@ export const de = {
         "dashboard.guestModeRegister": "Jetzt registrieren",
         "dashboard.guestModeSuffix": ", um deine Daten zu speichern.",
         "dashboard.feedbackCta": "Feedback? admin@rechly.de",
+        "dashboard.helpLink": "Hilfe & Anleitungen",
         "dashboard.starOnGithub": "Stern auf GitHub",
         "verify.bannerTitle": "Bitte bestätige deine E-Mail-Adresse",
         "verify.bannerDesc": "Wir haben dir einen Bestätigungslink geschickt. Eine bestätigte E-Mail schützt dein Konto (Passwort-Wiederherstellung) und schaltet Termine frei.",

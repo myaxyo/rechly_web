@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-    ArrowLeftRight, Calculator, CalendarDays, CalendarClock, CircleHelp, Clock, FileText, FolderKanban,
+    ArrowLeftRight, Calculator, ChevronDown, CalendarDays, CalendarClock, CircleHelp, Clock, FileText, FolderKanban,
     Landmark, LayoutDashboard, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Plus, Repeat,
-    Plug, Search, Settings, ShoppingBag, Star, Tags, Users, Wallet, X,
+    Languages, Mail, Plug, Search, Settings, ShoppingBag, Star, Tags, Users, Wallet,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -35,6 +35,39 @@ import LanguageSelectNew from "./LanguageSelectNew";
 interface NavItem { key: string; icon: ReactNode; label: string }
 interface NavGroup { label: string; items: NavItem[] }
 
+/**
+ * The only scrolling region of the sidebar. Fades the edge that still has
+ * hidden items so a clipped menu never looks complete.
+ */
+function SidebarScroll({ children }: { children: ReactNode }) {
+    const ref = useRef<HTMLDivElement>(null);
+    const [edges, setEdges] = useState({ top: false, bottom: false });
+    useEffect(() => {
+        const el = ref.current;
+        if (!el) return;
+        const update = () => {
+            const top = el.scrollTop > 2;
+            const bottom = el.scrollTop + el.clientHeight < el.scrollHeight - 2;
+            setEdges((prev) => (prev.top === top && prev.bottom === bottom ? prev : { top, bottom }));
+        };
+        update();
+        el.addEventListener("scroll", update, { passive: true });
+        const observer = new ResizeObserver(update);
+        observer.observe(el);
+        if (el.firstElementChild) observer.observe(el.firstElementChild);
+        return () => { el.removeEventListener("scroll", update); observer.disconnect(); };
+    }, []);
+    return (
+        <div className="relative flex min-h-0 flex-1 flex-col">
+            <div ref={ref} className="min-h-0 flex-1 overflow-y-auto">{children}</div>
+            <div aria-hidden className={cn("pointer-events-none absolute inset-x-0 top-0 h-6 bg-gradient-to-b from-sidebar to-transparent transition-opacity", edges.top ? "opacity-100" : "opacity-0")} />
+            <div aria-hidden className={cn("pointer-events-none absolute inset-x-0 bottom-0 flex h-10 items-end justify-center bg-gradient-to-t from-sidebar via-sidebar/80 to-transparent pb-0.5 transition-opacity", edges.bottom ? "opacity-100" : "opacity-0")}>
+                <ChevronDown className="size-4 text-muted-foreground" />
+            </div>
+        </div>
+    );
+}
+
 const pageTitles: Record<string, string> = {
     "/dashboard": "dashboard.home",
     "/dashboard/invoices": "dashboard.invoices",
@@ -53,7 +86,7 @@ export default function DashboardShellNew({ children }: { children: ReactNode })
     const router = useRouter();
     const pathname = usePathname();
     const { user, loading, logout, isAnonymous } = useAuth();
-    const { language, t } = useLanguage();
+    const { language, setLanguage, t } = useLanguage();
     const de = language === "de";
     const [paletteOpen, setPaletteOpen] = useState(false);
     const [collapsed, setCollapsed] = useState(false);
@@ -169,11 +202,11 @@ export default function DashboardShellNew({ children }: { children: ReactNode })
     if (!user) return null;
 
     const nav = (isCollapsed: boolean) => (
-        <nav className="flex flex-col gap-4" aria-label="Dashboard">
+        <nav className="flex flex-col gap-2.5 pb-1" aria-label="Dashboard">
             {groups.map((group, gi) => (
-                <div key={gi} className="flex flex-col gap-1">
+                <div key={gi} className="flex flex-col gap-0.5">
                     {group.label && !isCollapsed && (
-                        <p className="px-3 pb-1 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">{group.label}</p>
+                        <p className="px-3 pt-1 pb-0.5 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">{group.label}</p>
                     )}
                     {group.items.map((item) => {
                         const active = selectedKey === item.key;
@@ -185,7 +218,7 @@ export default function DashboardShellNew({ children }: { children: ReactNode })
                                 aria-current={active ? "page" : undefined}
                                 title={isCollapsed ? item.label : undefined}
                                 className={cn(
-                                    "flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors [&_svg]:size-[18px] [&_svg]:shrink-0",
+                                    "flex min-h-9 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors [&_svg]:size-[18px] [&_svg]:shrink-0",
                                     active ? "bg-primary text-primary-foreground shadow-sm" : "text-foreground/80 hover:bg-accent hover:text-accent-foreground",
                                     isCollapsed && "justify-center px-0",
                                 )}
@@ -201,31 +234,18 @@ export default function DashboardShellNew({ children }: { children: ReactNode })
     );
 
     const sidebarFooter = (isCollapsed: boolean) => (
-        <div className="flex flex-col gap-1 border-t border-border pt-3">
+        <div className="flex flex-col gap-1 border-t border-border pt-2">
             <button type="button" onClick={() => go("/dashboard/settings")} aria-current={settingsSelected ? "page" : undefined}
                 className={cn("flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium [&_svg]:size-[18px]",
                     settingsSelected ? "bg-accent text-accent-foreground" : "text-foreground/80 hover:bg-accent", isCollapsed && "justify-center px-0")}
                 title={isCollapsed ? t("dashboard.settings") : undefined}>
                 <Settings />{!isCollapsed && <span>{t("dashboard.settings")}</span>}
             </button>
-            <Link href="/hilfe" target="_blank" rel="noopener noreferrer"
-                className={cn("flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium text-foreground/80 hover:bg-accent [&_svg]:size-[18px]", isCollapsed && "justify-center px-0")}
-                title={isCollapsed ? (de ? "Hilfe & Anleitungen" : "Help (German)") : undefined}>
-                <CircleHelp />{!isCollapsed && <span>{de ? "Hilfe & Anleitungen" : "Help (German)"}</span>}
-            </Link>
-            <a href={getRepoUrl()} target="_blank" rel="noopener noreferrer"
-                className={cn("flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium text-foreground/80 hover:bg-accent [&_svg]:size-[18px]", isCollapsed && "justify-center px-0")}
-                title={t("dashboard.starOnGithub")}>
-                <Star />{!isCollapsed && <span>{t("dashboard.starOnGithub")}</span>}
-            </a>
-            <a href="mailto:admin@rechly.de" className={cn("px-3 py-2 text-sm text-muted-foreground hover:text-foreground", isCollapsed && "px-0 text-center")}>
-                {isCollapsed ? "✉" : t("dashboard.feedbackCta")}
-            </a>
         </div>
     );
 
     const sidebar = (isCollapsed: boolean) => (
-        <div className="flex h-full flex-col gap-4 p-3">
+        <div className="flex h-full flex-col gap-3 p-3">
             <div className={cn("flex items-center gap-2.5 px-2 pt-1", isCollapsed && "justify-center px-0")}>
                 <Image src="/logo.png" alt="" width={36} height={36} priority className="rounded-lg" />
                 {!isCollapsed && <span className="text-lg font-bold tracking-tight">Rechly</span>}
@@ -233,7 +253,7 @@ export default function DashboardShellNew({ children }: { children: ReactNode })
             <Button type="button" onClick={() => go("/dashboard/invoices/create")} className={cn("w-full", isCollapsed && "px-0")}>
                 <Plus />{!isCollapsed && t("dashboard.newInvoice")}
             </Button>
-            <div className="min-h-0 flex-1 overflow-y-auto">{nav(isCollapsed)}</div>
+            <SidebarScroll>{nav(isCollapsed)}</SidebarScroll>
             {sidebarFooter(isCollapsed)}
         </div>
     );
@@ -262,7 +282,7 @@ export default function DashboardShellNew({ children }: { children: ReactNode })
                         aria-label={collapsed ? (de ? "Navigation ausklappen" : "Expand navigation") : (de ? "Navigation einklappen" : "Collapse navigation")}>
                         {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
                     </Button>
-                    <h1 className="truncate text-base font-semibold sm:text-lg">{headerTitle}</h1>
+                    <h1 className="min-w-0 truncate text-base font-semibold sm:text-lg max-md:text-[17px]! max-md:leading-6!">{headerTitle}</h1>
                     {isDesktopRuntime && <Badge variant="secondary" className="hidden sm:inline-flex">Offline · Local</Badge>}
 
                     <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
@@ -284,10 +304,24 @@ export default function DashboardShellNew({ children }: { children: ReactNode })
                                     <span className="hidden max-w-44 truncate text-sm md:inline">{user?.email || t("settings.guest")}</span>
                                 </Button>
                             </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end" className="w-56">
+                            <DropdownMenuContent align="end" className="w-64">
                                 <DropdownMenuLabel className="truncate">{user?.email || t("settings.guest")}</DropdownMenuLabel>
                                 <DropdownMenuSeparator />
                                 <DropdownMenuItem onClick={() => go("/dashboard/settings")}><Settings />{t("dashboard.settings")}</DropdownMenuItem>
+                                <DropdownMenuItem className="sm:hidden" onClick={() => setLanguage(de ? "en" : "de")}>
+                                    <Languages />{de ? "Switch to English" : "Auf Deutsch wechseln"}
+                                </DropdownMenuItem>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem asChild>
+                                    <Link href="/hilfe" target="_blank" rel="noopener noreferrer"><CircleHelp />{t("dashboard.helpLink")}</Link>
+                                </DropdownMenuItem>
+                                <DropdownMenuItem asChild>
+                                    <a href="mailto:admin@rechly.de"><Mail />{t("dashboard.feedbackCta")}</a>
+                                </DropdownMenuItem>
+                                <DropdownMenuItem asChild>
+                                    <a href={getRepoUrl()} target="_blank" rel="noopener noreferrer"><Star />{t("dashboard.starOnGithub")}</a>
+                                </DropdownMenuItem>
+                                {!isDesktopRuntime && <DropdownMenuSeparator />}
                                 {!isDesktopRuntime && (
                                     <DropdownMenuItem onClick={handleLogout}><LogOut />{t("auth.logout")}</DropdownMenuItem>
                                 )}

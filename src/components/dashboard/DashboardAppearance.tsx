@@ -2,10 +2,12 @@
 
 import { createContext, useContext, useEffect, useSyncExternalStore } from "react";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { Monitor, Moon, Sun } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import {
-    Select as UiSelect, SelectContent as UiSelectContent, SelectItem as UiSelectItem,
-    SelectTrigger as UiSelectTrigger, SelectValue as UiSelectValue,
-} from "@/components/ui/select";
+    DropdownMenu, DropdownMenuContent, DropdownMenuLabel, DropdownMenuRadioGroup,
+    DropdownMenuRadioItem, DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 type Appearance = "light" | "dark" | "system";
 let memoryAppearance: Appearance = "light";
@@ -64,20 +66,26 @@ export default function DashboardAppearance({ children }: { children: React.Reac
     );
 }
 
-/** Appearance (light/dark/system) switcher for the dashboard header. */
+/** Appearance (light/dark/system) switcher for the dashboard header: an icon button so it never crowds out the page title. */
 export function AppearanceSelect() {
     const { appearance, change } = useContext(AppearanceContext);
     const { t } = useLanguage();
+    const Icon = appearance === "dark" ? Moon : appearance === "system" ? Monitor : Sun;
     return (
-        <UiSelect value={appearance} onValueChange={(v) => change(v as Appearance)}>
-            <UiSelectTrigger className="h-9 w-[118px]" aria-label={t("appearance.label")}>
-                <UiSelectValue />
-            </UiSelectTrigger>
-            <UiSelectContent>
-                <UiSelectItem value="light">{t("appearance.light")}</UiSelectItem>
-                <UiSelectItem value="dark">{t("appearance.dark")}</UiSelectItem>
-                <UiSelectItem value="system">{t("appearance.system")}</UiSelectItem>
-            </UiSelectContent>
-        </UiSelect>
+        <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+                <Button type="button" variant="ghost" size="icon" aria-label={`${t("appearance.label")}: ${t(`appearance.${appearance}`)}`} title={t("appearance.label")}>
+                    <Icon />
+                </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-40">
+                <DropdownMenuLabel>{t("appearance.label")}</DropdownMenuLabel>
+                <DropdownMenuRadioGroup value={appearance} onValueChange={(v) => change(v as Appearance)}>
+                    <DropdownMenuRadioItem value="light"><Sun />{t("appearance.light")}</DropdownMenuRadioItem>
+                    <DropdownMenuRadioItem value="dark"><Moon />{t("appearance.dark")}</DropdownMenuRadioItem>
+                    <DropdownMenuRadioItem value="system"><Monitor />{t("appearance.system")}</DropdownMenuRadioItem>
+                </DropdownMenuRadioGroup>
+            </DropdownMenuContent>
+        </DropdownMenu>
     );
 }
