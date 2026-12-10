@@ -1,6 +1,7 @@
 import QRCode from "qrcode";
 import type { InvoiceItem, InvoiceWithDetails, UserCompany } from "@/types";
 import { buildGirocodePayload } from "@/lib/girocode";
+import { calculateInvoiceTotals, type PriceMode } from "@/lib/currencyUtils";
 
 export const ZUGFERD_BRAND_COLORS = {
     primary: "#2855d9",
@@ -50,6 +51,7 @@ export interface TotalsLayoutInput {
     totalGross: number;
     items: Pick<InvoiceItem, "quantity" | "price" | "discount_percent" | "tax_rate_percent">[];
     isSmallBusiness?: boolean;
+    priceMode?: PriceMode;
     measureRowHeight: (
         label: string,
         value: string,
@@ -97,9 +99,35 @@ export function buildVatSummaryRows(
     items: Pick<InvoiceItem, "quantity" | "price" | "discount_percent" | "tax_rate_percent">[],
     totalVat: number,
     isSmallBusiness?: boolean,
+    priceMode: PriceMode = "net",
 ): VatRowSummary[] {
     if (isSmallBusiness) {
         return [{ rate: 0, label: "MwSt. (0 %):", amount: 0 }];
+    }
+
+    if (priceMode === "gross") {
+        // Gross mode derives VAT per line from the gross line totals; use the
+        // same per-rate sums that were stored with the invoice.
+        const breakdown = calculateInvoiceTotals(
+            items.map((item) => ({
+                quantity: item.quantity,
+                price: item.price,
+                tax_rate_percent: item.tax_rate_percent ?? 0,
+                discount_percent: item.discount_percent || 0,
+            })),
+            "gross",
+        ).vatBreakdown;
+        if (breakdown.length === 0) {
+            return [{ rate: null, label: "MwSt. gesamt:", amount: totalVat }];
+        }
+        if (breakdown.length === 1) {
+            return [{ rate: breakdown[0].rate, label: `MwSt. (${formatTaxRate(breakdown[0].rate)} %):`, amount: totalVat }];
+        }
+        return breakdown.map(({ rate, amount }) => ({
+            rate,
+            label: `MwSt. (${formatTaxRate(rate)} %):`,
+            amount,
+        }));
     }
 
     const byRate = new Map<number, number>();
@@ -154,6 +182,7 @@ export function computeTotalsLayout(input: TotalsLayoutInput): TotalsLayout {
         input.items,
         input.totalVat,
         input.isSmallBusiness,
+        input.priceMode,
     );
 
     const rawRows: Array<{ kind: "subtotal" | "vat"; label: string; value: string; height: number }> = [

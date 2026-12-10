@@ -1,3 +1,4 @@
+import { InvoiceWriteError, priceModeSchemaError } from "@/lib/server/invoiceWrite";
 import { NextRequest, NextResponse } from "next/server";
 import { Query, ID, Permission, Role } from "node-appwrite";
 import {
@@ -9,6 +10,7 @@ import {
 import {
     calculateInvoiceTotals,
     calculateLineItemTotals,
+    normalizePriceMode,
 } from "@/lib/currencyUtils";
 
 export async function GET() {
@@ -76,6 +78,7 @@ export async function GET() {
             purchase_order_ref: doc.purchaseOrderRef ?? undefined,
             payment_terms: doc.paymentTerms ?? undefined,
             converted_invoice_id: doc.convertedInvoiceId ?? null,
+            price_mode: normalizePriceMode(doc.priceMode),
             created_at: new Date(doc.$createdAt).getTime(),
             updated_at: new Date(doc.$updatedAt).getTime(),
             client: clientsMap.get(doc.clientId) || undefined,
@@ -109,6 +112,7 @@ export async function POST(request: NextRequest) {
         const body = await request.json();
 
         const offerId = ID.unique();
+        const priceMode = normalizePriceMode(body.price_mode);
         const totals = calculateInvoiceTotals(
             body.items.map(
                 (item: {
@@ -123,6 +127,7 @@ export async function POST(request: NextRequest) {
                     discount_percent: item.discount_percent || 0,
                 }),
             ),
+            priceMode,
         );
 
         const permissions = [
@@ -131,27 +136,37 @@ export async function POST(request: NextRequest) {
             Permission.delete(Role.user(user.$id)),
         ];
 
-        await databases.createDocument(
-            DATABASE_ID,
-            COLLECTIONS.OFFERS,
-            offerId,
-            {
-                userId: user.$id,
-                clientId: body.client_id,
-                offerNumber: body.offer_number,
-                issueDate: body.issue_date,
-                validUntil: body.valid_until || null,
-                subtotal: totals.netAfterDiscount,
-                totalVat: totals.totalVAT,
-                totalGross: totals.totalGross,
-                status: "draft",
-                notes: body.notes || null,
-                purchaseOrderRef: body.purchase_order_ref || null,
-                paymentTerms: body.payment_terms || null,
-                convertedInvoiceId: null,
-            },
-            permissions,
-        );
+        try {
+            await databases.createDocument(
+                DATABASE_ID,
+                COLLECTIONS.OFFERS,
+                offerId,
+                {
+                    userId: user.$id,
+                    clientId: body.client_id,
+                    offerNumber: body.offer_number,
+                    issueDate: body.issue_date,
+                    validUntil: body.valid_until || null,
+                    subtotal: totals.netAfterDiscount,
+                    totalVat: totals.totalVAT,
+                    totalGross: totals.totalGross,
+                    status: "draft",
+                    notes: body.notes || null,
+                    purchaseOrderRef: body.purchase_order_ref || null,
+                    paymentTerms: body.payment_terms || null,
+                    convertedInvoiceId: null,
+                    // Only gross is written, so schemas without priceMode keep working for net offers.
+                    ...(priceMode === "gross" ? { priceMode } : {}),
+                },
+                permissions,
+            );
+        } catch (createError) {
+            const mapped = priceModeSchemaError(createError, priceMode);
+            if (mapped instanceof InvoiceWriteError) {
+                return NextResponse.json({ error: mapped.message }, { status: mapped.status });
+            }
+            throw createError;
+        }
 
         for (const item of body.items) {
             const itemCalc = calculateLineItemTotals(
@@ -159,6 +174,7 @@ export async function POST(request: NextRequest) {
                 item.price,
                 item.tax_rate_percent,
                 item.discount_percent || 0,
+                priceMode,
             );
             await databases.createDocument(
                 DATABASE_ID,

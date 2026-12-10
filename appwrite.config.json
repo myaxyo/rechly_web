@@ -786,6 +786,15 @@
                     "size": 64,
                     "default": null,
                     "encrypt": false
+                },
+                {
+                    "key": "priceMode",
+                    "type": "string",
+                    "required": false,
+                    "array": false,
+                    "size": 8,
+                    "default": null,
+                    "encrypt": false
                 }
             ],
             "indexes": [
@@ -1170,6 +1179,15 @@
                     "required": false,
                     "array": false,
                     "size": 36,
+                    "default": null,
+                    "encrypt": false
+                },
+                {
+                    "key": "priceMode",
+                    "type": "string",
+                    "required": false,
+                    "array": false,
+                    "size": 8,
                     "default": null,
                     "encrypt": false
                 }

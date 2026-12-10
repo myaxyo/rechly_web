@@ -2,11 +2,13 @@
 import HelpLink from "@/components/dashboard/HelpLink";
 
 import DecimalInput from "@/components/DecimalInput";
+import { PriceModeToggle, readPreferredPriceMode } from "@/components/dashboard/PriceModeToggle";
 import { InvoiceIdentifierEditor } from "@/components/dashboard/EInvoiceFields";
 import { type EInvoiceData } from "@/lib/eRechnung/identifiers";
 import {
     buildInvoiceFormData,
     resolveSubmittedInvoiceNumber,
+    retaxLinePrice,
     summarizeServicePeriod,
     validateInvoiceDraft,
     type InvoiceLineItem as LineItem,
@@ -57,6 +59,11 @@ import { runInvoiceAssistant, parseInvoiceDraftWithAI } from "@/lib/aiService";
 import {
     formatCurrency,
     calculateInvoiceTotals,
+    calculateLineItemTotals,
+    displayUnitPrice,
+    normalizePriceMode,
+    storedUnitPrice,
+    type PriceMode,
     type InvoiceTotals,
 } from "@/lib/currencyUtils";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -84,6 +91,13 @@ export default function InvoiceCreatePage() {
 
     const [selectedClient, setSelectedClient] = useState<Client | null>(null);
     const [lineItems, setLineItems] = useState<LineItem[]>([]);
+    // Line prices in state are always net; gross mode only changes entry/display.
+    const [priceMode, setPriceMode] = useState<PriceMode>("net");
+    useEffect(() => {
+        // New documents start in the mode the user picked last; drafts and
+        // duplicates override this with their own mode when they load.
+        setPriceMode(readPreferredPriceMode());
+    }, []);
     const [invoiceDate, setInvoiceDate] = useState(dayjs());
     const [dueDate, setDueDate] = useState(dayjs().add(14, "day"));
     const [invoiceNumber, setInvoiceNumber] = useState("");
@@ -272,6 +286,7 @@ export default function InvoiceCreatePage() {
             })),
         });
         // applyDraftData resets these for duplicates; a draft keeps its own values.
+        setPriceMode(normalizePriceMode(source.price_mode));
         if (source.e_invoice) setEInvoice(source.e_invoice);
         setPaymentTerms(source.payment_terms ?? "");
         setInvoiceNumber(source.invoice_number);
@@ -313,6 +328,7 @@ export default function InvoiceCreatePage() {
                         service_date_end: item.service_date_end,
                     })),
                 });
+                setPriceMode(normalizePriceMode(source.price_mode));
                 toast.success(t("invoiceCreate.duplicatedNotice"));
             } else if (templateId) {
                 const tpl = templates.find((item) => item.id === templateId);
@@ -387,6 +403,14 @@ export default function InvoiceCreatePage() {
         setLineItems(
             lineItems.map((item) => {
                 if (item.key === key) {
+                    if (field === "tax_rate_percent") {
+                        const rate = Number(value);
+                        return {
+                            ...item,
+                            tax_rate_percent: rate,
+                            price: retaxLinePrice(item.price, item.tax_rate_percent, rate, priceMode),
+                        };
+                    }
                     return { ...item, [field]: value };
                 }
                 return item;
@@ -526,6 +550,7 @@ export default function InvoiceCreatePage() {
             tax_rate_percent: item.tax_rate_percent,
             discount_percent: item.discount_percent,
         })),
+        priceMode,
     );
 
     /** Adopt min start / max end from per-item service dates. */
@@ -630,6 +655,7 @@ export default function InvoiceCreatePage() {
                 deliveryDateStart: deliveryDateStart?.format("YYYY-MM-DD"),
                 deliveryDateEnd: deliveryDateEnd?.format("YYYY-MM-DD"),
                 lineItems,
+                priceMode,
             });
 
             if (editId) {
@@ -957,6 +983,9 @@ export default function InvoiceCreatePage() {
                                     {t("invoiceCreate.freePosition")}
                                 </Button>
                             </div>
+                            {!company?.is_small_business && (
+                                <PriceModeToggle value={priceMode} onChange={setPriceMode} />
+                            )}
 
                             <div className="overflow-x-auto">
                                 <Table>
@@ -972,10 +1001,10 @@ export default function InvoiceCreatePage() {
                                             <TableHead>{t("invoiceCreate.description")}</TableHead>
                                             <TableHead className="w-[110px]">{t("invoiceCreate.quantity")}</TableHead>
                                             <TableHead className="w-[110px]">{t("invoiceDetail.unit")}</TableHead>
-                                            <TableHead className="w-[130px]">{t("invoiceCreate.unitPrice")}</TableHead>
+                                            <TableHead className="w-[130px]">{priceMode === "gross" ? t("invoiceCreate.unitPriceGross") : t("invoiceCreate.unitPrice")}</TableHead>
                                             <TableHead className="w-[110px]">{t("invoiceCreate.vat")}</TableHead>
                                             <TableHead className="w-[230px]">{t("invoiceCreate.itemServicePeriod")}</TableHead>
-                                            <TableHead className="w-[110px] text-right">{t("invoiceCreate.lineTotal")}</TableHead>
+                                            <TableHead className="w-[110px] text-right">{priceMode === "gross" ? t("invoiceCreate.lineTotalGross") : t("invoiceCreate.lineTotal")}</TableHead>
                                             <TableHead className="w-[96px]"><span className="sr-only">Actions</span></TableHead>
                                         </TableRow>
                                     </TableHeader>
@@ -1041,8 +1070,8 @@ export default function InvoiceCreatePage() {
                                                         </Select>
                                                     </TableCell>
                                                     <TableCell>
-                                                        <DecimalInput value={record.price} min={0} step={0.01} precision={2} addonAfter="€"
-                                                            onChange={(val) => updateLineItem(record.key, "price", val || 0)} style={{ width: "100%" }} />
+                                                        <DecimalInput value={displayUnitPrice(record.price, record.tax_rate_percent, priceMode)} min={0} step={0.01} precision={2} addonAfter="€"
+                                                            onChange={(val) => updateLineItem(record.key, "price", storedUnitPrice(val || 0, record.tax_rate_percent, priceMode))} style={{ width: "100%" }} />
                                                     </TableCell>
                                                     <TableCell>
                                                         <Select value={String(record.tax_rate_percent)} onValueChange={(val) => updateLineItem(record.key, "tax_rate_percent", Number(val))}>
@@ -1064,7 +1093,9 @@ export default function InvoiceCreatePage() {
                                                             }}
                                                         />
                                                     </TableCell>
-                                                    <TableCell className="text-right font-medium">{formatCurrency(record.quantity * record.price)}</TableCell>
+                                                    <TableCell className="text-right font-medium">{formatCurrency(priceMode === "gross"
+                                                        ? calculateLineItemTotals(record.quantity, record.price, record.tax_rate_percent, 0, "gross").displayTotal
+                                                        : record.quantity * record.price)}</TableCell>
                                                     <TableCell>
                                                         <div className="flex">
                                                             <Tooltip>

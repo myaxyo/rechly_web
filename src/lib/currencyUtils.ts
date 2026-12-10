@@ -74,20 +74,91 @@ export const roundCurrency = (amount: number): number => {
 };
 
 /**
- * Calculate line item totals
+ * How unit prices are entered and shown on a document.
+ * - "net": the unit price is net, VAT is added per line (default).
+ * - "gross": the user enters gross unit prices; the gross line totals are
+ *   authoritative and net/VAT are derived from them per line.
+ *
+ * Stored `price` values are always NET unit prices in both modes, so every
+ * consumer that reads `price` as net (XRechnung/ZUGFeRD XML, DATEV, stats)
+ * keeps working. In gross mode the net price is kept unrounded so the
+ * entered gross price can be recovered exactly with `grossUnitPrice`.
+ */
+export type PriceMode = "net" | "gross";
+
+export const normalizePriceMode = (value: unknown): PriceMode =>
+    value === "gross" ? "gross" : "net";
+
+const round4 = (amount: number): number => Math.round(amount * 10000) / 10000;
+
+/** Gross unit price for a stored net unit price (4 decimals). */
+export const grossUnitPrice = (netPrice: number, taxRate: number): number =>
+    round4(netPrice * (1 + taxRate / 100));
+
+/** Net unit price (unrounded) for an entered gross unit price. */
+export const netUnitPriceFromGross = (grossPrice: number, taxRate: number): number =>
+    grossPrice / (1 + taxRate / 100);
+
+/** Unit price as the user sees and edits it in the given mode. */
+export const displayUnitPrice = (netPrice: number, taxRate: number, mode: PriceMode): number =>
+    mode === "gross" ? grossUnitPrice(netPrice, taxRate) : netPrice;
+
+/** Stored net unit price for a price the user entered in the given mode. */
+export const storedUnitPrice = (enteredPrice: number, taxRate: number, mode: PriceMode): number =>
+    mode === "gross" ? netUnitPriceFromGross(enteredPrice, taxRate) : enteredPrice;
+
+export interface LineItemTotals {
+    /** Net amount before discount. */
+    subtotal: number;
+    /** Net discount amount. */
+    discountAmount: number;
+    /** Net line amount (EN 16931 BT-131). */
+    netAfterDiscount: number;
+    taxAmount: number;
+    /** Gross line amount. */
+    total: number;
+    /** Unit price as shown in the given mode (net or gross). */
+    displayUnitPrice: number;
+    /** Line total as shown in the given mode (net or gross, after discount). */
+    displayTotal: number;
+}
+
+/**
+ * Calculate line item totals. `price` is always the stored NET unit price.
+ * In gross mode the gross line total is computed from the gross unit price
+ * first and net/VAT are derived from it, so the document total matches the
+ * gross prices the user entered to the cent.
  */
 export const calculateLineItemTotals = (
     quantity: number,
     price: number,
     taxRate: number,
-    discountPercent: number = 0
-): {
-    subtotal: number;
-    discountAmount: number;
-    netAfterDiscount: number;
-    taxAmount: number;
-    total: number;
-} => {
+    discountPercent: number = 0,
+    mode: PriceMode = "net"
+): LineItemTotals => {
+    if (mode === "gross") {
+        const factor = 1 + taxRate / 100;
+        const unitGross = grossUnitPrice(price, taxRate);
+        const grossSubtotal = roundCurrency(quantity * unitGross);
+        const grossDiscount = roundCurrency(
+            calculatePercentage(grossSubtotal, discountPercent)
+        );
+        const total = roundCurrency(grossSubtotal - grossDiscount);
+        const netAfterDiscount = roundCurrency(total / factor);
+        const taxAmount = roundCurrency(total - netAfterDiscount);
+        const subtotal = roundCurrency(grossSubtotal / factor);
+        const discountAmount = roundCurrency(subtotal - netAfterDiscount);
+        return {
+            subtotal,
+            discountAmount,
+            netAfterDiscount,
+            taxAmount,
+            total,
+            displayUnitPrice: unitGross,
+            displayTotal: total,
+        };
+    }
+
     const subtotal = roundCurrency(quantity * price);
     const discountAmount = roundCurrency(
         calculatePercentage(subtotal, discountPercent)
@@ -102,6 +173,8 @@ export const calculateLineItemTotals = (
         netAfterDiscount,
         taxAmount,
         total,
+        displayUnitPrice: price,
+        displayTotal: netAfterDiscount,
     };
 };
 
@@ -112,7 +185,8 @@ export interface InvoiceTotals {
     subtotal: number;
     totalDiscount: number;
     netAfterDiscount: number;
-    vatBreakdown: { rate: number; amount: number }[];
+    /** VAT per rate; `net` is the taxable basis (sum of line net amounts). */
+    vatBreakdown: { rate: number; amount: number; net: number }[];
     totalVAT: number;
     totalGross: number;
 }
@@ -123,19 +197,21 @@ export const calculateInvoiceTotals = (
         price: number;
         tax_rate_percent: number;
         discount_percent: number;
-    }>
+    }>,
+    mode: PriceMode = "net"
 ): InvoiceTotals => {
     let subtotal = 0;
     let totalDiscount = 0;
     let netAfterDiscount = 0;
-    const vatByRate: Map<number, number> = new Map();
+    const vatByRate: Map<number, { amount: number; net: number }> = new Map();
 
     items.forEach((item) => {
         const itemCalc = calculateLineItemTotals(
             item.quantity,
             item.price,
             item.tax_rate_percent,
-            item.discount_percent
+            item.discount_percent,
+            mode
         );
 
         subtotal += itemCalc.subtotal;
@@ -143,13 +219,20 @@ export const calculateInvoiceTotals = (
         netAfterDiscount += itemCalc.netAfterDiscount;
 
         // Accumulate VAT by rate
-        const currentVAT = vatByRate.get(item.tax_rate_percent) || 0;
-        vatByRate.set(item.tax_rate_percent, currentVAT + itemCalc.taxAmount);
+        const current = vatByRate.get(item.tax_rate_percent) || { amount: 0, net: 0 };
+        vatByRate.set(item.tax_rate_percent, {
+            amount: current.amount + itemCalc.taxAmount,
+            net: current.net + itemCalc.netAfterDiscount,
+        });
     });
 
     // Build VAT breakdown
     const vatBreakdown = Array.from(vatByRate.entries())
-        .map(([rate, amount]) => ({ rate, amount: roundCurrency(amount) }))
+        .map(([rate, sums]) => ({
+            rate,
+            amount: roundCurrency(sums.amount),
+            net: roundCurrency(sums.net),
+        }))
         .sort((a, b) => b.rate - a.rate);
 
     const totalVAT = roundCurrency(

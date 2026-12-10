@@ -1,3 +1,4 @@
+import { normalizePriceMode } from "@/lib/currencyUtils";
 import { Query, type Databases } from "node-appwrite";
 import { COLLECTIONS, DATABASE_ID } from "@/lib/appwrite-server";
 import { readEInvoiceData } from "@/lib/eRechnung/identifiers";
@@ -129,6 +130,7 @@ export async function generateInvoicePdf(
         status: doc.status || "draft",
         correction_type: doc.correctionType ?? null,
         corrects_invoice_id: doc.correctsInvoiceId ?? null,
+        price_mode: normalizePriceMode(doc.priceMode),
         notes: doc.notes ?? undefined,
         payment_terms: doc.paymentTerms ?? undefined,
         purchase_order_ref: doc.purchaseOrderRef ?? undefined,

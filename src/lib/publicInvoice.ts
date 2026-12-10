@@ -2,6 +2,7 @@ import { Query } from "node-appwrite";
 import { createAdminClient, DATABASE_ID, COLLECTIONS } from "@/lib/appwrite-server";
 import { buildGirocodePayload } from "@/lib/girocode";
 import { isValidShareToken } from "@/lib/shareToken";
+import { displayUnitPrice, normalizePriceMode, type PriceMode } from "@/lib/currencyUtils";
 
 export interface PublicInvoice {
     invoiceNumber: string;
@@ -11,6 +12,8 @@ export interface PublicInvoice {
     subtotal: number;
     totalVat: number;
     totalGross: number;
+    /** "gross": item prices below are gross unit prices. */
+    priceMode: PriceMode;
     notes?: string;
     paymentTerms?: string;
     sellerName: string;
@@ -63,6 +66,7 @@ export async function getPublicInvoice(token: string): Promise<PublicInvoice | n
     const sellerName: string = company?.name || "Rechly-Nutzer";
     const sellerIban: string | undefined = company?.bankIban || undefined;
     const totalGross = Number(doc.totalGross ?? 0);
+    const priceMode = normalizePriceMode(doc.priceMode);
 
     return {
         invoiceNumber: doc.invoiceNumber,
@@ -72,6 +76,7 @@ export async function getPublicInvoice(token: string): Promise<PublicInvoice | n
         subtotal: Number(doc.subtotal ?? 0),
         totalVat: Number(doc.totalVat ?? 0),
         totalGross,
+        priceMode,
         notes: doc.notes ?? undefined,
         paymentTerms: doc.paymentTerms ?? undefined,
         sellerName,
@@ -81,7 +86,7 @@ export async function getPublicInvoice(token: string): Promise<PublicInvoice | n
             description: item.description,
             quantity: Number(item.quantity ?? 0),
             unitOfMeasure: item.unitOfMeasure || "Stück",
-            price: Number(item.price ?? 0),
+            price: displayUnitPrice(Number(item.price ?? 0), Number(item.taxRatePercent ?? 19), priceMode),
             taxRatePercent: Number(item.taxRatePercent ?? 19),
             total: Number(item.total ?? 0),
         })),

@@ -103,7 +103,7 @@ export default async function PublicInvoicePage({
                             <tr style={{ textAlign: "left", color: "#526174", fontSize: 12 }}>
                                 <th style={{ padding: "8px 6px", borderBottom: "1px solid #e3e9f1" }}>Leistung</th>
                                 <th style={{ padding: "8px 6px", borderBottom: "1px solid #e3e9f1" }}>Menge</th>
-                                <th style={{ padding: "8px 6px", borderBottom: "1px solid #e3e9f1" }}>Einzelpreis</th>
+                                <th style={{ padding: "8px 6px", borderBottom: "1px solid #e3e9f1" }}>{invoice.priceMode === "gross" ? "Einzelpreis brutto" : "Einzelpreis"}</th>
                                 <th style={{ padding: "8px 6px", borderBottom: "1px solid #e3e9f1" }}>MwSt.</th>
                                 <th style={{ padding: "8px 6px", borderBottom: "1px solid #e3e9f1", textAlign: "right" }}>Betrag</th>
                             </tr>

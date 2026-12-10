@@ -1,4 +1,5 @@
 import type { EInvoiceData } from "@/lib/eRechnung/identifiers";
+import type { PriceMode } from "@/lib/currencyUtils";
 // Database entity types - Shared with mobile app
 
 export interface UserCompany {
@@ -90,6 +91,8 @@ export interface Invoice {
     corrects_invoice_id?: string | null;
     /** Unguessable token for the public invoice link (/i/[token]), when shared. */
     share_token?: string;
+    /** How unit prices were entered; stored item prices are always net. */
+    price_mode?: PriceMode;
     created_at: number;
     updated_at: number;
 }
@@ -200,6 +203,8 @@ export interface InvoiceFormData {
     delivery_date_start?: string;
     delivery_date_end?: string;
     payment_terms?: string;
+    /** "gross": item prices are net prices derived from entered gross prices. */
+    price_mode?: PriceMode;
     items: InvoiceItemFormData[];
 }
 
@@ -326,6 +331,8 @@ export interface Offer {
     purchase_order_ref?: string;
     payment_terms?: string;
     converted_invoice_id?: string | null;
+    /** How unit prices were entered; stored item prices are always net. */
+    price_mode?: PriceMode;
     created_at: number;
     updated_at: number;
 }
@@ -372,6 +379,7 @@ export interface OfferFormData {
     notes?: string;
     purchase_order_ref?: string;
     payment_terms?: string;
+    price_mode?: PriceMode;
     items: OfferItemFormData[];
 }
 

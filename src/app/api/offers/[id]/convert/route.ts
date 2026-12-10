@@ -82,6 +82,8 @@ export async function POST(
             purchaseOrderRef: offerDoc.purchaseOrderRef || null,
             deliveryDate: null,
             paymentTerms: offerDoc.paymentTerms || null,
+            // Gross offers stay gross invoices (item prices are stored net in both).
+            ...(offerDoc.priceMode === "gross" ? { priceMode: "gross" } : {}),
         };
 
         try {

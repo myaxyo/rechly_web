@@ -10,6 +10,7 @@ import type { InvoiceWithDetails, UserCompany } from "@/types";
 import { isPdfSafeLogo } from "@/lib/companyLogo";
 import { formatServicePeriod } from "@/lib/invoiceForm";
 import { parseEInvoiceData } from "./identifiers";
+import { calculateLineItemTotals, normalizePriceMode } from "@/lib/currencyUtils";
 import {
     formatDeliveryLocation,
     formatPartyIdentifier,
@@ -379,6 +380,9 @@ export async function generateZUGFeRDPDF(
         }
 
         // ── Line Items Table ────────────────────────────────────────────────
+        // Gross mode shows the gross unit price the user entered; the
+        // embedded XML stays net either way.
+        const priceMode = normalizePriceMode(invoice.price_mode);
         const col = {
             desc: { x: PAGE_MARGIN_X + 4, width: 222 },
             qty: { x: PAGE_MARGIN_X + 230, width: 64 },
@@ -401,7 +405,7 @@ export async function generateZUGFeRDPDF(
                 width: col.qty.width,
                 align: "right",
             });
-            doc.text("Einzelpreis", col.price.x, textY, {
+            doc.text(priceMode === "gross" ? "Preis brutto" : "Einzelpreis", col.price.x, textY, {
                 width: col.price.width,
                 align: "right",
             });
@@ -409,7 +413,7 @@ export async function generateZUGFeRDPDF(
                 width: col.vat.width,
                 align: "right",
             });
-            doc.text("Gesamt", col.total.x, textY, {
+            doc.text(priceMode === "gross" ? "Gesamt brutto" : "Gesamt", col.total.x, textY, {
                 width: col.total.width,
                 align: "right",
             });
@@ -422,8 +426,15 @@ export async function generateZUGFeRDPDF(
         let itemY = drawTableHeader(cursorY);
 
         for (const item of invoice.items) {
-            const netUnitPrice =
-                item.price * (1 - (item.discount_percent || 0) / 100);
+            const calc = calculateLineItemTotals(
+                item.quantity,
+                item.price,
+                item.tax_rate_percent,
+                item.discount_percent || 0,
+                priceMode,
+            );
+            const shownUnitPrice =
+                calc.displayUnitPrice * (1 - (item.discount_percent || 0) / 100);
             const itemPeriod = formatServicePeriod(
                 item.service_date_start,
                 item.service_date_end,
@@ -438,11 +449,7 @@ export async function generateZUGFeRDPDF(
             ]
                 .filter(Boolean)
                 .join("\n");
-            const lineNet =
-                item.quantity *
-                item.price *
-                (1 - (item.discount_percent || 0) / 100);
-            const lineGross = lineNet * (1 + item.tax_rate_percent / 100);
+            const lineGross = calc.total;
 
             doc.font("Invoice-Regular").fontSize(9);
             const descHeight = doc.heightOfString(description, {
@@ -465,7 +472,7 @@ export async function generateZUGFeRDPDF(
                 { width: col.qty.width, align: "right" },
             );
             doc.text(
-                `€ ${formatGermanAmount(netUnitPrice)}`,
+                `€ ${formatGermanAmount(shownUnitPrice)}`,
                 col.price.x,
                 itemY,
                 { width: col.price.width, align: "right" },
@@ -505,6 +512,7 @@ export async function generateZUGFeRDPDF(
             totalGross: invoice.total_gross,
             items: invoice.items,
             isSmallBusiness: company.is_small_business,
+            priceMode,
             measureRowHeight: (label, value, font, fontSize) => {
                 doc.font(font === "bold" ? "Invoice-Bold" : "Invoice-Regular").fontSize(fontSize);
                 return Math.max(

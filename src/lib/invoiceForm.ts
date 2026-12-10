@@ -2,6 +2,11 @@ import type { EInvoiceData } from "@/lib/eRechnung/identifiers";
 import { parseEInvoiceData, parseGTIN } from "@/lib/eRechnung/identifiers";
 import { formatDateGerman } from "@/lib/dateUtils";
 import type { InvoiceFormData, InvoiceItemFormData } from "@/types";
+import {
+    displayUnitPrice,
+    storedUnitPrice,
+    type PriceMode,
+} from "@/lib/currencyUtils";
 
 /**
  * Line item as edited in the invoice create form.
@@ -70,6 +75,23 @@ export interface BuildInvoiceFormDataArgs {
     deliveryDateStart?: string;
     deliveryDateEnd?: string;
     lineItems: InvoiceLineItem[];
+    /** Line item prices in form state are always net; this only tells the server how to total them. */
+    priceMode?: PriceMode;
+}
+
+/**
+ * Net price to keep when a line's tax rate changes. In gross mode the
+ * entered gross price stays fixed and the net price is re-derived; in net
+ * mode the net price is unchanged.
+ */
+export function retaxLinePrice(
+    netPrice: number,
+    oldRate: number,
+    newRate: number,
+    mode: PriceMode,
+): number {
+    if (mode !== "gross") return netPrice;
+    return storedUnitPrice(displayUnitPrice(netPrice, oldRate, "gross"), newRate, "gross");
 }
 
 /**
@@ -88,6 +110,7 @@ export function buildInvoiceFormData({
     deliveryDateStart,
     deliveryDateEnd,
     lineItems,
+    priceMode,
 }: BuildInvoiceFormDataArgs): InvoiceFormData {
     const items: InvoiceItemFormData[] = lineItems.map((item) => ({
         gtin: parseGTIN(item.gtin),
@@ -126,6 +149,7 @@ export function buildInvoiceFormData({
         purchase_order_ref: purchaseOrderRef?.trim() || undefined,
         ...(deliveryDateStart ? { delivery_date_start: deliveryDateStart } : {}),
         ...(deliveryDateEnd ? { delivery_date_end: deliveryDateEnd } : {}),
+        price_mode: priceMode === "gross" ? "gross" : "net",
         items,
     };
 }
