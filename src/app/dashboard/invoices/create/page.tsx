@@ -1330,9 +1330,9 @@ export default function InvoiceCreatePage() {
                             <Separator />
 
                             <div className="flex flex-col items-end gap-1 text-sm">
-                                <span>{t("invoiceCreate.subtotal")}: <strong>{formatCurrency(totals.netAfterDiscount)}</strong></span>
-                                <span>{t("invoiceCreate.vat")}: <strong>{formatCurrency(totals.totalVAT)}</strong></span>
-                                <span className="text-lg font-semibold">{t("invoiceCreate.total")}: {formatCurrency(totals.totalGross)}</span>
+                                <span>{t("invoiceCreate.subtotal")}: <strong>{formatCurrency(totals.netAfterDiscount, language)}</strong></span>
+                                <span>{t("invoiceCreate.vat")}: <strong>{formatCurrency(totals.totalVAT, language)}</strong></span>
+                                <span className="text-lg font-semibold">{t("invoiceCreate.total")}: {formatCurrency(totals.totalGross, language)}</span>
                             </div>
                         </CardContent>
                     </Card>
@@ -1467,7 +1467,7 @@ export default function InvoiceCreatePage() {
                                     </div>
                                     <div>
                                         <p className="text-sm text-muted-foreground">{t("invoiceCreate.totalAmount")}</p>
-                                        <p className="text-xl font-semibold">{formatCurrency(totals.totalGross)}</p>
+                                        <p className="text-xl font-semibold">{formatCurrency(totals.totalGross, language)}</p>
                                     </div>
                                     <div className="border-t border-border pt-2 text-xs text-muted-foreground">
                                         {company?.bank_iban ? (
