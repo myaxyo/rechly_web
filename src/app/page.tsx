@@ -25,7 +25,6 @@ const structuredData = {
             inLanguage: ["de", "en"],
             description,
             isAccessibleForFree: true,
-            offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
             author: { "@id": `${siteUrl}/#organization` },
             publisher: { "@id": `${siteUrl}/#organization` },
             featureList: [

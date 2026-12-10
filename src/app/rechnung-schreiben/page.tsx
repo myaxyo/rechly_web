@@ -92,7 +92,7 @@ export default function RechnungSchreibenPage() {
                     title: "Rechnung nach DIN 5008: Struktur für Fensterbriefumschläge & PDF",
                     body: [
                         "Der Standard DIN 5008 regelt die Schreib- und Gestaltungsregeln für die Textverarbeitung im geschäftlichen Schriftverkehr. Ein sauberes Layout stellt sicher, dass Anschrift, Datum, Betreffzeile und Tabellen auf Anhieb lesbar sind und bei Briefversand exakt in das Adressfenster passen.",
-                        "Rechly baut alle PDF-Dokumente automatisch nach DIN 5008 auf: Absenderzeile, Empfängerfeld, Betreff mit Rechnungsnummer, klare Positionstabelle und rechtssichere Fußzeile mit Bankverbindung und Pflichtangaben.",
+                        "Rechly baut alle PDF-Dokumente automatisch nach DIN 5008 auf: Absenderzeile, Empfängerfeld, Betreff mit Rechnungsnummer, klare Positionstabelle und Fußzeile mit Bankverbindung und Pflichtangaben.",
                     ],
                     bullets: [
                         "Anschriftfeld mit korrekter Zusatz- und Vermerkzone",

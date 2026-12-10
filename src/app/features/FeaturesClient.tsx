@@ -73,7 +73,7 @@ export default function FeaturesClient() {
     ];
 
     const rows: Row[] = [
-        { label: ["Preis", "Price"], rechly: l("0 € — dauerhaft kostenlos", "€0 — free forever"), lex: "7,90–32,90 €/Monat", sev: "8,90–25,90 €/Monat" },
+        { label: ["Preis", "Price"], rechly: l("Kostenlos und Open Source", "Free and open source"), lex: "7,90–32,90 €/Monat", sev: "8,90–25,90 €/Monat" },
         { label: ["Rechnungs-Limit im Gratistarif", "Invoice limit on free tier"], rechly: l("Kein Limit", "No limit"), lex: "—", sev: l("3 / Monat", "3 / month") },
         { label: ["E-Rechnung (XRechnung & ZUGFeRD)", "E-invoicing (XRechnung & ZUGFeRD)"], rechly: true, lex: l("Nur im Top-Tarif", "Top tier only"), sev: true },
         { label: ["Terminbuchung inklusive", "Appointment booking included"], rechly: true, lex: false, sev: false },
@@ -98,10 +98,10 @@ export default function FeaturesClient() {
             <main>
                 <section className={s.hero}>
                     <p className={s.kicker}>{l("Funktionen", "Features")}</p>
-                    <h1>{l("Alles für deine Rechnungen. Für 0 €.", "Everything for your invoices. For €0.")}</h1>
+                    <h1>{l("Alles für deine Rechnungen. Kostenlos und Open Source.", "Everything for your invoices. Free and open source.")}</h1>
                     <p className={s.heroText}>
                         {l(
-                            "Andere Anbieter verteilen diese Funktionen auf teure Tarife. Rechly gibt sie dir komplett — kostenlos, ohne Limits und mit offenem Quellcode.",
+                            "Andere Anbieter verteilen diese Funktionen auf teure Tarife. Rechly gibt sie dir komplett — kostenlos und mit offenem Quellcode.",
                             "Other providers spread these features across expensive tiers. Rechly gives you all of it — free, without limits and with open source code.",
                         )}
                     </p>

@@ -248,7 +248,7 @@ export function StornorechnungGenerator() {
                 <div className="lg:col-span-5 p-6 rounded-2xl bg-slate-900 text-white flex flex-col justify-between space-y-5">
                     <div className="space-y-3">
                         <span className="text-xs font-bold uppercase tracking-wider text-rose-300">
-                            GoBD-konformer Korrekturbetrag
+                            Korrekturbetrag
                         </span>
                         <div className="space-y-1.5 text-sm border-b border-white/10 pb-3">
                             <div className="flex justify-between text-slate-300">
@@ -265,7 +265,7 @@ export function StornorechnungGenerator() {
                             </div>
                         </div>
                         <p className="text-xs text-slate-300 leading-relaxed">
-                            Nach den GoBD darf eine bereits versendete oder gebuchte Rechnung nicht einfach überschrieben oder gelöscht werden. Diese Stornorechnung referenziert die Originalrechnung rechtssicher.
+                            Nach den GoBD darf eine bereits versendete oder gebuchte Rechnung nicht einfach überschrieben oder gelöscht werden. Diese Stornorechnung referenziert die Originalrechnung.
                         </p>
                     </div>
 
