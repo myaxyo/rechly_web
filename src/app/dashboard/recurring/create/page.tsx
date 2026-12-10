@@ -31,6 +31,7 @@ import { createRecurring } from "@/lib/recurringService";
 import { formatCurrency, calculateInvoiceTotals } from "@/lib/currencyUtils";
 import type { Client, Product, RecurringFormData } from "@/types";
 import { useLanguage } from "@/contexts/LanguageContext";
+import SearchSelect from "@/components/dashboard/SearchSelect";
 
 interface LineItem {
     key: string;
@@ -53,7 +54,7 @@ const intervalOptions = [
 
 export default function RecurringCreatePage() {
     const router = useRouter();
-    const { t } = useLanguage();
+    const { language, t } = useLanguage();
 
     const [currentStep, setCurrentStep] = useState(0);
     const [loading, setLoading] = useState(true);
@@ -205,18 +206,19 @@ export default function RecurringCreatePage() {
                 <Card>
                     <CardContent className="flex flex-col gap-4">
                         <h3 className="text-base font-semibold">{t("recurringCreate.selectClient")}</h3>
-                        <Select
-                            value={selectedClient?.id}
-                            onValueChange={(val) => setSelectedClient(clients.find((c) => c.id === val) || null)}
-                            disabled={loading}
-                        >
-                            <SelectTrigger aria-label={t("invoiceCreate.searchClients")}><SelectValue placeholder={t("invoiceCreate.searchClients")} /></SelectTrigger>
-                            <SelectContent>
-                                {clients.map((c) => (
-                                    <SelectItem key={c.id} value={c.id ?? ""}>{c.name}</SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
+                        <SearchSelect
+                            options={clients.map((c) => ({
+                                value: c.id ?? "",
+                                label: c.name,
+                                description: [c.contact_person, [c.postal_code, c.city].filter(Boolean).join(" ")].filter(Boolean).join(" · "),
+                                keywords: [c.email, c.address_line1].filter(Boolean).join(" "),
+                            }))}
+                            value={selectedClient?.id ?? ""}
+                            onSelect={(val) => setSelectedClient(clients.find((c) => c.id === val) || null)}
+                            placeholder={t("invoiceCreate.clientSearch")}
+                            searchPlaceholder={t("invoiceCreate.clientSearchInput")}
+                            emptyText={loading ? t("invoices.loading") : t("invoiceCreate.noClientMatch")}
+                        />
                         <div className="flex justify-end">
                             <Button type="button" disabled={!selectedClient} onClick={() => setCurrentStep(1)}>
                                 {t("recurringCreate.next")}
@@ -231,15 +233,20 @@ export default function RecurringCreatePage() {
                 <Card>
                     <CardContent className="flex flex-col gap-4">
                         <div className="flex flex-col gap-3 sm:flex-row">
-                            <div className="w-full sm:w-[250px]">
-                                <Select value={undefined} onValueChange={(val) => addFromProduct(val)}>
-                                    <SelectTrigger aria-label={t("invoiceCreate.addFromProducts")}><SelectValue placeholder={t("invoiceCreate.addFromProducts")} /></SelectTrigger>
-                                    <SelectContent>
-                                        {products.map((prod) => (
-                                            <SelectItem key={prod.id} value={prod.id ?? ""}>{prod.name}</SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
+                            <div className="w-full sm:w-[320px]">
+                                <SearchSelect
+                                    options={products.map((prod) => ({
+                                        value: prod.id ?? "",
+                                        label: prod.name,
+                                        description: prod.description && prod.description !== prod.name ? prod.description : undefined,
+                                        meta: formatCurrency(prod.price, language),
+                                    }))}
+                                    onSelect={(val) => addFromProduct(val)}
+                                    placeholder={t("invoiceCreate.addFromProducts")}
+                                    searchPlaceholder={t("invoiceCreate.productSearchInput")}
+                                    emptyText={t("invoiceCreate.noProductMatch")}
+                                    className="h-9"
+                                />
                             </div>
                             <Button type="button" variant="outline" onClick={addEmptyLine}>
                                 <Plus />

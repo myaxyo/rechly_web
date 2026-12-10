@@ -44,6 +44,7 @@ import type {
     OfferItemFormData,
 } from "@/types";
 import { useLanguage } from "@/contexts/LanguageContext";
+import SearchSelect from "@/components/dashboard/SearchSelect";
 
 interface LineItem {
     key: string;
@@ -59,7 +60,7 @@ const vatOptions = VAT_RATE_OPTIONS;
 
 export default function OfferCreatePage() {
     const router = useRouter();
-    const { t } = useLanguage();
+    const { language, t } = useLanguage();
 
     const [currentStep, setCurrentStep] = useState(0);
     const [loading, setLoading] = useState(true);
@@ -220,17 +221,6 @@ export default function OfferCreatePage() {
         { title: t("offerCreate.done") },
     ];
 
-    const selectOptions = (options: Array<{ value: string | number; label: string }>, value: string | number | undefined, onChange: (v: string) => void, placeholder?: string, disabled = false) => (
-        <Select value={value !== undefined && value !== null && value !== "" ? String(value) : undefined} onValueChange={onChange} disabled={disabled}>
-            <SelectTrigger className="w-full"><SelectValue placeholder={placeholder} /></SelectTrigger>
-            <SelectContent>
-                {options.map((o) => (
-                    <SelectItem key={String(o.value)} value={String(o.value)}>{o.label}</SelectItem>
-                ))}
-            </SelectContent>
-        </Select>
-    );
-
     return (
         <div className="mx-auto flex w-full max-w-[900px] flex-col gap-6">
             <div className="flex items-center gap-3">
@@ -244,13 +234,19 @@ export default function OfferCreatePage() {
                 <Card>
                     <CardContent className="flex flex-col gap-4">
                         <h3 className="text-base font-semibold">{t("offerCreate.selectClient")}</h3>
-                        {selectOptions(
-                            clients.map((c) => ({ value: c.id ?? "", label: c.name })),
-                            selectedClient?.id,
-                            (val) => setSelectedClient(clients.find((c) => c.id === val) || null),
-                            t("invoiceCreate.searchClients"),
-                            loading,
-                        )}
+                        <SearchSelect
+                            options={clients.map((c) => ({
+                                value: c.id ?? "",
+                                label: c.name,
+                                description: [c.contact_person, [c.postal_code, c.city].filter(Boolean).join(" ")].filter(Boolean).join(" · "),
+                                keywords: [c.email, c.address_line1].filter(Boolean).join(" "),
+                            }))}
+                            value={selectedClient?.id ?? ""}
+                            onSelect={(val) => setSelectedClient(clients.find((c) => c.id === val) || null)}
+                            placeholder={t("invoiceCreate.clientSearch")}
+                            searchPlaceholder={t("invoiceCreate.clientSearchInput")}
+                            emptyText={loading ? t("invoices.loading") : t("invoiceCreate.noClientMatch")}
+                        />
                         <div className="flex justify-end">
                             <Button type="button" disabled={!selectedClient} onClick={() => setCurrentStep(1)}>
                                 {t("offerCreate.next")}
@@ -265,18 +261,20 @@ export default function OfferCreatePage() {
                 <Card>
                     <CardContent className="flex flex-col gap-4">
                         <div className="flex flex-col gap-3 sm:flex-row">
-                            <div className="w-full sm:w-[250px]">
-                                <Select
-                                    value={undefined}
-                                    onValueChange={(val) => addFromProduct(val)}
-                                >
-                                    <SelectTrigger aria-label={t("invoiceCreate.addFromProducts")}><SelectValue placeholder={t("invoiceCreate.addFromProducts")} /></SelectTrigger>
-                                    <SelectContent>
-                                        {products.map((prod) => (
-                                            <SelectItem key={prod.id} value={prod.id ?? ""}>{prod.name}</SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
+                            <div className="w-full sm:w-[320px]">
+                                <SearchSelect
+                                    options={products.map((prod) => ({
+                                        value: prod.id ?? "",
+                                        label: prod.name,
+                                        description: prod.description && prod.description !== prod.name ? prod.description : undefined,
+                                        meta: formatCurrency(prod.price, language),
+                                    }))}
+                                    onSelect={(val) => addFromProduct(val)}
+                                    placeholder={t("invoiceCreate.addFromProducts")}
+                                    searchPlaceholder={t("invoiceCreate.productSearchInput")}
+                                    emptyText={t("invoiceCreate.noProductMatch")}
+                                    className="h-9"
+                                />
                             </div>
                             <Button type="button" variant="outline" onClick={addEmptyLine}>
                                 <Plus />
