@@ -34,3 +34,25 @@ Search Console exports contain private analytics and are not stored here.
 Evaluate releases with equal time periods and page/query filters after recrawling.
 Keep ranking changes separate from CTR changes; lab SEO scores alone do not
 measure organic search performance.
+
+## One search intent per URL (Dec 2026)
+
+Several landing pages competed for the same queries. Each URL now has one job;
+check this table before adding a page or changing a title.
+
+| Intent | Owner URL |
+|---|---|
+| kostenlose Rechnungssoftware (browser, open source) | `/kostenlose-rechnungssoftware` |
+| Rechnungsprogramm download / Vollversion / offline | `/desktop` (`/rechnungsprogramm-kostenlos` 301s here) |
+| Open-Source-Rechnungsprogramm | `/open-source` |
+| Rechnung schreiben (how-to) | `/rechnung-schreiben` |
+| Rechnung online erstellen (tool) | `/tools/rechnungsgenerator` |
+| Rechnungsvorlage / Muster | `/rechnungsvorlage`, `/vorlagen/*` |
+| Angebot schreiben (how-to, wording) | `/angebot-schreiben` |
+| Angebot erstellen (tool) | `/tools/angebotsgenerator` |
+| Kleinunternehmer-Rechnung (rules) | `/kleinunternehmer-rechnung` |
+| Rechnung als Kleinunternehmer erstellen (steps) | `/rechnung-fuer-kleinunternehmer-erstellen` |
+
+Tool pages show a "Passend dazu" block built from the Lexikon and Vorlagen
+catalogs (`relatedToolSlugs`). To link a new entry from a tool page, list the
+tool slug there.

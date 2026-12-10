@@ -155,3 +155,38 @@ describe("honest public wording in SEO catalogs and structured data", () => {
         assert.match(readSource("src/app/vorlagen/page.tsx"), new RegExp(`${VORLAGEN_CATALOG.length} Rechnungsvorlagen kostenlos`));
     });
 });
+
+describe("one search intent per URL (Dec 2026)", () => {
+    it("redirects the retired /rechnungsprogramm-kostenlos page and keeps it out of sitemap and navigation", () => {
+        assert.match(readSource("next.config.ts"), /source: "\/rechnungsprogramm-kostenlos", destination: "\/desktop", statusCode: 301/);
+        assert.ok(!fs.existsSync(path.join(ROOT, "src/app/rechnungsprogramm-kostenlos")), "page directory should be removed");
+        for (const file of [
+            "src/app/sitemap.ts",
+            "src/components/landing/Footer.tsx",
+            "src/components/landing/Navbar.tsx",
+            "src/components/landing/sections/ComparisonTopicsSection.tsx",
+            "src/app/desktop/page.tsx",
+            "src/app/tools/page.tsx",
+        ]) {
+            assert.ok(!readSource(file).includes("/rechnungsprogramm-kostenlos"), `${file} still links the retired page`);
+        }
+    });
+
+    it("links every related Lexikon and Vorlagen slug to an existing tool", () => {
+        const toolSlugs = new Set(TOOLS_CATALOG.map((tool) => tool.slug));
+        for (const entry of [...LEXIKON_CATALOG, ...VORLAGEN_CATALOG]) {
+            for (const slug of entry.relatedToolSlugs) {
+                assert.ok(toolSlugs.has(slug), `${entry.slug} references unknown tool ${slug}`);
+            }
+        }
+    });
+
+    it("uses demo data in the new trade templates", () => {
+        for (const slug of ["fliesenleger", "maler-lackierer"]) {
+            const vorlage = VORLAGEN_CATALOG.find((v) => v.slug === slug)!;
+            assert.ok(vorlage, `${slug} template exists`);
+            assert.match(vorlage.presetData.senderName, /^Musterfirma/);
+            assert.match(vorlage.presetData.senderAddress, /Musterstraße 1\n12345 Musterstadt/);
+        }
+    });
+});

@@ -101,6 +101,8 @@ const nextConfig: NextConfig = {
                 destination: "https://rechly.de/:path*",
                 statusCode: 301,
             },
+            // SEO 2026-12: same search intent as /desktop (see docs/SEO.md)
+            { source: "/rechnungsprogramm-kostenlos", destination: "/desktop", statusCode: 301 },
             // SEO quick fixes 2026-11: merged Mahnung hub (see docs/SEO.md)
             { source: "/zahlungserinnerung-schreiben", destination: "/tools/mahnung-generator", statusCode: 301 },
             // Short alias URLs (previously rewrites returning 200 copies)

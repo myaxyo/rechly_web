@@ -4,6 +4,8 @@ import type { Metadata } from "next";
 import { TOOLS_CATALOG, getToolBySlug } from "@/lib/tools/catalog";
 import { createPageMetadata } from "@/lib/seo";
 import ToolLayout from "@/components/tools/ToolLayout";
+import { LEXIKON_CATALOG } from "@/lib/tools/lexikonCatalog";
+import { VORLAGEN_CATALOG } from "@/lib/tools/vorlagenCatalog";
 import ToolLoader from "@/components/tools/ToolLoader";
 
 function ToolSkeleton() {
@@ -67,6 +69,16 @@ export default async function ToolPage({ params }: ToolPageProps) {
             badge: t.badge,
         }));
 
+    // Glossary entries and invoice templates that reference this tool
+    const relatedGuides = [
+        ...LEXIKON_CATALOG.filter((entry) => entry.relatedToolSlugs.includes(tool.slug))
+            .slice(0, 3)
+            .map((entry) => ({ href: `/lexikon/${entry.slug}`, title: entry.term, kind: "Lexikon" })),
+        ...VORLAGEN_CATALOG.filter((vorlage) => vorlage.relatedToolSlugs.includes(tool.slug))
+            .slice(0, 3)
+            .map((vorlage) => ({ href: `/vorlagen/${vorlage.slug}`, title: vorlage.shortTitle, kind: "Vorlage" })),
+    ];
+
     return (
         <ToolLayout
             path={tool.path}
@@ -78,6 +90,7 @@ export default async function ToolPage({ params }: ToolPageProps) {
             guideSections={tool.guideSections}
             faqs={tool.faqs}
             relatedTools={relatedTools}
+            relatedGuides={relatedGuides}
         >
             <Suspense fallback={<ToolSkeleton />}>
                 {renderToolComponent(tool.slug)}

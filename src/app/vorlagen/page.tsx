@@ -19,7 +19,7 @@ import { VORLAGEN_CATALOG } from "@/lib/tools/vorlagenCatalog";
 const siteUrl = getSiteUrl();
 
 export const metadata: Metadata = createPageMetadata({
-    title: "16 Rechnungsvorlagen kostenlos (PDF, Muster & Generator)",
+    title: "18 Rechnungsvorlagen kostenlos (PDF, Muster & Generator)",
     description:
         "14 kostenlose Rechnungsvorlagen für Handwerker (§ 35a), Bau (§ 13b) und Kleinunternehmer (§ 19): online ausfüllen und als PDF laden.",
     path: "/vorlagen",
@@ -88,7 +88,7 @@ export default function VorlagenHubPage() {
                 <div className="max-w-6xl mx-auto px-4 sm:px-6 text-center space-y-5">
                     <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#eef3fd] border border-[#c9d8f5]/60 text-[#1e43b3] text-xs font-bold uppercase tracking-wider">
                         <FileText className="w-3.5 h-3.5" />
-                        16 Vorlagen · DIN 5008 & § 14 UStG
+                        18 Vorlagen · DIN 5008 & § 14 UStG
                     </div>
 
                     <h1 className="text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900 max-w-4xl mx-auto leading-tight">

@@ -23,10 +23,10 @@ const content = {
                     "Für Teams und Selbstständige, die eine ruhigere Alternative für Rechnungen, Kunden und offene Zahlungen vergleichen möchten.",
             },
             {
-                href: "/rechnungsprogramm-kostenlos",
-                title: "Rechnungsprogramm kostenlos",
+                href: "/kostenlose-rechnungssoftware",
+                title: "Kostenlose Rechnungssoftware",
                 description:
-                    "Für Nutzer, die konkret ein kostenloses Rechnungsprogramm für Deutschland suchen, ohne direkt in Preislogik oder Upsells zu laufen.",
+                    "Für alle, die ein kostenloses Open-Source-Rechnungsprogramm für Deutschland suchen: im Browser oder als Desktop-App.",
             },
         ],
     },
@@ -49,10 +49,10 @@ const content = {
                     "For freelancers and small teams comparing invoicing tools with a simpler workflow for reminders and client data.",
             },
             {
-                href: "/rechnungsprogramm-kostenlos",
+                href: "/kostenlose-rechnungssoftware",
                 title: "Free invoicing software",
                 description:
-                    "For searchers who specifically want a free invoicing tool for Germany without immediate pricing friction.",
+                    "For anyone looking for a free, open-source invoicing tool for Germany: in the browser or as a desktop app.",
             },
         ],
     },

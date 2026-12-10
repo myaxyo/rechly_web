@@ -157,6 +157,226 @@ export const VORLAGEN_CATALOG: InvoiceTemplateDefinition[] = [
         relatedToolSlugs: ["rechnungsgenerator", "bautagebuch-vorlage", "stundensatz-rechner", "girocode-generator"],
     },
     {
+        slug: "fliesenleger",
+        title: "Rechnungsvorlage Fliesenleger: Muster mit Lohn- und Materialanteil",
+        shortTitle: "Fliesenleger-Rechnung",
+        eyebrow: "HANDWERK & GEWERBE",
+        category: "Handwerk & Bau",
+        badge: "Lohn & Material getrennt",
+        description:
+            "Kostenlose Rechnungsvorlage für Fliesenleger: Verlegearbeiten nach Quadratmetern, Anfahrt und Material getrennt ausweisen, online ausfüllen und als PDF herunterladen.",
+        metaTitle: "Rechnung Fliesenleger: Muster & Vorlage kostenlos (PDF)",
+        metaDescription:
+            "Rechnung für Fliesenleger als Muster: Verlegearbeiten pro m², Anfahrt und Material getrennt ausweisen, online ausfüllen und als PDF oder XRechnung speichern.",
+        lastModified: "2026-12-10",
+        keywords: [
+            "Rechnung Fliesenleger Muster",
+            "Rechnungsvorlage Fliesenleger",
+            "Fliesenleger Rechnung schreiben",
+            "Fliesenarbeiten Rechnung Vorlage",
+            "Handwerkerrechnung Fliesen § 35a",
+        ],
+        presetData: {
+            invoiceTitle: "RECHNUNG",
+            senderName: "Musterfirma Fliesen GmbH",
+            senderAddress: "Musterstraße 1\n12345 Musterstadt",
+            senderTaxId: "DE123456789",
+            recipientName: "Max Mustermann",
+            recipientAddress: "Beispielweg 2\n12345 Musterstadt",
+            taxMode: "standard",
+            show35aHighlight: true,
+            items: [
+                {
+                    description: "Bodenfliesen verlegen im Dünnbett inkl. Verfugen, Bad (Arbeitsleistung)",
+                    quantity: 12,
+                    unit: "m²",
+                    price: 48.0,
+                    vatRate: 19,
+                    isLabor35a: true,
+                },
+                {
+                    description: "Sockelleisten schneiden und setzen (Arbeitsleistung)",
+                    quantity: 14,
+                    unit: "lfm",
+                    price: 9.5,
+                    vatRate: 19,
+                    isLabor35a: true,
+                },
+                {
+                    description: "An- und Abfahrt",
+                    quantity: 1,
+                    unit: "Pausch.",
+                    price: 35.0,
+                    vatRate: 19,
+                    isLabor35a: true,
+                },
+                {
+                    description: "Feinsteinzeugfliesen 60 × 60 cm, Fliesenkleber und Fugenmörtel (Material)",
+                    quantity: 1,
+                    unit: "Pausch.",
+                    price: 540.0,
+                    vatRate: 19,
+                    isLabor35a: false,
+                },
+            ],
+            legalNote:
+                "Hinweis für Privatkunden: Für die Steuerermäßigung nach § 35a EStG ist eine Zahlung per Überweisung erforderlich. Bitte bewahren Sie diese Rechnung zwei Jahre lang auf (§ 14b Abs. 1 Satz 5 UStG).",
+        },
+        legalChecklist: [
+            "Arbeitskosten (Lohn, Anfahrt, Maschinen) und Material getrennt ausweisen, damit Privatkunden § 35a EStG nutzen können",
+            "Leistungsdatum oder Leistungszeitraum der Fliesenarbeiten angeben",
+            "Mengen mit Einheit (m², lfm, Stück) und Einzelpreis je Position nennen",
+            "Bei Arbeiten am Grundstück für Privatkunden auf die zweijährige Aufbewahrungspflicht hinweisen",
+        ],
+        guideSections: [
+            {
+                title: "Was gehört in eine Fliesenleger-Rechnung?",
+                body: [
+                    "Eine Rechnung über Fliesenarbeiten braucht dieselben Pflichtangaben wie jede Rechnung nach § 14 Abs. 4 UStG: Name und Anschrift beider Seiten, Steuernummer oder USt-IdNr., Rechnungsdatum, fortlaufende Rechnungsnummer, Art und Umfang der Leistung, Leistungszeitpunkt, Entgelt, Steuersatz und Steuerbetrag.",
+                    "Bei Fliesenarbeiten hilft eine Abrechnung nach Aufmaß: verlegte Fläche in Quadratmetern, Sockel und Kanten in laufenden Metern, Zusatzarbeiten wie Abdichtung oder Altbelag entfernen als eigene Positionen. So kann der Kunde die Rechnung mit dem Angebot abgleichen.",
+                ],
+                bullets: [
+                    "Verlegearbeiten nach m² mit Format und Verlegeart (z. B. Dünnbett, Diagonalverlegung)",
+                    "Vorarbeiten: Untergrund ausgleichen, grundieren, abdichten",
+                    "Material getrennt: Fliesen, Kleber, Fugenmörtel, Silikon, Schienen",
+                    "Anfahrt und Entsorgung als eigene Positionen",
+                ],
+            },
+            {
+                title: "Lohnanteil für Privatkunden ausweisen (§ 35a EStG)",
+                body: [
+                    "Privatkunden können 20 % der Arbeitskosten für Handwerkerleistungen im eigenen Haushalt von der Einkommensteuer abziehen, höchstens 1.200 € im Jahr (§ 35a Abs. 3 EStG). Begünstigt sind Arbeitslohn, Fahrt- und Maschinenkosten, nicht das Material.",
+                    "Voraussetzung ist eine Rechnung und die Zahlung auf das Konto des Betriebs (§ 35a Abs. 5 Satz 3 EStG). Deshalb sollten Arbeits- und Materialkosten auf der Rechnung getrennt stehen.",
+                ],
+            },
+        ],
+        faqs: [
+            {
+                question: "Wie rechnet ein Fliesenleger ab: nach Quadratmetern oder nach Stunden?",
+                answer: "Beides ist möglich. Verlegearbeiten werden häufig nach Quadratmetern abgerechnet, Sockel und Kanten nach laufenden Metern, schwer kalkulierbare Arbeiten nach Stunden. Maßgeblich ist, was im Angebot vereinbart wurde.",
+            },
+            {
+                question: "Muss der Materialanteil auf der Fliesenleger-Rechnung getrennt stehen?",
+                answer: "Für die Umsatzsteuer ist das nicht vorgeschrieben. Privatkunden brauchen die Trennung aber, um die Steuerermäßigung nach § 35a EStG für die Arbeitskosten zu beantragen.",
+            },
+            {
+                question: "Welche Umsatzsteuer gilt für Fliesenarbeiten?",
+                answer: "Für Fliesenarbeiten gilt der Regelsteuersatz von 19 %. Kleinunternehmer nach § 19 UStG weisen keine Umsatzsteuer aus. Bei Bauleistungen an andere Bauunternehmer kann die Steuerschuld auf den Leistungsempfänger übergehen (§ 13b UStG).",
+            },
+        ],
+        relatedToolSlugs: ["rechnungsgenerator", "angebotsgenerator", "stundensatz-rechner", "girocode-generator"],
+    },
+    {
+        slug: "maler-lackierer",
+        title: "Rechnungsvorlage Maler & Lackierer: Muster mit Lohn- und Materialanteil",
+        shortTitle: "Maler-Rechnung",
+        eyebrow: "HANDWERK & GEWERBE",
+        category: "Handwerk & Bau",
+        badge: "Lohn & Material getrennt",
+        description:
+            "Kostenlose Rechnungsvorlage für Maler und Lackierer: Anstrich nach Quadratmetern, Vorarbeiten, Anfahrt und Material getrennt ausweisen und als PDF herunterladen.",
+        metaTitle: "Rechnung Maler: Muster & Vorlage kostenlos (PDF)",
+        metaDescription:
+            "Malerrechnung als Muster: Anstrich pro m², Vorarbeiten, Anfahrt und Material getrennt ausweisen, online ausfüllen und als PDF oder XRechnung speichern.",
+        lastModified: "2026-12-10",
+        keywords: [
+            "Rechnung Maler Muster",
+            "Malerrechnung Vorlage",
+            "Rechnungsvorlage Maler und Lackierer",
+            "Malerarbeiten Rechnung schreiben",
+            "Malerrechnung § 35a Lohnanteil",
+        ],
+        presetData: {
+            invoiceTitle: "RECHNUNG",
+            senderName: "Musterfirma Malerbetrieb GmbH",
+            senderAddress: "Musterstraße 1\n12345 Musterstadt",
+            senderTaxId: "DE123456789",
+            recipientName: "Erika Mustermann",
+            recipientAddress: "Beispielweg 2\n12345 Musterstadt",
+            taxMode: "standard",
+            show35aHighlight: true,
+            items: [
+                {
+                    description: "Wände und Decken zweifach streichen, Wohnzimmer und Flur (Arbeitsleistung)",
+                    quantity: 85,
+                    unit: "m²",
+                    price: 9.8,
+                    vatRate: 19,
+                    isLabor35a: true,
+                },
+                {
+                    description: "Vorarbeiten: Abkleben, Risse spachteln, grundieren (Arbeitsleistung)",
+                    quantity: 6,
+                    unit: "Std.",
+                    price: 52.0,
+                    vatRate: 19,
+                    isLabor35a: true,
+                },
+                {
+                    description: "An- und Abfahrt",
+                    quantity: 1,
+                    unit: "Pausch.",
+                    price: 30.0,
+                    vatRate: 19,
+                    isLabor35a: true,
+                },
+                {
+                    description: "Dispersionsfarbe, Grundierung, Spachtelmasse und Abdeckmaterial (Material)",
+                    quantity: 1,
+                    unit: "Pausch.",
+                    price: 210.0,
+                    vatRate: 19,
+                    isLabor35a: false,
+                },
+            ],
+            legalNote:
+                "Hinweis für Privatkunden: Für die Steuerermäßigung nach § 35a EStG ist eine Zahlung per Überweisung erforderlich. Bitte bewahren Sie diese Rechnung zwei Jahre lang auf (§ 14b Abs. 1 Satz 5 UStG).",
+        },
+        legalChecklist: [
+            "Arbeitskosten (Lohn, Anfahrt, Maschinen) und Material getrennt ausweisen, damit Privatkunden § 35a EStG nutzen können",
+            "Leistungsdatum oder Leistungszeitraum der Malerarbeiten angeben",
+            "Flächen in m² mit Einzelpreis nennen, Stundenarbeiten mit Stundenzahl und Satz",
+            "Bei Arbeiten am Grundstück für Privatkunden auf die zweijährige Aufbewahrungspflicht hinweisen",
+        ],
+        guideSections: [
+            {
+                title: "Was gehört in eine Malerrechnung?",
+                body: [
+                    "Auch für Malerarbeiten gelten die Pflichtangaben nach § 14 Abs. 4 UStG: Name und Anschrift beider Seiten, Steuernummer oder USt-IdNr., Rechnungsdatum, fortlaufende Rechnungsnummer, Art und Umfang der Leistung, Leistungszeitpunkt, Entgelt, Steuersatz und Steuerbetrag.",
+                    "Beschreiben Sie die Leistung so, dass ein Dritter sie nachvollziehen kann: welche Räume, welche Flächen, wie viele Anstriche, welche Vorarbeiten. Flächen werden meist nach Quadratmetern abgerechnet, Ausbesserungen und Vorarbeiten oft nach Stunden.",
+                ],
+                bullets: [
+                    "Anstrich nach m² mit Angabe der Räume und der Anzahl der Anstriche",
+                    "Vorarbeiten: Abkleben, Spachteln, Schleifen, Grundieren",
+                    "Lackierarbeiten an Türen, Fenstern oder Heizkörpern je Stück oder nach Stunden",
+                    "Material getrennt: Farbe, Lack, Grundierung, Abdeckmaterial",
+                ],
+            },
+            {
+                title: "Lohnanteil für Privatkunden ausweisen (§ 35a EStG)",
+                body: [
+                    "Privatkunden können 20 % der Arbeitskosten für Handwerkerleistungen im eigenen Haushalt von der Einkommensteuer abziehen, höchstens 1.200 € im Jahr (§ 35a Abs. 3 EStG). Begünstigt sind Arbeitslohn, Fahrt- und Maschinenkosten, nicht das Material.",
+                    "Voraussetzung ist eine Rechnung und die Zahlung auf das Konto des Betriebs (§ 35a Abs. 5 Satz 3 EStG). Deshalb sollten Arbeits- und Materialkosten auf der Rechnung getrennt stehen.",
+                ],
+            },
+        ],
+        faqs: [
+            {
+                question: "Wie rechnet ein Maler ab: nach Quadratmetern oder nach Stunden?",
+                answer: "Flächenarbeiten wie Anstriche werden häufig nach Quadratmetern abgerechnet, Vorarbeiten und Ausbesserungen nach Stunden. Maßgeblich ist, was im Angebot vereinbart wurde.",
+            },
+            {
+                question: "Muss der Lohnanteil auf der Malerrechnung stehen?",
+                answer: "Für die Umsatzsteuer ist das nicht vorgeschrieben. Privatkunden brauchen den getrennten Ausweis der Arbeitskosten aber, um die Steuerermäßigung nach § 35a EStG zu beantragen.",
+            },
+            {
+                question: "Welche Umsatzsteuer gilt für Malerarbeiten?",
+                answer: "Für Malerarbeiten gilt der Regelsteuersatz von 19 %. Kleinunternehmer nach § 19 UStG weisen keine Umsatzsteuer aus. Bei Bauleistungen an andere Bauunternehmer kann die Steuerschuld auf den Leistungsempfänger übergehen (§ 13b UStG).",
+            },
+        ],
+        relatedToolSlugs: ["rechnungsgenerator", "angebotsgenerator", "stundensatz-rechner", "girocode-generator"],
+    },
+    {
         slug: "bauleistung-13b",
         title: "Rechnungsvorlage Bauleistungen nach § 13b UStG (Reverse Charge am Bau)",
         shortTitle: "Bauleistung (§ 13b UStG)",
@@ -901,7 +1121,7 @@ export const VORLAGEN_CATALOG: InvoiceTemplateDefinition[] = [
                 answer: "Nein! Ihre persönliche elfstellige Steuer-Identifikationsnummer (§ 139b AO) gehört bei einem Privatverkauf nicht auf die Rechnung.",
             },
         ],
-        relatedToolSlugs: ["rechnungsgenerator", "quittung-erstellen", "eigenbeleg-vorlage"],
+        relatedToolSlugs: ["rechnungsgenerator", "quittung-erstellen", "kassenbuch-vorlage"],
     },
     {
         slug: "kuenstler-musiker-dj",

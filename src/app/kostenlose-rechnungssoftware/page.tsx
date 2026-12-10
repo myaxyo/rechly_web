@@ -4,9 +4,9 @@ import { createPageMetadata } from "@/lib/seo";
 const path = "/kostenlose-rechnungssoftware";
 
 export const metadata = createPageMetadata({
-    title: "Kostenlose Rechnungssoftware Vollversion: Offline & ohne Abo",
+    title: "Kostenlose Rechnungssoftware: Open Source, online & ohne Abo",
     description:
-        "Kostenlose Rechnungssoftware als echte Vollversion ohne Abo und ohne Rechnungslimit: Open Source, XRechnung/ZUGFeRD, DATEV-Export & 100 % Offline Desktop-App.",
+        "Kostenlose Rechnungssoftware im Browser: Open Source (AGPL-3.0), ohne Abo, mit XRechnung/ZUGFeRD und DATEV-Export. Auch als Desktop-App für Windows und Mac.",
     path,
     type: "article",
     keywords: [
@@ -25,7 +25,7 @@ export default function KostenloseRechnungssoftwarePage() {
         <KeywordLandingPage
             path={path}
             eyebrow="KOSTENLOSE VOLLVERSION · OFFLINE & OPEN SOURCE"
-            title="Kostenlose Rechnungssoftware: Echte Vollversion, Open Source & offline – ohne Abo"
+            title="Kostenlose Rechnungssoftware: Open Source, im Browser und ohne Abo"
             intro="„Kostenlos“ bedeutet bei vielen Anbietern eine kurze Testphase oder ein hartes Rechnungslimit. Rechly ist eine kostenlose Vollversion (Open Source unter AGPL-3.0) – ohne Abo, mit XRechnung/ZUGFeRD und als 100 % Offline Desktop-App für Windows und macOS."
             summary="Sie erhalten alle Kernfunktionen für Freelancer und kleine Unternehmen ohne Ablaufdatum: Rechnungen, Angebote, wiederkehrende Rechnungen, E-Rechnung, Bankabgleich und DATEV-Export – im Browser oder lokal ohne Cloud."
             keywordPills={[
