@@ -73,7 +73,6 @@ export default function FeaturesClient() {
     ];
 
     const rows: Row[] = [
-        { label: ["Preis", "Price"], rechly: l("Kostenlos und Open Source", "Free and open source"), lex: "7,90–32,90 €/Monat", sev: "8,90–25,90 €/Monat" },
         { label: ["Rechnungs-Limit im Gratistarif", "Invoice limit on free tier"], rechly: l("Kein Limit", "No limit"), lex: "—", sev: l("3 / Monat", "3 / month") },
         { label: ["E-Rechnung (XRechnung & ZUGFeRD)", "E-invoicing (XRechnung & ZUGFeRD)"], rechly: true, lex: l("Nur im Top-Tarif", "Top tier only"), sev: true },
         { label: ["Terminbuchung inklusive", "Appointment booking included"], rechly: true, lex: false, sev: false },
@@ -144,7 +143,7 @@ export default function FeaturesClient() {
                 <section className={s.compareSection} aria-labelledby="compare-title">
                     <div className={s.sectionHead}>
                         <h2 id="compare-title">{l("Warum wechseln? Der ehrliche Vergleich.", "Why switch? The honest comparison.")}</h2>
-                        <p>{l("Preise der Mitbewerber: Stand 2026, netto, laut deren Preislisten. Prüfe gern selbst nach.", "Competitor prices: as of 2026, net, from their published price lists. Feel free to verify.")}</p>
+                        <p>{l("Stand: Dezember 2026. Angaben zu anderen Produkten ohne Gewähr; bitte prüfe sie beim jeweiligen Anbieter.", "As of December 2026. Information about other products without guarantee; please check with each provider.")}</p>
                     </div>
                     <div className={s.tableWrap}>
                         <table className={s.table}>

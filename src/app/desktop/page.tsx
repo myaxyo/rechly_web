@@ -380,12 +380,6 @@ export default function DesktopSeoPage() {
                             </thead>
                             <tbody>
                                 <tr>
-                                    <th scope="row">Laufende Kosten (3 Jahre)</th>
-                                    <td className={s.rechlyCol}>Kostenlos und Open Source</td>
-                                    <td>ca. 540 € bis 1.440 €</td>
-                                    <td>0 € bis 297 € (Office-Abo)</td>
-                                </tr>
-                                <tr>
                                     <th scope="row">Offline-Nutzung ohne Internet</th>
                                     <td className={s.rechlyCol}>
                                         <span className={s.yes}>

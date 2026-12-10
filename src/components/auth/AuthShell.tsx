@@ -104,7 +104,6 @@ export default function AuthShell({
                 </figure>
 
                 <p className={s.panelFoot}>
-                    {l("Statt 8–33 €/Monat bei anderen Anbietern: ", "Instead of €8–33/month elsewhere: ")}
                     <strong>{l("Rechly ist kostenlos und Open Source.", "Rechly is free and open source.")}</strong>{" "}
                     <a href={repoUrl} target="_blank" rel="noopener noreferrer">
                         GitHub
