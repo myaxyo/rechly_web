@@ -36,78 +36,19 @@
  --dash-shadow: 0 1px 2px rgba(0, 0, 0, 0.15), 0 8px 24px rgba(0, 0, 0, 0.12);
 }
 
-
-
-
-
 /* Sidebar */
 
-
-
-
 /* Real app logo (public/logo.png, white app-icon tile) */
-
-
-
-
-
-
-
-
-
-
-
 
 /* Brand, create button and footer keep their natural height; the menu
  below is the only region that shrinks and scrolls. */
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 /* Header */
-
 
 /* Keep header control line boxes from exceeding the sticky header height. */
 .dashboard-appearance .dashboard-header {
  line-height: normal;
 }
-
-
 
 /* Shrink-safe header: the title group gives way first, the actions
  group may shrink, and no child may force the header wider than the
@@ -115,40 +56,11 @@
  pushed the search and account boxes off the right edge. Guarded by
  tests/dashboardLayout.test.ts. */
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 /* min-width: 0 is what actually enables the ellipsis on a flex item;
  without it a long e-mail address forces the account box (and the
  whole header) wider than the viewport. */
 
-
-
-
 /* Content */
-
-
-
-
-
-
-
 
 .dashboard-page {
  color: var(--dash-text);
@@ -276,306 +188,11 @@ li.is-done .dashboard-step-state {
  color: var(--dash-text);
 }
 
-.dashboard-panel-head {
- min-height: 30px;
- padding-bottom: 14px;
- border-bottom: 1px solid var(--dash-border);
- color: var(--dash-text);
-}
-
-.dashboard-panel-head [data-slot="card-title"] {
- font-size: 14px;
- font-weight: 650;
-}
-
-.dashboard-panel-heading {
- display: flex;
- align-items: center;
- justify-content: space-between;
- gap: 12px;
- margin-bottom: 20px;
-}
-
-.dashboard-panel-heading > div {
- display: flex;
- align-items: center;
- gap: 10px;
-}
-
-.dashboard-panel-heading h2 {
- margin: 0;
- color: var(--dash-text);
- font-size: 14px;
- font-weight: 650;
-}
-
-.dashboard-panel-icon {
- width: 30px;
- height: 30px;
- display: grid;
- place-items: center;
- border-radius: 8px;
- background: rgba(54, 95, 214, 0.09);
- color: var(--dash-primary);
-}
-
 /* KPI cards */
-.dashboard-kpi-grid {
- display: grid;
- grid-template-columns: repeat(4, minmax(0, 1fr));
- gap: 16px;
- margin-bottom: 18px;
-}
-
-.dashboard-kpi {
- position: relative;
- display: flex;
- align-items: center;
- gap: 14px;
- min-width: 0;
- padding: 20px;
- border: 1px solid var(--dash-border);
- border-radius: 12px;
- background: var(--dash-surface);
- box-shadow: var(--dash-shadow);
- color: var(--dash-text);
- text-align: left;
- cursor: pointer;
- transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
-}
-
-.dashboard-kpi:hover {
- transform: translateY(-2px);
- border-color: color-mix(in srgb, var(--dash-primary) 35%, var(--dash-border));
- box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
-}
-
-.dashboard-kpi-icon {
- width: 44px;
- height: 44px;
- flex: 0 0 44px;
- display: grid;
- place-items: center;
- border-radius: 11px;
- font-size: 19px;
-}
-
-.dashboard-kpi--blue .dashboard-kpi-icon { color: #365fd6; background: #eaf0ff; }
-.dashboard-kpi--teal .dashboard-kpi-icon { color: #0f9488; background: #e4f7f3; }
-.dashboard-kpi--violet .dashboard-kpi-icon { color: #7c55c7; background: #f0eafd; }
-.dashboard-kpi--amber .dashboard-kpi-icon { color: #c97908; background: #fff3dc; }
-
-.dashboard-appearance[data-appearance="dark"] .dashboard-kpi--blue .dashboard-kpi-icon { background: #1c2d55; }
-.dashboard-appearance[data-appearance="dark"] .dashboard-kpi--teal .dashboard-kpi-icon { background: #123b38; }
-.dashboard-appearance[data-appearance="dark"] .dashboard-kpi--violet .dashboard-kpi-icon { background: #30234d; }
-.dashboard-appearance[data-appearance="dark"] .dashboard-kpi--amber .dashboard-kpi-icon { background: #423018; }
-
-.dashboard-kpi-body {
- display: flex;
- flex-direction: column;
- min-width: 0;
-}
-
-.dashboard-kpi-label {
- color: var(--dash-muted);
- font-size: 12px;
- font-weight: 550;
-}
-
-.dashboard-kpi-body strong {
- margin: 3px 0 2px;
- overflow: hidden;
- color: var(--dash-text);
- font-size: clamp(20px, 2vw, 25px);
- font-weight: 750;
- letter-spacing: -0.025em;
- text-overflow: ellipsis;
-}
-
-.dashboard-kpi-note {
- overflow: hidden;
- color: var(--dash-muted);
- font-size: 11px;
- text-overflow: ellipsis;
- white-space: nowrap;
-}
-
-.dashboard-kpi-arrow {
- position: absolute;
- top: 16px;
- right: 16px;
- color: var(--dash-border);
- font-size: 11px;
-}
 
 /* Finance + actions */
-.dashboard-finance-grid {
- display: grid;
- grid-template-columns: minmax(0, 1.75fr) minmax(280px, 1fr);
- gap: 18px;
- margin-bottom: 18px;
-}
-
-.dashboard-revenue-values {
- display: grid;
- grid-template-columns: 1fr 1fr;
- gap: 20px;
- margin-bottom: 18px;
-}
-
-.dashboard-revenue-values > div,
-.dashboard-forecast-values > div {
- display: flex;
- flex-direction: column;
- gap: 5px;
-}
-
-.dashboard-revenue-values span,
-.dashboard-forecast-values span {
- color: var(--dash-muted);
- font-size: 12px;
-}
-
-.dashboard-revenue-values strong {
- font-size: clamp(21px, 2.2vw, 28px);
- letter-spacing: -0.025em;
-}
-
-.text-positive { color: var(--dash-positive); }
-.text-warning { color: var(--dash-warning); }
-
-.dashboard-status-summary {
- display: flex;
- flex-wrap: wrap;
- gap: 22px;
- margin-top: 16px;
- color: var(--dash-muted);
- font-size: 12px;
-}
-
-.dashboard-status-summary span {
- display: inline-flex;
- align-items: center;
- gap: 7px;
-}
-
-.status-dot {
- width: 7px;
- height: 7px;
- border-radius: 50%;
-}
-.status-dot--draft { background: #94a3b8; }
-.status-dot--sent { background: #4f75ee; }
-.status-dot--paid { background: #10b981; }
-
-.dashboard-action-list {
- display: grid;
- grid-template-columns: 1fr 1fr;
- gap: 9px;
-}
-
-.dashboard-action-list button {
- display: flex;
- align-items: center;
- gap: 9px;
- min-width: 0;
- padding: 12px;
- border: 1px solid var(--dash-border);
- border-radius: 9px;
- background: var(--dash-surface-subtle);
- color: var(--dash-text);
- font-size: 12px;
- cursor: pointer;
- transition: border-color 0.15s ease, background 0.15s ease;
-}
-
-.dashboard-action-list button > span {
- flex: 1;
- overflow: hidden;
- text-align: left;
- text-overflow: ellipsis;
- white-space: nowrap;
-}
-
-
-
-.dashboard-action-list button:hover {
- border-color: var(--dash-primary);
- background: rgba(54, 95, 214, 0.055);
-}
 
 /* Recent invoices and insights */
-
-
-.dashboard-side-stack {
- display: grid;
- grid-template-rows: auto 1fr;
- gap: 18px;
-}
-
-.dashboard-invoice-list {
- margin: -8px 0;
-}
-
-.dashboard-invoice-row {
- width: 100%;
- display: flex;
- align-items: center;
- gap: 12px;
- padding: 13px 4px;
- border: 0;
- border-bottom: 1px solid var(--dash-border);
- background: transparent;
- color: var(--dash-text);
- text-align: left;
- cursor: pointer;
-}
-
-.dashboard-invoice-row:last-child {
- border-bottom: 0;
-}
-
-.dashboard-invoice-row:hover {
- background: var(--dash-surface-subtle);
-}
-
-.dashboard-invoice-symbol {
- width: 34px;
- height: 34px;
- flex: 0 0 34px;
- display: grid;
- place-items: center;
- border-radius: 8px;
- background: rgba(54, 95, 214, 0.08);
- color: var(--dash-primary);
-}
-
-.dashboard-invoice-info {
- flex: 1;
- display: flex;
- flex-direction: column;
- min-width: 0;
-}
-
-.dashboard-invoice-info strong {
- font-size: 13px;
-}
-
-.dashboard-invoice-info small,
-.dashboard-risk-row small {
- margin-top: 3px;
- overflow: hidden;
- color: var(--dash-muted);
- font-size: 11px;
- text-overflow: ellipsis;
- white-space: nowrap;
-}
-
-.dashboard-invoice-amount {
- min-width: 90px;
- text-align: right;
- font-size: 13px;
-}
 
 /* Termine business calendar */
 .termine-week-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
@@ -587,120 +204,6 @@ li.is-done .dashboard-step-state {
 .termine-event { display: flex; flex-direction: column; gap: 1px; padding: 8px 10px; border-left: 3px solid #365fd6; border-radius: 6px; background: var(--dash-surface); font-size: 12px; }
 .termine-event small { color: var(--dash-muted); }
 @media (max-width: 620px) { .termine-week-grid { grid-template-columns: 1fr; } }
-
-.dashboard-row-arrow {
- color: var(--dash-muted);
- font-size: 10px;
-}
-
-.dashboard-confidence {
- color: var(--dash-muted);
- font-size: 10px;
-}
-
-.dashboard-forecast-values {
- display: grid;
- grid-template-columns: 1fr 1fr;
- gap: 16px;
-}
-
-.dashboard-forecast-values strong {
- color: var(--dash-text);
- font-size: 19px;
- letter-spacing: -0.025em;
-}
-
-.dashboard-insight-list {
- display: flex;
- flex-direction: column;
- gap: 13px;
-}
-
-.dashboard-insight-item {
- display: flex;
- align-items: flex-start;
- justify-content: space-between;
- gap: 12px;
- color: var(--dash-muted);
- font-size: 12px;
- line-height: 1.5;
-}
-
-.insight-level {
- width: 7px;
- height: 7px;
- flex: 0 0 7px;
- margin-top: 5px;
- border-radius: 50%;
- background: #94a3b8;
-}
-.insight-level--medium { background: #d97706; }
-.insight-level--high { background: #dc2626; }
-
-.dashboard-empty-note {
- margin: 0;
- color: var(--dash-muted);
- font-size: 12px;
-}
-
-.dashboard-analytics-grid {
- display: grid;
- grid-template-columns: 1fr 1fr;
- gap: 18px;
-}
-
-.dashboard-risk-list {
- display: flex;
- flex-direction: column;
- gap: 14px;
-}
-
-.dashboard-risk-row {
- display: flex;
- align-items: center;
- justify-content: space-between;
- gap: 14px;
-}
-
-.dashboard-risk-row > div {
- display: flex;
- flex-direction: column;
- min-width: 0;
-}
-
-.dashboard-risk-row strong {
- font-size: 12px;
-}
-
-.dashboard-segment-list {
- display: flex;
- flex-wrap: wrap;
- gap: 8px;
- margin-bottom: 18px;
-}
-
-.dashboard-segment-list > span {
- padding: 6px 9px;
- border: 1px solid var(--dash-border);
- border-radius: 7px;
- background: var(--dash-surface-subtle);
- color: var(--dash-muted);
- font-size: 11px;
- text-transform: capitalize;
-}
-
-.dashboard-segment-list strong {
- margin-left: 5px;
- color: var(--dash-text);
-}
-
-.dashboard-anomaly-note {
- padding: 12px;
- border-radius: 8px;
- background: rgba(217, 119, 6, 0.08);
- color: var(--dash-warning);
- font-size: 12px;
-}
 
 /* Theme-aware secondary panels (no light-mode-only backgrounds) */
 .dashboard-ai-card {
@@ -718,8 +221,6 @@ li.is-done .dashboard-step-state {
 .dashboard-ai-card {
  color: var(--dash-text);
 }
-
-
 
 .dashboard-subpanel {
  border-color: var(--dash-border) !important;
@@ -743,8 +244,6 @@ li.is-done .dashboard-step-state {
  border: 1px solid var(--dash-border);
 }
 
-
-
 /* Theme refinements across all dashboard pages */
 .dashboard-appearance [data-slot="card"] {
  border-color: var(--dash-border);
@@ -757,28 +256,6 @@ li.is-done .dashboard-step-state {
  border-bottom-color: var(--dash-border);
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 .dashboard-appearance {
  color: var(--dash-text);
 }
@@ -789,62 +266,9 @@ li.is-done .dashboard-step-state {
 
 /* Mobile navigation */
 
-
-
-
-
-
-
-
-
-
 /* Mobile: wrap toolbar rows instead of clipping them */
-@media (max-width: 899px) {
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-
- 
-}
 
 /* Responsive */
-@media (max-width: 1200px) {
- .dashboard-kpi-grid {
- grid-template-columns: repeat(2, minmax(0, 1fr));
- }
-
- .dashboard-finance-grid,
- .dashboard-main-grid {
- grid-template-columns: minmax(0, 1.4fr) minmax(260px, 1fr);
- }
-}
-
-@media (max-width: 1000px) {
- .dashboard-finance-grid,
- .dashboard-main-grid,
- .dashboard-analytics-grid {
- grid-template-columns: 1fr;
- }
-
- .dashboard-side-stack {
- grid-template-columns: 1fr 1fr;
- grid-template-rows: auto;
- }
-}
 
 @media (max-width: 899px) {
  
@@ -870,40 +294,6 @@ li.is-done .dashboard-step-state {
  flex-direction: column;
  }
 
- 
-
- .dashboard-kpi-grid {
- grid-template-columns: 1fr;
- gap: 10px;
- }
-
- .dashboard-kpi {
- padding: 16px;
- }
-
- .dashboard-finance-grid,
- .dashboard-main-grid,
- .dashboard-analytics-grid,
- .dashboard-side-stack {
- grid-template-columns: 1fr;
- }
-
- .dashboard-revenue-values,
- .dashboard-forecast-values {
- grid-template-columns: 1fr;
- }
-
- .dashboard-action-list {
- grid-template-columns: 1fr;
- }
-
- 
-
- .dashboard-invoice-symbol,
- .dashboard-row-arrow {
- display: none;
- }
-
  .dashboard-panel [data-slot="card-content"] {
  padding: 16px;
  }
@@ -911,18 +301,9 @@ li.is-done .dashboard-step-state {
  
 }
 
-@media print {
- 
-
- 
-}
-
 /* Command palette trigger (Cmd/Ctrl+K). Width is a flexible basis,
  never a rigid min-width: the box shrinks (label ellipsizes) instead
  of pushing the account box off-screen. */
-
-
-
 
 /* Staged compaction keyed to the main area's own width (not the
  viewport), so it is correct with the sider expanded or collapsed. */
@@ -933,20 +314,11 @@ li.is-done .dashboard-step-state {
  
  
 }
-@media (max-width: 900px) {
- 
-}
 
 /* Smoothness: gentle page entrance + interactive transitions */
 @keyframes dashboard-page-in {
  from { opacity: 0; transform: translateY(4px); }
  to { opacity: 1; transform: none; }
-}
-
-
-@media (prefers-reduced-motion: reduce) {
- 
- 
 }
 
 /* ------- Subpage system: every dashboard page inherits this ------- */
@@ -987,19 +359,4 @@ li.is-done .dashboard-step-state {
  font-weight: 650;
  color: var(--dash-text);
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 

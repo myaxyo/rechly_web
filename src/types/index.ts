@@ -237,6 +237,8 @@ export interface AnalyticsAnomaly {
     type: "amount_outlier" | "client_dropoff" | "duplicate_pattern";
     severity: "low" | "medium" | "high";
     message: string;
+    /** Values behind `message`, so clients can render it in their own language. */
+    params?: Record<string, string | number>;
     invoiceId?: string;
     clientId?: string;
 }
@@ -244,6 +246,8 @@ export interface AnalyticsAnomaly {
 export interface KPIInsight {
     key: string;
     value: string;
+    /** Values behind `value`, so clients can render it in their own language. */
+    params?: Record<string, string | number>;
     importance: "low" | "medium" | "high";
 }
 

@@ -748,6 +748,7 @@ export function computeAnalytics(
                     message: `Invoice ${invoice.invoiceNumber || invoice.$id} amount (${amount.toFixed(
                         2,
                     )}) is an outlier vs baseline.`,
+                    params: { invoice: invoice.invoiceNumber || invoice.$id, amount },
                     invoiceId: invoice.$id,
                     clientId: invoice.clientId,
                 });
@@ -785,6 +786,7 @@ export function computeAnalytics(
                 message: `${clientNameMap.get(clientId) || "Client"} dropped from ${
                     value.previous
                 } invoices to 0 in the last 30 days.`,
+                params: { client: clientNameMap.get(clientId) || "", previous: value.previous },
                 clientId,
             });
         }
@@ -809,6 +811,7 @@ export function computeAnalytics(
                 message: `${count} invoices with identical amount/date pattern detected for ${
                     clientNameMap.get(clientId) || "a client"
                 }.`,
+                params: { count, client: clientNameMap.get(clientId) || "" },
                 clientId,
             });
         }
@@ -882,12 +885,14 @@ export function computeAnalytics(
         {
             key: "top_client_concentration",
             value: `Top 3 clients drive ${topShare.toFixed(1)}% of paid revenue.`,
+            params: { share: Number(topShare.toFixed(1)) },
             importance:
                 topShare >= 60 ? "high" : topShare >= 40 ? "medium" : "low",
         },
         {
             key: "payment_cycle",
             value: `Average payment cycle is ${averagePaymentDays.toFixed(1)} days.`,
+            params: { days: Number(averagePaymentDays.toFixed(1)) },
             importance:
                 averagePaymentDays > 35
                     ? "high"
@@ -898,6 +903,7 @@ export function computeAnalytics(
         {
             key: "overdue_exposure",
             value: `${overdueOpen.length} overdue open invoices totaling ${overdueAmount.toFixed(2)} €.`,
+            params: { count: overdueOpen.length, amount: Number(overdueAmount.toFixed(2)) },
             importance:
                 overdueAmount > 10000
                     ? "high"
@@ -908,6 +914,7 @@ export function computeAnalytics(
         {
             key: "collection_efficiency",
             value: `Collection efficiency (paid/all active) is ${paidRate.toFixed(1)}%.`,
+            params: { rate: Number(paidRate.toFixed(1)) },
             importance:
                 paidRate < 45 ? "high" : paidRate < 65 ? "medium" : "low",
         },

@@ -45,54 +45,45 @@ export default function McpAnnouncement() {
     };
 
     return (
-        <Card
-            className="relative overflow-hidden border-primary/25 bg-primary/[0.04]"
-            aria-labelledby="mcp-announcement-title"
-        >
-            <CardContent className="flex flex-col gap-5 p-5 sm:p-6 lg:flex-row lg:items-center">
-                <span className="hidden size-12 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground sm:inline-flex" aria-hidden="true">
-                    <Sparkles className="size-6" />
+        <Card className="border-primary/25 bg-primary/[0.04] py-0" aria-labelledby="mcp-announcement-title">
+            <CardContent className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3">
+                <span className="hidden size-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground sm:inline-flex" aria-hidden="true">
+                    <Sparkles className="size-4" />
                 </span>
-                <div className="min-w-0 flex-1 pr-8">
-                    <div className="flex flex-wrap items-center gap-2">
+                <div className="min-w-0 flex-1 basis-64">
+                    <p id="mcp-announcement-title" className="flex flex-wrap items-center gap-2 text-sm font-semibold">
                         <Badge>{de ? "Neu" : "New"}</Badge>
-                        <span className="text-xs font-semibold tracking-wider text-primary uppercase">
-                            {de ? "KI-Verbindung per MCP" : "AI connection via MCP"}
-                        </span>
-                    </div>
-                    <h2 id="mcp-announcement-title" className="mt-2 text-xl font-semibold tracking-tight">
-                        {de ? "Rechly jetzt aus ChatGPT, Muse, Grok & Gemini steuern" : "Control Rechly from ChatGPT, Muse, Grok & Gemini"}
-                    </h2>
-                    <p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">
+                        {de ? "Rechly aus ChatGPT, Muse, Grok & Gemini steuern" : "Control Rechly from ChatGPT, Muse, Grok & Gemini"}
+                    </p>
+                    <p className="mt-1 text-sm text-muted-foreground">
                         {de
-                            ? "Frage offene Rechnungen ab, lege Kunden und Rechnungsentwürfe an, erfasse Ausgaben und rufe PDFs ab – direkt im Chat. Du entscheidest über Lese- oder Schreibzugriff und kannst jede Verbindung jederzeit widerrufen."
-                            : "Ask about open invoices, create clients and draft invoices, record expenses and fetch PDFs — directly in chat. You choose read-only or write access and can revoke every connection at any time."}
+                            ? "Rechnungen abfragen, Entwürfe und Ausgaben anlegen, PDFs abrufen – direkt im Chat, mit widerrufbarem Lese- oder Schreibzugriff."
+                            : "Query invoices, create drafts and expenses, fetch PDFs — right in chat, with revocable read or write access."}
                     </p>
                 </div>
-                <div className="flex shrink-0 flex-wrap gap-2">
-                    <Button asChild>
+                <div className="flex shrink-0 flex-wrap items-center gap-2">
+                    <Button asChild size="sm">
                         <Link href="/dashboard/settings?tab=connections">
                             <Plug aria-hidden="true" />
-                            {de ? "Jetzt verbinden" : "Connect now"}
+                            {de ? "Verbinden" : "Connect"}
                         </Link>
                     </Button>
-                    <Button asChild variant="outline">
+                    <Button asChild variant="outline" size="sm">
                         <Link href="/hilfe/mcp-prompt-bibliothek" target="_blank" rel="noopener noreferrer">
                             <BookOpenText aria-hidden="true" />
                             {de ? "Prompts ansehen" : "Browse prompts"}
                         </Link>
                     </Button>
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        onClick={dismiss}
+                        aria-label={de ? "MCP-Hinweis schließen" : "Dismiss MCP announcement"}
+                    >
+                        <X aria-hidden="true" />
+                    </Button>
                 </div>
-                <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-sm"
-                    className="absolute top-3 right-3"
-                    onClick={dismiss}
-                    aria-label={de ? "MCP-Hinweis schließen" : "Dismiss MCP announcement"}
-                >
-                    <X aria-hidden="true" />
-                </Button>
             </CardContent>
         </Card>
     );
