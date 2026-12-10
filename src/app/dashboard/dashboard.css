@@ -173,8 +173,20 @@ li.is-done .dashboard-step-state {
  color: #059669;
 }
 @media (max-width: 640px) {
+ .dashboard-getting-started {
+ padding: 18px 14px;
+ }
  .dashboard-getting-started-list li {
  flex-wrap: wrap;
+ align-items: flex-start;
+ padding: 10px 4px;
+ }
+ /* The text keeps the full row; the action moves below it. */
+ .dashboard-getting-started-list li > div {
+ flex-basis: calc(100% - 44px);
+ }
+ .dashboard-getting-started-list li > button {
+ margin-left: 44px;
  }
 }
 
