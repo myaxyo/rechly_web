@@ -186,7 +186,7 @@ export default function ReportsPage() {
             </div>
 
             <Tabs value={activeTab} onValueChange={setActiveTab}>
-                <TabsList className="flex-wrap">
+                <TabsList className="h-auto! max-w-full flex-wrap justify-start *:flex-none">
                     <TabsTrigger value="tax"><Euro />{l("Steuern (UStVA & EÜR)", "Tax (UStVA & EÜR)")}</TabsTrigger>
                     {isWorkspaceEnabled() && (
                         <TabsTrigger value="projects"><FolderKanban />{l("Projektcontrolling", "Project Controlling")}</TabsTrigger>

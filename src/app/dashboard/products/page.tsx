@@ -525,7 +525,7 @@ export default function ProductsPage() {
 
             {isTermineEnabled() ? (
                 <Tabs value={activeTab} onValueChange={setActiveTab}>
-                    <TabsList className="flex-wrap">
+                    <TabsList className="h-auto! max-w-full flex-wrap justify-start *:flex-none">
                         <TabsTrigger value="products">
                             {language === "de" ? `Produkte & Rechnungspositionen (${products.length})` : `Products & Invoice Items (${products.length})`}
                         </TabsTrigger>

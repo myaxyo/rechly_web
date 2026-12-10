@@ -76,21 +76,37 @@ const emptyCompany: CompanyValues = {
 };
 
 function Field({
-    label, children, error, hint, htmlFor,
+    label, children, error, hint, htmlFor, required,
 }: {
     label: string;
     children: React.ReactNode;
     error?: string;
     hint?: string;
     htmlFor?: string;
+    required?: boolean;
 }) {
     return (
         <div className="flex flex-col gap-1.5">
-            <Label htmlFor={htmlFor}>{label}</Label>
+            <Label htmlFor={htmlFor}>
+                {label}
+                {required && <span aria-hidden="true" className="text-destructive">*</span>}
+            </Label>
             {children}
             {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
             {error && <p className="text-xs text-destructive">{error}</p>}
         </div>
+    );
+}
+
+/** One titled group of the company form. */
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle className="text-base">{title}</CardTitle>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-4">{children}</CardContent>
+        </Card>
     );
 }
 
@@ -441,7 +457,7 @@ export default function SettingsPage() {
             </div>
 
             <Tabs value={activeTab} onValueChange={setActiveTab}>
-                <TabsList className="flex-wrap">
+                <TabsList className="h-auto! max-w-full flex-wrap justify-start *:flex-none">
                     <TabsTrigger value="company"><Building2 />{t("settings.company")}</TabsTrigger>
                     {isTermineEnabled() && (
                         <TabsTrigger value="booking">
@@ -475,10 +491,9 @@ export default function SettingsPage() {
                         </Alert>
                     )}
 
-                    <form onSubmit={handleSave} className={formDisabled ? "pointer-events-none flex flex-col gap-4 opacity-60" : "flex flex-col gap-4"} noValidate>
-                        {/* Logo */}
-                        <Card>
-                            <CardContent className="flex flex-wrap items-center gap-4">
+                    <form onSubmit={handleSave} className={formDisabled ? "pointer-events-none flex max-w-3xl flex-col gap-4 opacity-60" : "flex max-w-3xl flex-col gap-4"} noValidate>
+                        <Section title={t("settings.company")}>
+                            <div className="flex flex-wrap items-center gap-4">
                                 {logoPreview ? (
                                     // eslint-disable-next-line @next/next/no-img-element
                                     <img src={logoPreview} alt="Logo" className="size-20 rounded-lg object-contain" />
@@ -511,153 +526,166 @@ export default function SettingsPage() {
                                         </Button>
                                     )}
                                 </div>
-                            </CardContent>
-                        </Card>
+                            </div>
 
-                        <Field label={t("settings.companyName")} htmlFor="co-name" error={errors.name}>
-                            <Input id="co-name" placeholder={t("settings.companyName")} value={values.name}
-                                onChange={(e) => set({ name: e.target.value })} aria-invalid={!!errors.name} />
-                        </Field>
+                            <div className="grid gap-4 sm:grid-cols-[2fr_1fr]">
+                                <Field label={t("settings.companyName")} htmlFor="co-name" required error={errors.name}>
+                                    <Input id="co-name" placeholder={t("settings.companyName")} value={values.name}
+                                        onChange={(e) => set({ name: e.target.value })} aria-invalid={!!errors.name} />
+                                </Field>
 
-                        <Field label={t("settings.legalForm")} htmlFor="co-legal">
-                            <Input id="co-legal" placeholder={t("settings.legalFormPlaceholder")} value={values.legal_form ?? ""}
-                                onChange={(e) => set({ legal_form: e.target.value })} />
-                        </Field>
+                                <Field label={t("settings.legalForm")} htmlFor="co-legal">
+                                    <Input id="co-legal" placeholder={t("settings.legalFormPlaceholder")} value={values.legal_form ?? ""}
+                                        onChange={(e) => set({ legal_form: e.target.value })} />
+                                </Field>
+                            </div>
+                        </Section>
 
-                        <Separator>{t("settings.address")}</Separator>
-
-                        <Field label={t("settings.address")} htmlFor="co-addr1" error={errors.address_line1}>
-                            <Input id="co-addr1" placeholder={t("settings.streetNumber")} value={values.address_line1}
-                                onChange={(e) => set({ address_line1: e.target.value })} aria-invalid={!!errors.address_line1} />
-                        </Field>
-
-                        <Field label={t("settings.addressExtra")} htmlFor="co-addr2">
-                            <Input id="co-addr2" placeholder={t("settings.addressExtra")} value={values.address_line2 ?? ""}
-                                onChange={(e) => set({ address_line2: e.target.value })} />
-                        </Field>
-
-                        <div className="grid gap-4 sm:grid-cols-[1fr_2fr]">
-                            <Field label={t("settings.postalCode")} htmlFor="co-postal" error={errors.postal_code}>
-                                <Input id="co-postal" placeholder="12345" value={values.postal_code}
-                                    onChange={(e) => set({ postal_code: e.target.value })} aria-invalid={!!errors.postal_code} />
+                        <Section title={t("settings.address")}>
+                            <Field label={t("settings.streetNumber")} htmlFor="co-addr1" required error={errors.address_line1}>
+                                <Input id="co-addr1" placeholder={t("settings.streetNumber")} value={values.address_line1}
+                                    onChange={(e) => set({ address_line1: e.target.value })} aria-invalid={!!errors.address_line1} />
                             </Field>
-                            <Field label={t("settings.city")} htmlFor="co-city" error={errors.city}>
-                                <Input id="co-city" placeholder={t("settings.city")} value={values.city}
-                                    onChange={(e) => set({ city: e.target.value })} aria-invalid={!!errors.city} />
+
+                            <Field label={t("settings.addressExtra")} htmlFor="co-addr2">
+                                <Input id="co-addr2" placeholder={t("settings.addressExtra")} value={values.address_line2 ?? ""}
+                                    onChange={(e) => set({ address_line2: e.target.value })} />
                             </Field>
-                        </div>
 
-                        <Field label={t("settings.country")}>
-                            <Select value={values.country} onValueChange={(v) => set({ country: v })}>
-                                <SelectTrigger aria-label={t("settings.country")}><SelectValue placeholder={t("settings.country")} /></SelectTrigger>
-                                <SelectContent>
-                                    {euCountryOptions(language, values.country).map((o) => (
-                                        <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
-                        </Field>
+                            <div className="grid gap-4 sm:grid-cols-[1fr_2fr]">
+                                <Field label={t("settings.postalCode")} htmlFor="co-postal" required error={errors.postal_code}>
+                                    <Input id="co-postal" placeholder="12345" value={values.postal_code}
+                                        onChange={(e) => set({ postal_code: e.target.value })} aria-invalid={!!errors.postal_code} />
+                                </Field>
+                                <Field label={t("settings.city")} htmlFor="co-city" required error={errors.city}>
+                                    <Input id="co-city" placeholder={t("settings.city")} value={values.city}
+                                        onChange={(e) => set({ city: e.target.value })} aria-invalid={!!errors.city} />
+                                </Field>
+                            </div>
 
-                        <Separator>{t("settings.contact")}</Separator>
+                            <Field label={t("settings.country")}>
+                                <Select value={values.country} onValueChange={(v) => set({ country: v })}>
+                                    <SelectTrigger aria-label={t("settings.country")}><SelectValue placeholder={t("settings.country")} /></SelectTrigger>
+                                    <SelectContent>
+                                        {euCountryOptions(language, values.country).map((o) => (
+                                            <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                                        ))}
+                                    </SelectContent>
+                                </Select>
+                            </Field>
+                        </Section>
 
-                        <Field label={t("settings.email")} htmlFor="co-email" error={errors.email}>
-                            <Input id="co-email" placeholder="info@company.com" value={values.email ?? ""}
-                                onChange={(e) => set({ email: e.target.value })} aria-invalid={!!errors.email} />
-                        </Field>
+                        <Section title={t("settings.contact")}>
+                            <Field label={t("settings.email")} htmlFor="co-email" required error={errors.email}>
+                                <Input id="co-email" type="email" autoComplete="email" placeholder="info@company.com" value={values.email ?? ""}
+                                    onChange={(e) => set({ email: e.target.value })} aria-invalid={!!errors.email} />
+                            </Field>
 
-                        <Field label={t("settings.phone")} htmlFor="co-phone">
-                            <Input id="co-phone" placeholder="+49 30 123456" value={values.phone ?? ""}
-                                onChange={(e) => set({ phone: e.target.value })} />
-                        </Field>
+                            <div className="grid gap-4 sm:grid-cols-2">
+                                <Field label={t("settings.phone")} htmlFor="co-phone">
+                                    <Input id="co-phone" placeholder="+49 30 123456" value={values.phone ?? ""}
+                                        onChange={(e) => set({ phone: e.target.value })} />
+                                </Field>
 
-                        <Field label={t("settings.website")} htmlFor="co-website">
-                            <Input id="co-website" placeholder="https://www.company.com" value={values.website ?? ""}
-                                onChange={(e) => set({ website: e.target.value })} />
-                        </Field>
+                                <Field label={t("settings.website")} htmlFor="co-website">
+                                    <Input id="co-website" placeholder="https://www.company.com" value={values.website ?? ""}
+                                        onChange={(e) => set({ website: e.target.value })} />
+                                </Field>
+                            </div>
+                        </Section>
 
-                        <Separator>{t("settings.taxInfo")}</Separator>
-
-                        <div className="grid items-start gap-4 sm:grid-cols-2">
-                            <div className="flex flex-col gap-4">
-                                <EInvoiceFieldsControlled seller value={values.e_invoice} onChange={(e_invoice) => set({ e_invoice })} />
+                        <Section title={t("settings.taxInfo")}>
+                            <div className="grid items-start gap-4 sm:grid-cols-2">
                                 <Field label={t("settings.vatId")} htmlFor="co-vat">
                                     <Input id="co-vat" placeholder="DE123456789" value={values.vat_id ?? ""}
                                         onChange={(e) => set({ vat_id: e.target.value })} />
                                 </Field>
+                                <Field label={t("settings.taxNumber")} htmlFor="co-tax">
+                                    <Input id="co-tax" placeholder="12/345/67890" value={values.tax_number ?? ""}
+                                        onChange={(e) => set({ tax_number: e.target.value })} />
+                                </Field>
                             </div>
-                            <Field label={t("settings.taxNumber")} htmlFor="co-tax">
-                                <Input id="co-tax" placeholder="12/345/67890" value={values.tax_number ?? ""}
-                                    onChange={(e) => set({ tax_number: e.target.value })} />
+
+                            <div className="grid gap-4 sm:grid-cols-2">
+                                <Field label={t("settings.commercialRegister")} htmlFor="co-register">
+                                    <Input id="co-register" placeholder="HRB 12345" value={values.commercial_register_number ?? ""}
+                                        onChange={(e) => set({ commercial_register_number: e.target.value })} />
+                                </Field>
+
+                                <Field label={t("settings.registryCourt")} htmlFor="co-court">
+                                    <Input id="co-court" placeholder={t("settings.registryCourt")} value={values.registry_court ?? ""}
+                                        onChange={(e) => set({ registry_court: e.target.value })} />
+                                </Field>
+                            </div>
+
+                            <Field label={t("settings.managingDirectors")} htmlFor="co-directors">
+                                <Input id="co-directors" placeholder={t("settings.managingDirectors")} value={values.managing_directors ?? ""}
+                                    onChange={(e) => set({ managing_directors: e.target.value })} />
                             </Field>
-                        </div>
 
-                        <Field label={t("settings.commercialRegister")} htmlFor="co-register">
-                            <Input id="co-register" placeholder="HRB 12345" value={values.commercial_register_number ?? ""}
-                                onChange={(e) => set({ commercial_register_number: e.target.value })} />
-                        </Field>
-
-                        <Field label={t("settings.registryCourt")} htmlFor="co-court">
-                            <Input id="co-court" placeholder={t("settings.registryCourt")} value={values.registry_court ?? ""}
-                                onChange={(e) => set({ registry_court: e.target.value })} />
-                        </Field>
-
-                        <Field label={t("settings.managingDirectors")} htmlFor="co-directors">
-                            <Input id="co-directors" placeholder={t("settings.managingDirectors")} value={values.managing_directors ?? ""}
-                                onChange={(e) => set({ managing_directors: e.target.value })} />
-                        </Field>
-
-                        <Separator>{t("settings.bankDetails")}</Separator>
-
-                        <Field label={t("settings.bankName")} htmlFor="co-bank">
-                            <Input id="co-bank" placeholder={t("settings.bankName")} value={values.bank_name ?? ""}
-                                onChange={(e) => set({ bank_name: e.target.value })} />
-                        </Field>
-
-                        <Field label={t("settings.iban")} htmlFor="co-iban" hint={t("settings.ibanGirocodeHelp")} error={errors.bank_iban}>
-                            <Input id="co-iban" placeholder="DE89 3704 0044 0532 0130 00" value={values.bank_iban ?? ""}
-                                onChange={(e) => set({ bank_iban: e.target.value })} aria-invalid={!!errors.bank_iban} />
-                        </Field>
-
-                        <Field label={t("settings.bic")} htmlFor="co-bic">
-                            <Input id="co-bic" placeholder="COBADEFFXXX" value={values.bank_bic ?? ""}
-                                onChange={(e) => set({ bank_bic: e.target.value })} />
-                        </Field>
-
-                        <Separator>{t("settings.invoiceSettings")}</Separator>
-
-                        <Field label={t("settings.paymentTerms")} htmlFor="co-terms" error={errors.payment_terms_default}>
-                            <Textarea id="co-terms" placeholder={t("settings.paymentTermsPlaceholder")} rows={2}
-                                value={values.payment_terms_default ?? ""}
-                                onChange={(e) => set({ payment_terms_default: e.target.value })}
-                                aria-invalid={!!errors.payment_terms_default} />
-                        </Field>
-
-                        <div className="flex items-center justify-between gap-4">
-                            <div>
-                                <Label htmlFor="co-small">{t("settings.smallBusiness")}</Label>
-                                <p className="text-xs text-muted-foreground">{t("settings.smallBusinessHint")}</p>
+                            {/* The collapsible brings its own bottom margin, which the card padding already covers. */}
+                            <div className="-mb-6">
+                                <EInvoiceFieldsControlled seller value={values.e_invoice} onChange={(e_invoice) => set({ e_invoice })} />
                             </div>
-                            <Switch id="co-small" checked={!!values.is_small_business}
-                                onCheckedChange={(checked) => set(checked ? { is_small_business: true, is_flat_rate_farming: false } : { is_small_business: false })} />
-                        </div>
+                        </Section>
 
-                        <div className="flex items-center justify-between gap-4">
-                            <div>
-                                <Label htmlFor="co-flat">{t("settings.flatRateFarming")}</Label>
-                                <p className="text-xs text-muted-foreground">{t("settings.flatRateFarmingHint")}</p>
+                        <Section title={t("settings.bankDetails")}>
+                            <Field label={t("settings.iban")} htmlFor="co-iban" hint={t("settings.ibanGirocodeHelp")} required error={errors.bank_iban}>
+                                <Input id="co-iban" placeholder="DE89 3704 0044 0532 0130 00" value={values.bank_iban ?? ""}
+                                    onChange={(e) => set({ bank_iban: e.target.value })} aria-invalid={!!errors.bank_iban} />
+                            </Field>
+
+                            <div className="grid gap-4 sm:grid-cols-2">
+                                <Field label={t("settings.bic")} htmlFor="co-bic">
+                                    <Input id="co-bic" placeholder="COBADEFFXXX" value={values.bank_bic ?? ""}
+                                        onChange={(e) => set({ bank_bic: e.target.value })} />
+                                </Field>
+                                <Field label={t("settings.bankName")} htmlFor="co-bank">
+                                    <Input id="co-bank" placeholder={t("settings.bankName")} value={values.bank_name ?? ""}
+                                        onChange={(e) => set({ bank_name: e.target.value })} />
+                                </Field>
                             </div>
-                            <Switch id="co-flat" checked={!!values.is_flat_rate_farming}
-                                onCheckedChange={(checked) => set(checked ? { is_flat_rate_farming: true, is_small_business: false } : { is_flat_rate_farming: false })} />
-                        </div>
+                        </Section>
 
-                        <Separator>{t("settings.numberingTitle")}</Separator>
-                        <NumberingSection t={t} values={values} set={set} />
+                        <Section title={t("settings.invoiceSettings")}>
+                            <Field label={t("settings.paymentTerms")} htmlFor="co-terms" required error={errors.payment_terms_default}>
+                                <Textarea id="co-terms" placeholder={t("settings.paymentTermsPlaceholder")} rows={2}
+                                    value={values.payment_terms_default ?? ""}
+                                    onChange={(e) => set({ payment_terms_default: e.target.value })}
+                                    aria-invalid={!!errors.payment_terms_default} />
+                            </Field>
 
-                        <div className="pt-2">
+                            <div className="flex items-center justify-between gap-4">
+                                <div className="flex flex-col gap-1">
+                                    <Label htmlFor="co-small">{t("settings.smallBusiness")}</Label>
+                                    <p className="text-xs text-muted-foreground">{t("settings.smallBusinessHint")}</p>
+                                </div>
+                                <Switch id="co-small" checked={!!values.is_small_business}
+                                    onCheckedChange={(checked) => set(checked ? { is_small_business: true, is_flat_rate_farming: false } : { is_small_business: false })} />
+                            </div>
+
+                            <div className="flex items-center justify-between gap-4">
+                                <div className="flex flex-col gap-1">
+                                    <Label htmlFor="co-flat">{t("settings.flatRateFarming")}</Label>
+                                    <p className="text-xs text-muted-foreground">{t("settings.flatRateFarmingHint")}</p>
+                                </div>
+                                <Switch id="co-flat" checked={!!values.is_flat_rate_farming}
+                                    onCheckedChange={(checked) => set(checked ? { is_flat_rate_farming: true, is_small_business: false } : { is_flat_rate_farming: false })} />
+                            </div>
+                        </Section>
+
+                        <Section title={t("settings.numberingTitle")}>
+                            <NumberingSection t={t} values={values} set={set} />
+                        </Section>
+
+                        <div className="sticky bottom-0 z-10 -mx-1 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border bg-background/95 px-1 py-3 backdrop-blur">
                             <Button type="submit" size="lg" disabled={saving || formDisabled}>
                                 {saving ? <Loader2 className="animate-spin" /> : <Save />}
                                 {t("settings.save")}
                             </Button>
+                            <p className="text-xs text-muted-foreground">
+                                <span aria-hidden="true" className="text-destructive">*</span> {t("settings.requiredLegend")}
+                            </p>
                         </div>
                     </form>
                 </TabsContent>

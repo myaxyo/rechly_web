@@ -459,6 +459,7 @@ export const de = {
         "settings.suggestFromHistory": "Aus Verlauf vorschlagen",
         "settings.save": "Speichern",
         "settings.required": "Pflichtfeld",
+        "settings.requiredLegend": "Pflichtangabe",
         "settings.invalidEmail": "Ungültige E-Mail",
         "settings.imageOnly": "Nur Bilddateien sind erlaubt",
         "settings.imageTooLarge": "Bild muss kleiner als 2MB sein",

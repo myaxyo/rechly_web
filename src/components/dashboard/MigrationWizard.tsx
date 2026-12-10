@@ -1009,7 +1009,7 @@ export default function MigrationWizard({
                         </div>
 
 <Tabs defaultValue="clients">
-                            <TabsList className="flex-wrap">
+                            <TabsList className="h-auto! max-w-full flex-wrap justify-start *:flex-none">
                                 <TabsTrigger value="clients">
                                     <Users />
                                     {isDe ? "Kunden" : "Clients"}

@@ -452,6 +452,7 @@ export const en = {
         "settings.suggestFromHistory": "Suggest from history",
         "settings.save": "Save",
         "settings.required": "Required",
+        "settings.requiredLegend": "Required field",
         "settings.invalidEmail": "Invalid email",
         "settings.imageOnly": "Only image files are allowed",
         "settings.imageTooLarge": "Image must be smaller than 2MB",
