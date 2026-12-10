@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
     ArrowDown, ArrowUp, Bot, CheckCircle2, ChevronLeft, ChevronRight, Copy, EllipsisVertical, Eye, FileText,
     FileDown, Loader2, Mail, Pencil, Plus, Search, Send, Trash2,
@@ -15,6 +15,7 @@ import { runInvoiceAssistant } from "@/lib/aiService";
 import { getCompanyInfo } from "@/lib/companyService";
 import { downloadInvoiceWithFeedback } from "@/components/dashboard/eInvoiceDownloadModal";
 import InvoiceStatusBadge from "@/components/dashboard/InvoiceStatusBadge";
+import InvoiceSummaryTiles from "@/components/dashboard/InvoiceSummaryTiles";
 import { daysOverdue, isInvoiceOverdue, localDateISO, summarizeInvoices } from "@/lib/invoiceStatus";
 import type { InvoiceWithClient, Invoice } from "@/types";
 import { Button } from "@/components/ui/button";
@@ -40,9 +41,20 @@ import { cn } from "@/lib/utils";
 
 type SortKey = "invoice_number" | "issue_date" | "due_date" | "total_gross";
 type StatusFilter = "all" | "draft" | "sent" | "overdue" | "paid" | "cancelled";
+const statusFilters: StatusFilter[] = ["all", "draft", "sent", "overdue", "paid", "cancelled"];
 
 export default function InvoicesPage() {
+    return (
+        <Suspense fallback={null}>
+            <InvoicesPageContent />
+        </Suspense>
+    );
+}
+
+function InvoicesPageContent() {
     const router = useRouter();
+    // Other pages link here with a preset filter, e.g. /dashboard/invoices?status=overdue
+    const requestedStatus = useSearchParams().get("status") as StatusFilter | null;
     const { t, language } = useLanguage();
     const [searchText, setSearchText] = useState("");
     const [companyName, setCompanyName] = useState<string | undefined>();
@@ -51,7 +63,9 @@ export default function InvoicesPage() {
     const [reminderDraft, setReminderDraft] = useState("");
     const [selectedInvoice, setSelectedInvoice] = useState<InvoiceWithClient | null>(null);
     const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
-    const [statusFilter, setStatusFilter] = useState<StatusFilter>("all");
+    const [statusFilter, setStatusFilter] = useState<StatusFilter>(
+        requestedStatus && statusFilters.includes(requestedStatus) ? requestedStatus : "all",
+    );
     const [sortKey, setSortKey] = useState<SortKey>("issue_date");
     const [sortAsc, setSortAsc] = useState(false);
     const [page, setPage] = useState(1);
@@ -203,22 +217,6 @@ export default function InvoicesPage() {
         setStatusFilter((current) => (current === next ? "all" : next));
         setPage(1);
     };
-    const invoiceCount = (count: number) =>
-        (count === 1 ? t("invoices.countOne") : t("invoices.countMany")).replace("{0}", String(count));
-
-    const statCards: { key: StatusFilter; label: string; value: string; hint: string; valueClass?: string }[] = [
-        { key: "sent", label: t("invoices.open"), value: money(summary.openAmount), hint: invoiceCount(summary.openCount) },
-        {
-            key: "overdue",
-            label: t("invoices.overdue"),
-            value: money(summary.overdueAmount),
-            hint: invoiceCount(summary.overdueCount),
-            valueClass: summary.overdueCount > 0 ? "text-destructive" : undefined,
-        },
-        { key: "paid", label: t("status.paid"), value: money(summary.paidAmount), hint: invoiceCount(summary.paidCount) },
-        { key: "draft", label: t("dashboard.drafts"), value: String(summary.draftCount), hint: t("invoices.draftsHint") },
-    ];
-
     const dueHint = (invoice: InvoiceWithClient) => {
         const days = daysOverdue(invoice, today);
         if (days > 0) return (days === 1 ? t("invoices.dayOverdue") : t("invoices.daysOverdue")).replace("{0}", String(days));
@@ -316,27 +314,11 @@ export default function InvoicesPage() {
     return (
         <div className="flex flex-col gap-4">
             {/* Money overview; each tile filters the list */}
-            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-                {statCards.map((stat) => {
-                    const active = statusFilter === stat.key;
-                    return (
-                        <button
-                            key={stat.key}
-                            type="button"
-                            aria-pressed={active}
-                            onClick={() => applyFilter(stat.key)}
-                            className={cn(
-                                "rounded-xl border bg-card px-4 py-3 text-left shadow-sm transition-colors hover:border-primary/50 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none sm:px-5 sm:py-4",
-                                active ? "border-primary ring-1 ring-primary" : "border-border",
-                            )}
-                        >
-                            <span className="block text-sm text-muted-foreground">{stat.label}</span>
-                            <span className={cn("mt-1 block text-xl font-semibold tabular-nums sm:text-2xl", stat.valueClass)}>{stat.value}</span>
-                            <span className="mt-0.5 block text-xs text-muted-foreground">{stat.hint}</span>
-                        </button>
-                    );
-                })}
-            </div>
+            <InvoiceSummaryTiles
+                summary={summary}
+                activeKey={statusFilter === "all" || statusFilter === "cancelled" ? null : statusFilter}
+                onSelect={applyFilter}
+            />
 
             {hasNoInvoices ? (
                 <Card>
