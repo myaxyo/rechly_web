@@ -10,6 +10,7 @@ import {
     listInvoices,
     listOffers,
     listProducts,
+    findInvoiceDoc,
 } from "./queries";
 import { fileLinkUrl, getFileSigningSecret, signFileLink } from "./fileLinks";
 import { logToolCall } from "./audit";
@@ -76,6 +77,21 @@ const asText = (value: unknown) => ({
 
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, openWorldHint: false } as const;
 
+const INVOICE_NOT_FOUND =
+    "Rechnung nicht gefunden (invoice not found). Bitte die id aus list_invoices oder die genaue Rechnungsnummer angeben.";
+
+/** Error text that tells the user what to fix instead of a bare "failed". */
+export function pdfErrorText(error: InvoicePdfError): string {
+    if (error.status === 404) return INVOICE_NOT_FOUND;
+    if (error.status === 422 && Array.isArray(error.errors) && error.errors.length > 0) {
+        return `PDF nicht erstellt, weil Pflichtangaben für die E-Rechnung fehlen: ${error.errors.map(String).join("; ")}. Bitte in Rechly ergänzen (Einstellungen oder Kunde) und erneut versuchen.`;
+    }
+    if (error.message === "Company info not configured") {
+        return "PDF nicht erstellt: Die Firmendaten sind noch nicht eingerichtet (company info missing). Bitte in Rechly unter Einstellungen → Unternehmen ausfüllen.";
+    }
+    return `PDF konnte nicht erstellt werden: ${error.message}`;
+}
+
 export function createMcpServer(databases: Databases, options: { issuer?: string | null } = {}): McpServer {
     const server = new McpServer(
         { name: "rechly", version: "0.1.0" },
@@ -107,17 +123,12 @@ export function createMcpServer(databases: Databases, options: { issuer?: string
 
     server.registerTool("get_invoice", {
         title: "Get invoice",
-        description: "Returns one invoice with its line items. Use an id from list_invoices.",
-        inputSchema: { invoice_id: z.string().min(1).max(64) },
+        description: "Returns one invoice with its line items. invoice_id is the id from list_invoices or the invoice number (e.g. RE-2026-0001).",
+        inputSchema: { invoice_id: z.string().min(1).max(64).describe("Invoice id from list_invoices, or the invoice number") },
         annotations: READ_ONLY,
     }, async (args, extra) => {
         const invoice = await getInvoice(databases, identityFrom(extra).userId, args.invoice_id);
-        if (!invoice) {
-            return {
-                content: [{ type: "text" as const, text: "Invoice not found." }],
-                isError: true,
-            };
-        }
+        if (!invoice) return asError(INVOICE_NOT_FOUND);
         return asText(invoice);
     });
 
@@ -160,20 +171,23 @@ export function createMcpServer(databases: Databases, options: { issuer?: string
 
     server.registerTool("get_invoice_pdf", {
         title: "Get invoice PDF",
-        description: "Generates the invoice as a ZUGFeRD PDF on the server. Returns a download link that expires after 15 minutes and, for typical invoice sizes, the PDF file itself so it can be shown or read in this chat.",
-        inputSchema: { invoice_id: z.string().min(1).max(64) },
+        description: "Generates the invoice (drafts included) as a ZUGFeRD PDF on the server. invoice_id is the id from list_invoices or the invoice number. Returns a download link that expires after 15 minutes and, for typical invoice sizes, the PDF file itself so it can be shown or read in this chat. If it fails, tell the user the exact reason from the error text.",
+        inputSchema: { invoice_id: z.string().min(1).max(64).describe("Invoice id from list_invoices, or the invoice number") },
         annotations: READ_ONLY,
     }, async (args, extra) => {
         const identity = identityFrom(extra);
         try {
-            const { buffer, invoiceNumber } = await generateInvoicePdf(databases, identity.userId, args.invoice_id);
+            const found = await findInvoiceDoc(databases, identity.userId, args.invoice_id);
+            if (!found) throw new InvoicePdfError("Not found", 404);
+            const invoiceId = found.$id;
+            const { buffer, invoiceNumber } = await generateInvoicePdf(databases, identity.userId, invoiceId);
             await logToolCall(databases, {
                 userId: identity.userId, tool: "get_invoice_pdf", tokenKind: identity.tokenKind,
-                clientId: identity.clientId, success: true, targetId: args.invoice_id,
+                clientId: identity.clientId, success: true, targetId: invoiceId,
             });
             const secret = getFileSigningSecret();
             const downloadUrl = options.issuer && secret
-                ? fileLinkUrl(options.issuer, signFileLink(secret, identity.userId, args.invoice_id))
+                ? fileLinkUrl(options.issuer, signFileLink(secret, identity.userId, invoiceId))
                 : null;
             const content: Array<TextContent | EmbeddedResource | ResourceLink> = [{
                 type: "text",
@@ -202,7 +216,7 @@ export function createMcpServer(databases: Databases, options: { issuer?: string
                 content.push({
                     type: "resource",
                     resource: {
-                        uri: downloadUrl ?? `rechly://invoices/${args.invoice_id}.pdf`,
+                        uri: downloadUrl ?? `rechly://invoices/${invoiceId}.pdf`,
                         mimeType: "application/pdf",
                         blob: buffer.toString("base64"),
                     },
@@ -214,17 +228,9 @@ export function createMcpServer(databases: Databases, options: { issuer?: string
                 userId: identity.userId, tool: "get_invoice_pdf", tokenKind: identity.tokenKind,
                 clientId: identity.clientId, success: false, targetId: args.invoice_id,
             }).catch(() => undefined);
-            if (error instanceof InvoicePdfError) {
-                if (error.status === 404) return asError("Invoice not found.");
-                // Surface the ZUGFeRD validation details (missing company/client
-                // fields) so the user learns what to fix instead of "failed".
-                const details = Array.isArray(error.errors) && error.errors.length > 0
-                    ? `: ${error.errors.map(String).join("; ")}`
-                    : "";
-                return asError(`PDF could not be generated: ${error.message}${details}`);
-            }
+            if (error instanceof InvoicePdfError) return asError(pdfErrorText(error));
             console.error("get_invoice_pdf failed:", error instanceof Error ? error.message : "unknown");
-            return asError("PDF could not be generated due to a server error. Please try again or download the PDF in Rechly directly.");
+            return asError("PDF konnte wegen eines Serverfehlers nicht erstellt werden (server error). Bitte erneut versuchen oder das PDF in Rechly herunterladen.");
         }
     });
 

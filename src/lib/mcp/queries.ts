@@ -59,14 +59,32 @@ export async function listInvoices(
     }));
 }
 
-export async function getInvoice(db: McpQueryDatabase, userId: string, invoiceId: string) {
-    let doc: Doc;
+/**
+ * The user's invoice by id or by invoice number. Chat assistants often pass
+ * the number the user mentioned ("RE-2026-0001") instead of the internal id.
+ */
+export async function findInvoiceDoc(db: McpQueryDatabase, userId: string, ref: string): Promise<Doc | null> {
+    const value = ref.trim();
+    if (!value) return null;
     try {
-        doc = (await db.getDocument(DATABASE_ID, COLLECTIONS.INVOICES, invoiceId)) as Doc;
+        const doc = (await db.getDocument(DATABASE_ID, COLLECTIONS.INVOICES, value)) as Doc;
+        if (doc.userId === userId) return doc;
     } catch {
-        return null;
+        // Not an id; try the invoice number below.
     }
-    if (doc.userId !== userId) return null;
+    const byNumber = await db.listDocuments(DATABASE_ID, COLLECTIONS.INVOICES, [
+        Query.equal("userId", userId),
+        Query.equal("invoiceNumber", value),
+        Query.limit(2),
+    ]);
+    // An ambiguous number (two invoices with it) is not guessed.
+    return byNumber.documents.length === 1 ? (byNumber.documents[0] as Doc) : null;
+}
+
+export async function getInvoice(db: McpQueryDatabase, userId: string, invoiceRef: string) {
+    const doc = await findInvoiceDoc(db, userId, invoiceRef);
+    if (!doc) return null;
+    const invoiceId = doc.$id;
     const [itemsRes, names] = await Promise.all([
         db.listDocuments(DATABASE_ID, COLLECTIONS.INVOICE_ITEMS, [
             Query.equal("invoiceId", invoiceId),
