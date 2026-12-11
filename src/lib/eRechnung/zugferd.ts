@@ -6,7 +6,7 @@
 
 import PDFDocument from "pdfkit";
 import path from "node:path";
-import type { InvoiceWithDetails, UserCompany } from "@/types";
+import type { InvoiceWithDetails, OfferWithDetails, UserCompany } from "@/types";
 import { isPdfSafeLogo } from "@/lib/companyLogo";
 import { formatServicePeriod } from "@/lib/invoiceForm";
 import { parseEInvoiceData } from "./identifiers";
@@ -53,6 +53,11 @@ const PAGE_TOP_Y = 45;
 const CONTENT_BOTTOM_Y = 738;
 const FOOTER_TOP_Y = 758;
 
+/** Set when the letterhead renders an offer instead of an invoice. */
+interface OfferRenderOptions {
+    validUntil?: string;
+}
+
 /**
  * Generate a PDF/A-3b document with embedded Factur-X XML.
  * Returns a Buffer containing the PDF bytes.
@@ -61,13 +66,64 @@ export async function generateZUGFeRDPDF(
     invoice: InvoiceWithDetails,
     company: UserCompany,
 ): Promise<Buffer> {
-    const errors = validateXRechnung(invoice, company, "en16931");
-    if (errors.length > 0) {
-        throw new Error(`Validation failed: ${errors.join("; ")}`);
-    }
+    return renderLetterheadPdf(invoice, company);
+}
 
-    const xml = generateXRechnungXML(invoice, company, "en16931");
-    const xmlBuffer = Buffer.from(xml, "utf-8");
+/**
+ * Offer ("Angebot") on the same letterhead as the invoice PDF. An offer is
+ * not an invoice: no payment request, no GiroCode and no e-invoice XML.
+ */
+export async function generateOfferPDF(
+    offer: OfferWithDetails,
+    company: UserCompany,
+): Promise<Buffer> {
+    const document: InvoiceWithDetails = {
+        id: offer.id,
+        client_id: offer.client_id,
+        invoice_number: offer.offer_number,
+        issue_date: offer.issue_date,
+        subtotal: offer.subtotal,
+        total_vat: offer.total_vat,
+        total_gross: offer.total_gross,
+        status: "draft",
+        price_mode: offer.price_mode,
+        notes: offer.notes,
+        payment_terms: offer.payment_terms,
+        purchase_order_ref: offer.purchase_order_ref,
+        created_at: offer.created_at,
+        updated_at: offer.updated_at,
+        client: offer.client,
+        items: offer.items.map((item) => ({
+            id: item.id,
+            invoice_id: offer.id ?? "",
+            description: item.description,
+            quantity: item.quantity,
+            unit_of_measure: item.unit_of_measure,
+            price: item.price,
+            tax_rate_percent: item.tax_rate_percent,
+            discount_percent: item.discount_percent,
+            subtotal: item.subtotal,
+            tax_amount: item.tax_amount,
+            total: item.total,
+        })),
+    };
+    return renderLetterheadPdf(document, company, { validUntil: offer.valid_until });
+}
+
+async function renderLetterheadPdf(
+    invoice: InvoiceWithDetails,
+    company: UserCompany,
+    offer?: OfferRenderOptions,
+): Promise<Buffer> {
+    let xmlBuffer: Buffer | null = null;
+    if (!offer) {
+        const errors = validateXRechnung(invoice, company, "en16931");
+        if (errors.length > 0) {
+            throw new Error(`Validation failed: ${errors.join("; ")}`);
+        }
+        const xml = generateXRechnungXML(invoice, company, "en16931");
+        xmlBuffer = Buffer.from(xml, "utf-8");
+    }
 
     const invIdentifiers = parseEInvoiceData(invoice.e_invoice);
     const compIdentifiers = parseEInvoiceData(company.e_invoice);
@@ -229,8 +285,9 @@ export async function generateZUGFeRDPDF(
             // Skip unreadable logos silently.
         }
 
-        const title =
-            invoice.correction_type === "credit_note"
+        const title = offer
+            ? "ANGEBOT"
+            : invoice.correction_type === "credit_note"
                 ? "GUTSCHRIFT"
                 : invoice.correction_type === "correction"
                   ? "KORREKTURRECHNUNG"
@@ -314,7 +371,7 @@ export async function generateZUGFeRDPDF(
         let rightMetaY = cursorY;
 
         doc.font("Invoice-Bold").fontSize(8).fillColor(C.textMuted);
-        doc.text("RECHNUNGSDATEN", metaX, rightMetaY, {
+        doc.text(offer ? "ANGEBOTSDATEN" : "RECHNUNGSDATEN", metaX, rightMetaY, {
             width: rightEdge - metaX,
         });
         rightMetaY += 14;
@@ -340,9 +397,15 @@ export async function generateZUGFeRDPDF(
             rightMetaY += rowH;
         };
 
-        addDetail("Rechnungsnummer:", invoice.invoice_number);
-        addDetail("Rechnungsdatum:", formatDate(invoice.issue_date));
-        if (invoice.due_date) {
+        if (offer) {
+            addDetail("Angebotsnummer:", invoice.invoice_number);
+            addDetail("Angebotsdatum:", formatDate(invoice.issue_date));
+            if (offer.validUntil) addDetail("Gültig bis:", formatDate(offer.validUntil));
+        } else {
+            addDetail("Rechnungsnummer:", invoice.invoice_number);
+            addDetail("Rechnungsdatum:", formatDate(invoice.issue_date));
+        }
+        if (!offer && invoice.due_date) {
             addDetail("Fälligkeitsdatum:", formatDate(invoice.due_date));
         }
         const servicePeriod = formatServicePeriod(
@@ -354,7 +417,7 @@ export async function generateZUGFeRDPDF(
         if (invoice.purchase_order_ref?.trim()) {
             addDetail("Bestellnummer:", invoice.purchase_order_ref.trim());
         }
-        if (client.leitweg_id) addDetail("Leitweg-ID:", client.leitweg_id);
+        if (!offer && client.leitweg_id) addDetail("Leitweg-ID:", client.leitweg_id);
         addDetail("Währung:", "EUR");
 
         cursorY = Math.max(leftAddrY, rightMetaY) + 14;
@@ -637,9 +700,14 @@ export async function generateZUGFeRDPDF(
             );
         }
 
+        if (offer?.validUntil) {
+            appendSection(null, `Dieses Angebot ist gültig bis ${formatDate(offer.validUntil)}.`);
+        }
+
+        // Offers show only terms written on the offer itself.
         const paymentTermsText =
             invoice.payment_terms ||
-            (typeof company.payment_terms_default === "string"
+            (!offer && typeof company.payment_terms_default === "string"
                 ? company.payment_terms_default
                 : "");
         if (paymentTermsText) {
@@ -647,8 +715,8 @@ export async function generateZUGFeRDPDF(
         }
 
         // ── GiroCode (vector QR, PDF/A-3b safe) + Bank Details ──────────────
-        const girocodePayload = resolveZugferdGirocodePayload(invoice, company);
-        const bankSummary = company.bank_iban
+        const girocodePayload = offer ? null : resolveZugferdGirocodePayload(invoice, company);
+        const bankSummary = !offer && company.bank_iban
             ? [
                   company.bank_name ? `Bank: ${company.bank_name}` : "",
                   `IBAN: ${company.bank_iban}`,
@@ -716,6 +784,11 @@ export async function generateZUGFeRDPDF(
             sectionY += blockHeight;
         } else if (bankSummary) {
             appendSection("Bankverbindung:", bankSummary);
+        }
+
+        if (!xmlBuffer) {
+            doc.end();
+            return;
         }
 
         // PDFKit adds the PDF/A identification and ICC output intent. Declare the

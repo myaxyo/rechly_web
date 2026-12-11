@@ -320,6 +320,7 @@ export const HELP_GUIDES: HelpGuide[] = [
                         ["Kunden anlegen", "create_client", "write"],
                         ["Produkt oder Leistung anlegen", "create_product", "write"],
                         ["Rechnungsentwurf mit Positionen anlegen", "create_invoice", "write"],
+                        ["Rechnungsentwurf ändern: Positionen hinzufügen, ändern oder entfernen", "update_invoice_draft", "write"],
                         ["Ausgabe erfassen", "create_expense", "write"],
                         ["Rechnungsstatus nach Vorschau und Bestätigung ändern", "set_invoice_status", "write"],
                     ],

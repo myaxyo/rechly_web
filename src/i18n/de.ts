@@ -996,6 +996,28 @@ export const de = {
         "offerDetail.offerInfo": "Angebotsdaten",
         "offerDetail.positions": "Positionen",
 
+        // Custom VAT rate
+        "vat.customOption": "Anderer Satz …",
+        "vat.customTitle": "Anderer Steuersatz",
+        "vat.customDescription": "Zum Beispiel 20 für die österreichische Umsatzsteuer. Erlaubt sind 0 bis 100 % mit bis zu zwei Nachkommastellen.",
+        "vat.customLabel": "Steuersatz",
+        "vat.customInvalid": "Bitte eine Zahl von 0 bis 100 mit höchstens zwei Nachkommastellen eingeben.",
+        "vat.customForeignHint": "Ausländische Umsatzsteuer: Wer Umsätze in einem anderen Land versteuert, muss sich dort oft registrieren (oder das OSS-Verfahren nutzen). Im Zweifel bitte die Steuerberatung fragen.",
+        "vat.customCancel": "Abbrechen",
+        "vat.customApply": "Übernehmen",
+        "offerDetail.preview": "Vorschau",
+        "offerDetail.downloadPdf": "PDF herunterladen",
+        "offerDetail.sendEmail": "Per E-Mail senden",
+        "offerDetail.openInTab": "In neuem Tab öffnen",
+        "offerDetail.pdfError": "Das Angebots-PDF konnte nicht erstellt werden.",
+        "offerDetail.emailSubject": "Angebot",
+        "offerDetail.emailGreeting": "Guten Tag,",
+        "offerDetail.emailBody": "anbei erhalten Sie unser Angebot {number}.",
+        "offerDetail.emailValidUntil": "Das Angebot ist gültig bis {date}.",
+        "offerDetail.emailClosing": "Mit freundlichen Grüßen",
+        "offerDetail.emailAttachHint": "PDF wurde heruntergeladen. Bitte im E-Mail-Programm anhängen.",
+        "offerDetail.noEmail": "Für diesen Kunden ist keine E-Mail-Adresse hinterlegt. Das PDF wurde heruntergeladen.",
+
         // Offer create page
         "offerCreate.title": "Angebot erstellen",
         "offerCreate.selectClient": "Kunde wählen",

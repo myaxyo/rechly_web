@@ -984,6 +984,28 @@ export const en = {
         "offerDetail.offerInfo": "Offer Details",
         "offerDetail.positions": "Line Items",
 
+        // Custom VAT rate
+        "vat.customOption": "Other rate …",
+        "vat.customTitle": "Other VAT rate",
+        "vat.customDescription": "For example 20 for Austrian VAT. Allowed are 0 to 100 % with up to two decimals.",
+        "vat.customLabel": "VAT rate",
+        "vat.customInvalid": "Please enter a number from 0 to 100 with at most two decimals.",
+        "vat.customForeignHint": "Foreign VAT: if you charge VAT of another country, you often need to register there (or use the OSS scheme). If unsure, ask a tax advisor.",
+        "vat.customCancel": "Cancel",
+        "vat.customApply": "Apply",
+        "offerDetail.preview": "Preview",
+        "offerDetail.downloadPdf": "Download PDF",
+        "offerDetail.sendEmail": "Send by email",
+        "offerDetail.openInTab": "Open in new tab",
+        "offerDetail.pdfError": "The offer PDF could not be created.",
+        "offerDetail.emailSubject": "Offer",
+        "offerDetail.emailGreeting": "Hello,",
+        "offerDetail.emailBody": "please find attached our offer {number}.",
+        "offerDetail.emailValidUntil": "The offer is valid until {date}.",
+        "offerDetail.emailClosing": "Kind regards",
+        "offerDetail.emailAttachHint": "PDF downloaded. Please attach it in your email program.",
+        "offerDetail.noEmail": "No email address is saved for this client. The PDF was downloaded.",
+
         // Offer create page
         "offerCreate.title": "Create Offer",
         "offerCreate.selectClient": "Select Client",

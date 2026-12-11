@@ -121,6 +121,22 @@ export default function ReportsPage() {
                         },
                     ]
                   : []),
+              ...(ustva.otherRateNet !== 0
+                  ? [
+                        {
+                            key: "other",
+                            kz: "–",
+                            label: "Umsätze zu anderen Steuersätzen, z. B. ausländische USt (netto, nicht in der UStVA)",
+                            value: ustva.otherRateNet,
+                        },
+                        {
+                            key: "othert",
+                            kz: "",
+                            label: "Ausgewiesene Steuer zu anderen Sätzen (nur Info)",
+                            value: ustva.otherRateTax,
+                        },
+                    ]
+                  : []),
               ...(ustva.taxFreeNet !== 0
                   ? [
                         {

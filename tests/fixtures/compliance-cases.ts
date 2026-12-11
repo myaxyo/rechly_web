@@ -16,6 +16,10 @@ export function complianceCases() {
     const mixed = base();
     mixed.invoice.items.push({ ...mixed.invoice.items[0], description: "Reduced rate", tax_rate_percent: 7, tax_amount: 7, total: 107 });
     Object.assign(mixed.invoice, { subtotal: 200, total_vat: 26, total_gross: 226 });
+    // "Anderer Satz": a foreign 20 % line next to a German 19 % line.
+    const foreignRate = base();
+    foreignRate.invoice.items.push({ ...foreignRate.invoice.items[0], description: "Leistung mit 20 % USt", tax_rate_percent: 20, tax_amount: 20, total: 120 });
+    Object.assign(foreignRate.invoice, { subtotal: 200, total_vat: 39, total_gross: 239 });
     const discount = base();
     Object.assign(discount.invoice.items[0], { discount_percent: 10, subtotal: 90, tax_amount: 17.1, total: 107.1 });
     Object.assign(discount.invoice, { subtotal: 90, total_vat: 17.1, total_gross: 107.1 });
@@ -25,5 +29,5 @@ export function complianceCases() {
     const multipage = base();
     multipage.invoice.items = Array.from({ length: 40 }, (_, i) => ({ ...multipage.invoice.items[0], description: `Position ${i + 1}: Beratung für Müller & Söhne` }));
     Object.assign(multipage.invoice, { subtotal: 4000, total_vat: 760, total_gross: 4760 });
-    return { identifiers, legacy, exempt, mixed, discount, credit, multipage };
+    return { identifiers, legacy, exempt, mixed, foreignRate, discount, credit, multipage };
 }

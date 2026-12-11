@@ -1,8 +1,11 @@
-import { ID, Permission, Role, type Databases } from "node-appwrite";
+import { isValidVatRate } from "@/lib/vatDefaults";
+import { ID, Permission, Query, Role, type Databases } from "node-appwrite";
 import { COLLECTIONS, DATABASE_ID } from "@/lib/appwrite-server";
 import { writeClientWithMetadata } from "@/lib/server/clientMetadata";
 import { eInvoiceWrite } from "@/lib/eRechnung/identifiers";
-import { createInvoiceRecord } from "@/lib/server/invoiceWrite";
+import { createInvoiceRecord, InvoiceWriteError, updateDraftInvoiceRecord } from "@/lib/server/invoiceWrite";
+import { readEInvoiceData } from "@/lib/eRechnung/identifiers";
+import { findInvoiceDoc } from "./queries";
 import { roundCurrency } from "@/lib/currencyUtils";
 
 /**
@@ -42,8 +45,8 @@ const amount = (value: number, field: string): number => {
 };
 
 const taxRate = (value: number, field = "tax_rate_percent"): number => {
-    if (!Number.isFinite(value) || value < 0 || value > 100) {
-        throw new McpWriteError(`${field} must be between 0 and 100.`);
+    if (!isValidVatRate(value)) {
+        throw new McpWriteError(`${field} must be between 0 and 100 with at most two decimals.`);
     }
     return value;
 };
@@ -115,7 +118,28 @@ export async function createProductRecord(db: Databases, userId: string, input: 
         },
         ownerPermissions(userId),
     );
-    return { id: doc.$id, name: String(doc.name ?? input.name), price: doc.price };
+    return {
+        id: doc.$id,
+        name: String(doc.name ?? input.name),
+        price: doc.price,
+    };
+}
+
+type LineItemInput = CreateInvoiceInput["items"][number];
+
+function validateLineItem(item: Partial<LineItemInput>, field: string) {
+    required(item.description, `${field}.description`, 1000);
+    if (!Number.isFinite(item.quantity) || (item.quantity as number) <= 0 || (item.quantity as number) > 1_000_000) {
+        throw new McpWriteError(`${field}.quantity must be greater than 0.`);
+    }
+    amount(item.price as number, `${field}.price`);
+    taxRate(item.tax_rate_percent as number, `${field}.tax_rate_percent`);
+    if (
+        item.discount_percent !== undefined &&
+        (!Number.isFinite(item.discount_percent) || item.discount_percent < 0 || item.discount_percent > 100)
+    ) {
+        throw new McpWriteError(`${field}.discount_percent must be between 0 and 100.`);
+    }
 }
 
 export interface CreateInvoiceInput {
@@ -146,17 +170,7 @@ export async function createInvoiceDraft(db: Databases, userId: string, input: C
         throw new McpWriteError("items must contain at least one line item.");
     }
     if (input.items.length > 100) throw new McpWriteError("items must contain at most 100 line items.");
-    for (const [index, item] of input.items.entries()) {
-        required(item.description, `items[${index}].description`, 1000);
-        if (!Number.isFinite(item.quantity) || item.quantity <= 0 || item.quantity > 1_000_000) {
-            throw new McpWriteError(`items[${index}].quantity must be greater than 0.`);
-        }
-        amount(item.price, `items[${index}].price`);
-        taxRate(item.tax_rate_percent, `items[${index}].tax_rate_percent`);
-        if (item.discount_percent !== undefined && (!Number.isFinite(item.discount_percent) || item.discount_percent < 0 || item.discount_percent > 100)) {
-            throw new McpWriteError(`items[${index}].discount_percent must be between 0 and 100.`);
-        }
-    }
+    for (const [index, item] of input.items.entries()) validateLineItem(item, `items[${index}]`);
     const created = await createInvoiceRecord(db, userId, {
         client_id: input.client_id,
         items: input.items,
@@ -224,7 +238,9 @@ export async function setInvoiceStatus(
         totalGross: roundCurrency(Number(doc.totalGross ?? 0)),
     };
     if (!confirm) return { ...preview, applied: false };
-    await db.updateDocument(DATABASE_ID, COLLECTIONS.INVOICES, invoiceId, { status: requested });
+    await db.updateDocument(DATABASE_ID, COLLECTIONS.INVOICES, invoiceId, {
+        status: requested,
+    });
     return { ...preview, applied: true };
 }
 
@@ -265,4 +281,125 @@ export async function createExpenseRecord(db: Databases, userId: string, input: 
         ownerPermissions(userId),
     );
     return { id: doc.$id, vendor: input.vendor_name, amount_gross: gross, date };
+}
+
+export interface UpdateInvoiceDraftInput {
+    invoice_id: string;
+    add_items?: LineItemInput[];
+    /** Change fields of existing lines; `line` is the 1-based number from get_invoice. */
+    update_items?: Array<Partial<LineItemInput> & { line: number }>;
+    /** 1-based line numbers from get_invoice. */
+    remove_lines?: number[];
+    issue_date?: string;
+    due_date?: string;
+    notes?: string;
+    payment_terms?: string;
+}
+
+const DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * Change a DRAFT invoice: add, change or remove lines and update dates and
+ * texts. Issued invoices are locked (GoBD) and must be corrected with a
+ * credit note. Goes through the same update path as the dashboard editor.
+ */
+export async function updateInvoiceDraft(db: Databases, userId: string, input: UpdateInvoiceDraftInput) {
+    const doc = await findInvoiceDoc(db, userId, required(input.invoice_id, "invoice_id", 64));
+    if (!doc)
+        throw new McpWriteError(
+            "Rechnung nicht gefunden (invoice not found). Bitte die id aus list_invoices oder die genaue Rechnungsnummer angeben.",
+        );
+    if ((doc.status || "draft") !== "draft") {
+        throw new McpWriteError(
+            `Rechnung ${String(doc.invoiceNumber)} ist bereits ${String(doc.status)} und damit festgeschrieben (GoBD). Nur Entwürfe können geändert werden; Korrekturen bitte als Gutschrift in Rechly anlegen.`,
+        );
+    }
+    const changes =
+        (input.add_items?.length ?? 0) + (input.update_items?.length ?? 0) + (input.remove_lines?.length ?? 0);
+    if (
+        changes === 0 &&
+        !input.issue_date &&
+        !input.due_date &&
+        input.notes === undefined &&
+        input.payment_terms === undefined
+    ) {
+        throw new McpWriteError("Nothing to change: pass add_items, update_items, remove_lines or a date/text field.");
+    }
+    for (const field of ["issue_date", "due_date"] as const) {
+        if (input[field] && !DATE.test(input[field]!)) throw new McpWriteError(`${field} must be YYYY-MM-DD.`);
+    }
+
+    const stored = await db.listDocuments(DATABASE_ID, COLLECTIONS.INVOICE_ITEMS, [
+        Query.equal("invoiceId", doc.$id),
+        Query.limit(500),
+    ]);
+    // Same order as get_invoice and the PDF, so line numbers match.
+    const current = stored.documents.map((item) => ({
+        description: String(item.description ?? ""),
+        quantity: Number(item.quantity),
+        unit_of_measure: item.unitOfMeasure ? String(item.unitOfMeasure) : undefined,
+        price: Number(item.price),
+        tax_rate_percent: Number(item.taxRatePercent ?? 19),
+        discount_percent: Number(item.discountPercent ?? 0),
+        ...(item.productId ? { product_id: String(item.productId) } : {}),
+        ...(item.gtin ? { gtin: String(item.gtin) } : {}),
+        ...(item.serviceDateStart ? { service_date_start: String(item.serviceDateStart) } : {}),
+        ...(item.serviceDateEnd ? { service_date_end: String(item.serviceDateEnd) } : {}),
+    }));
+    const lineOk = (line: number) => Number.isInteger(line) && line >= 1 && line <= current.length;
+
+    for (const change of input.update_items ?? []) {
+        if (!lineOk(change.line))
+            throw new McpWriteError(
+                `update_items: line ${change.line} does not exist (the draft has ${current.length} lines).`,
+            );
+        const { line, ...fields } = change;
+        current[line - 1] = {
+            ...current[line - 1],
+            ...Object.fromEntries(Object.entries(fields).filter(([, v]) => v !== undefined)),
+        };
+    }
+    const remove = new Set(input.remove_lines ?? []);
+    for (const line of remove) {
+        if (!lineOk(line))
+            throw new McpWriteError(
+                `remove_lines: line ${line} does not exist (the draft has ${current.length} lines).`,
+            );
+    }
+    const items = [...current.filter((_, i) => !remove.has(i + 1)), ...(input.add_items ?? [])];
+    if (items.length === 0)
+        throw new McpWriteError("A draft needs at least one line; remove the draft in Rechly instead.");
+    if (items.length > 100) throw new McpWriteError("A draft can have at most 100 lines.");
+    items.forEach((item, index) => validateLineItem(item, `line ${index + 1}`));
+
+    const keep = (value: unknown) => (typeof value === "string" && value ? value : undefined);
+    try {
+        await updateDraftInvoiceRecord(db, userId, doc as never, {
+            client_id: doc.clientId,
+            items,
+            issue_date: input.issue_date ?? keep(doc.issueDate)?.slice(0, 10),
+            due_date: input.due_date ?? keep(doc.dueDate)?.slice(0, 10),
+            notes: input.notes ?? keep(doc.notes),
+            payment_terms: input.payment_terms ?? keep(doc.paymentTerms),
+            purchase_order_ref: keep(doc.purchaseOrderRef),
+            delivery_date: keep(doc.deliveryDate)?.slice(0, 10),
+            delivery_date_start: keep(doc.deliveryDateStart)?.slice(0, 10),
+            delivery_date_end: keep(doc.deliveryDateEnd)?.slice(0, 10),
+            price_mode: doc.priceMode === "gross" ? "gross" : "net",
+            ...(doc.eInvoiceData ? { e_invoice: readEInvoiceData(doc.eInvoiceData) } : {}),
+        });
+    } catch (error) {
+        if (error instanceof InvoiceWriteError) throw new McpWriteError(error.message);
+        throw error;
+    }
+    const updated = await db.getDocument(DATABASE_ID, COLLECTIONS.INVOICES, doc.$id);
+    return {
+        id: doc.$id,
+        invoice_number: updated.invoiceNumber,
+        status: "draft" as const,
+        lines: items.length,
+        subtotal: updated.subtotal ?? 0,
+        total_vat: updated.totalVat ?? 0,
+        total_gross: updated.totalGross ?? 0,
+    };
 }

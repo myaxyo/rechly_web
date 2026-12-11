@@ -350,3 +350,53 @@ test("profile-aware validation: emails/phone are XRechnung-only, not EN 16931 (Z
     const b2g = { ...bareInvoice, client: { ...bareInvoice.client!, leitweg_id: "991-12345-03" } };
     assert.equal(validateXRechnung(b2g, company, "xrechnung").includes("E-Mail-Adresse des Kunden fehlt"), false);
 });
+
+test("custom VAT rate (B4): a 20 % line and a 19 % line give two S breakdowns in valid XML", async () => {
+    const { invoice: foreignInv, company: foreignComp } = complianceCases().foreignRate;
+    const totals = calculateInvoiceTotals(foreignInv.items);
+    assert.equal(totals.netAfterDiscount, 200);
+    assert.equal(totals.totalVAT, 39);
+    assert.equal(totals.totalGross, 239);
+
+    for (const profile of ["xrechnung", "en16931"] as const) {
+        assert.deepEqual(validateXRechnung(foreignInv, foreignComp, profile), [], profile);
+        const xml = generateXRechnungXML(foreignInv, foreignComp, profile);
+        const parsed = new XMLParser({ ignoreAttributes: false, parseTagValue: false }).parse(xml);
+        const tx = parsed["rsm:CrossIndustryInvoice"]["rsm:SupplyChainTradeTransaction"];
+        const lines = tx["ram:IncludedSupplyChainTradeLineItem"];
+        assert.deepEqual(
+            lines.map((line: Record<string, Record<string, Record<string, string>>>) => [
+                line["ram:SpecifiedLineTradeSettlement"]["ram:ApplicableTradeTax"]["ram:CategoryCode"],
+                line["ram:SpecifiedLineTradeSettlement"]["ram:ApplicableTradeTax"]["ram:RateApplicablePercent"],
+            ]),
+            [["S", "19"], ["S", "20"]],
+            profile,
+        );
+
+        const settlement = tx["ram:ApplicableHeaderTradeSettlement"];
+        const breakdown = (settlement["ram:ApplicableTradeTax"] as Array<Record<string, string>>).map((tax) => ({
+            category: tax["ram:CategoryCode"],
+            rate: tax["ram:RateApplicablePercent"],
+            basis: tax["ram:BasisAmount"],
+            amount: tax["ram:CalculatedAmount"],
+            exemption: tax["ram:ExemptionReason"],
+        }));
+        assert.deepEqual(breakdown, [
+            { category: "S", rate: "19", basis: "100.00", amount: "19.00", exemption: undefined },
+            { category: "S", rate: "20", basis: "100.00", amount: "20.00", exemption: undefined },
+        ], profile);
+        const summation = settlement["ram:SpecifiedTradeSettlementHeaderMonetarySummation"];
+        assert.equal(summation["ram:TaxTotalAmount"]["#text"], "39.00");
+        assert.equal(summation["ram:GrandTotalAmount"], "239.00");
+    }
+
+    const pdfBuf = await generateZUGFeRDPDF(foreignInv, foreignComp);
+    assert.equal(extractXmlFromPdf(pdfBuf), generateXRechnungXML(foreignInv, foreignComp, "en16931").trim());
+});
+
+test("custom VAT rate (B4): 0 % keeps category E with its exemption reason", () => {
+    const { invoice: exemptInv, company: exemptComp } = complianceCases().exempt;
+    const xml = generateXRechnungXML(exemptInv, exemptComp, "xrechnung");
+    assert.match(xml, /<ram:CategoryCode>E<\/ram:CategoryCode>\s*<ram:RateApplicablePercent>0<\/ram:RateApplicablePercent>/);
+    assert.match(xml, /<ram:ExemptionReason>Kein Ausweis von Umsatzsteuer, da Kleinunternehmer gemäß § 19 UStG<\/ram:ExemptionReason>/);
+});

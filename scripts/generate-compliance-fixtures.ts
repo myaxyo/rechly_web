@@ -13,6 +13,6 @@ async function main() {
         }
         await writeFile(path.join(output, `${name}.pdf`), await generateZUGFeRDPDF(invoice, company));
     }
-    console.log(`Wrote seven synthetic XML/PDF cases to ${output}`);
+    console.log(`Wrote ${Object.keys(complianceCases()).length} synthetic XML/PDF cases to ${output}`);
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

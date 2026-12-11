@@ -61,6 +61,11 @@ export interface UstvaReport {
      *  so it is excluded from the Zahllast below. */
     flatRate24Net: number;
     flatRate24Tax: number;
+    /** Other rates above 0 % (e.g. foreign VAT via "Anderer Satz"):
+     *  informational only. This tax is not owed in Germany, so it is
+     *  neither tax-free revenue nor part of the Zahllast. */
+    otherRateNet: number;
+    otherRateTax: number;
     /** KZ 66: input tax (Vorsteuer) from expenses */
     kz66Vorsteuer: number;
     /** KZ 83: resulting payment (positive) or refund (negative) */
@@ -84,6 +89,8 @@ export const computeUstva = (
     let taxFreeNet = 0;
     let flatRate24Net = 0;
     let flatRate24Tax = 0;
+    let otherRateNet = 0;
+    let otherRateTax = 0;
 
     for (const line of lines) {
         if (line.status === "draft" || line.status === "cancelled") continue;
@@ -98,6 +105,9 @@ export const computeUstva = (
             // § 24 UStG Durchschnittssatz: shown for information only.
             flatRate24Net += line.net;
             flatRate24Tax += line.tax;
+        } else if (line.tax_rate_percent > 0) {
+            otherRateNet += line.net;
+            otherRateTax += line.tax;
         } else {
             taxFreeNet += line.net;
         }
@@ -118,6 +128,8 @@ export const computeUstva = (
         taxFreeNet: round2(taxFreeNet),
         flatRate24Net: round2(flatRate24Net),
         flatRate24Tax: round2(flatRate24Tax),
+        otherRateNet: round2(otherRateNet),
+        otherRateTax: round2(otherRateTax),
         kz66Vorsteuer: round2(kz66Vorsteuer),
         kz83Zahllast: round2(kz81Tax + kz86Tax - kz66Vorsteuer),
     };

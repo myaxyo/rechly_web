@@ -9,7 +9,7 @@ import {
     sanitizeStoredAISettings,
 } from "@/lib/server/ai";
 import { isLocalProviderAllowed, LOCAL_AI_HOSTED_MESSAGE } from "@/lib/server/security";
-import { KNOWN_VAT_RATES } from "@/lib/vatDefaults";
+import { aiVatRate } from "@/lib/vatDefaults";
 
 type AssistantAction =
     | "invoice_note"
@@ -442,15 +442,11 @@ export async function POST(request: NextRequest) {
                                           tax_rate_percent:
                                               body.isSmallBusiness
                                                   ? 0
-                                                  : KNOWN_VAT_RATES.includes(
-                                                          Number(
-                                                              item.tax_rate_percent,
-                                                          ),
-                                                      )
-                                                    ? Number(
-                                                          item.tax_rate_percent,
-                                                      )
-                                                    : defaultTaxRate,
+                                                  : aiVatRate(
+                                                        item.tax_rate_percent,
+                                                        body.promptText || "",
+                                                        defaultTaxRate,
+                                                    ),
                                       }))
                                     : heuristic.items,
                         };

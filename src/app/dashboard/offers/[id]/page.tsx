@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { ArrowLeft, ArrowLeftRight, Check, Loader2, Send, Trash2, X } from "lucide-react";
+import { ArrowLeft, ArrowLeftRight, Check, ExternalLink, Eye, FileDown, Loader2, Mail, Send, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { useLanguage } from "@/contexts/LanguageContext";
 import {
@@ -12,6 +12,7 @@ import {
     convertOfferToInvoice,
 } from "@/lib/offerService";
 import { displayUnitPrice, formatCurrency, normalizePriceMode } from "@/lib/currencyUtils";
+import { formatDateGerman } from "@/lib/dateUtils";
 import type { OfferWithDetails, OfferStatus } from "@/types";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -21,6 +22,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import {
     Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
+import {
+    Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle,
+} from "@/components/ui/dialog";
 import {
     AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
     AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
@@ -36,6 +40,30 @@ const statusBadgeClass: Record<OfferStatus, string> = {
 };
 
 type ConfirmKind = "convert" | "delete" | null;
+type PdfAction = "preview" | "download" | "email";
+
+/** Loads the offer PDF from the server (same letterhead as invoices). */
+async function fetchOfferPdf(offerId: string, inline: boolean, fallbackError: string): Promise<Blob> {
+    const res = await fetch(`/api/offers/${encodeURIComponent(offerId)}/pdf${inline ? "?inline=1" : ""}`, {
+        credentials: "same-origin",
+    });
+    if (!res.ok) {
+        const body = (await res.json().catch(() => ({}))) as { error?: string };
+        throw new Error(body.error || fallbackError);
+    }
+    return res.blob();
+}
+
+function saveBlob(blob: Blob, filename: string) {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30_000);
+}
 
 export default function OfferDetailPage() {
     const { id } = useParams<{ id: string }>();
@@ -46,6 +74,8 @@ export default function OfferDetailPage() {
     const [loading, setLoading] = useState(true);
     const [converting, setConverting] = useState(false);
     const [confirm, setConfirm] = useState<ConfirmKind>(null);
+    const [pdfBusy, setPdfBusy] = useState<PdfAction | null>(null);
+    const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
     useEffect(() => {
         void loadOffer();
@@ -100,6 +130,51 @@ export default function OfferDetailPage() {
         }
     };
 
+    const pdfFilename = (number: string) => `Angebot-${number.replace(/[\\/:*?"<>|]+/g, "_")}.pdf`;
+
+    const runPdfAction = async (action: PdfAction) => {
+        if (!offer?.id) return;
+        setPdfBusy(action);
+        try {
+            const blob = await fetchOfferPdf(offer.id, action === "preview", t("offerDetail.pdfError"));
+            if (action === "preview") {
+                setPreviewUrl(URL.createObjectURL(blob));
+                return;
+            }
+            saveBlob(blob, pdfFilename(offer.offer_number));
+            if (action === "email") {
+                // mailto cannot attach files, so the PDF is downloaded first.
+                const email = offer.client?.email;
+                if (!email) {
+                    toast.warning(t("offerDetail.noEmail"));
+                    return;
+                }
+                const subject = `${t("offerDetail.emailSubject")} ${offer.offer_number}`;
+                const body = [
+                    t("offerDetail.emailGreeting"),
+                    "",
+                    t("offerDetail.emailBody").replace("{number}", offer.offer_number),
+                    ...(offer.valid_until
+                        ? [t("offerDetail.emailValidUntil").replace("{date}", formatDateGerman(offer.valid_until))]
+                        : []),
+                    "",
+                    t("offerDetail.emailClosing"),
+                ].join("\n");
+                window.open(`mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`, "_blank");
+                toast.info(t("offerDetail.emailAttachHint"));
+            }
+        } catch (error) {
+            toast.error(error instanceof Error ? error.message : t("offerDetail.pdfError"));
+        } finally {
+            setPdfBusy(null);
+        }
+    };
+
+    const closePreview = () => {
+        if (previewUrl) URL.revokeObjectURL(previewUrl);
+        setPreviewUrl(null);
+    };
+
     if (loading) {
         return (
             <Card>
@@ -151,6 +226,18 @@ export default function OfferDetailPage() {
                             </Badge>
                         </CardTitle>
                         <div className="flex flex-wrap gap-2">
+                            <Button type="button" variant="outline" size="sm" disabled={pdfBusy !== null} onClick={() => void runPdfAction("preview")}>
+                                {pdfBusy === "preview" ? <Loader2 className="animate-spin" /> : <Eye />}
+                                {t("offerDetail.preview")}
+                            </Button>
+                            <Button type="button" variant="outline" size="sm" disabled={pdfBusy !== null} onClick={() => void runPdfAction("download")}>
+                                {pdfBusy === "download" ? <Loader2 className="animate-spin" /> : <FileDown />}
+                                {t("offerDetail.downloadPdf")}
+                            </Button>
+                            <Button type="button" variant="outline" size="sm" disabled={pdfBusy !== null} onClick={() => void runPdfAction("email")}>
+                                {pdfBusy === "email" ? <Loader2 className="animate-spin" /> : <Mail />}
+                                {t("offerDetail.sendEmail")}
+                            </Button>
                             {offer.status === "draft" && (
                                 <Button type="button" variant="outline" size="sm" onClick={() => void handleStatusUpdate("sent")}>
                                     <Send />
@@ -245,6 +332,30 @@ export default function OfferDetailPage() {
                     </Card>
                 )}
             </div>
+
+            <Dialog open={previewUrl !== null} onOpenChange={(open) => { if (!open) closePreview(); }}>
+                <DialogContent className="flex h-[calc(100dvh-2rem)] flex-col sm:max-w-4xl">
+                    <DialogHeader>
+                        <DialogTitle>{t("offerDetail.title")} {offer.offer_number}</DialogTitle>
+                        <DialogDescription className="flex flex-wrap items-center gap-3">
+                            {offer.client?.name}
+                            {previewUrl && (
+                                <a href={previewUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-primary underline-offset-4 hover:underline">
+                                    <ExternalLink className="size-3.5" />
+                                    {t("offerDetail.openInTab")}
+                                </a>
+                            )}
+                        </DialogDescription>
+                    </DialogHeader>
+                    {previewUrl && (
+                        <iframe
+                            src={previewUrl}
+                            title={`${t("offerDetail.preview")} ${offer.offer_number}`}
+                            className="min-h-0 w-full flex-1 rounded-md border border-border bg-muted"
+                        />
+                    )}
+                </DialogContent>
+            </Dialog>
 
             <AlertDialog open={confirm !== null} onOpenChange={(open) => { if (!open) setConfirm(null); }}>
                 <AlertDialogContent>

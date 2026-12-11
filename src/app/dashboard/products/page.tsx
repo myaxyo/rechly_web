@@ -36,6 +36,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import EmptyState from "@/components/dashboard/EmptyState";
 import { formatCurrency } from "@/lib/currencyUtils";
 import { isTermineEnabled } from "@/lib/features";
+import { VatRateSelect } from "@/components/dashboard/VatRateSelect";
 import { get as getTermine } from "@/lib/termine/client";
 import BookableServicesTab, { type BookableServiceRow } from "@/components/termine/BookableServicesTab";
 import type {
@@ -595,14 +596,12 @@ export default function ProductsPage() {
                             </div>
                             <div className="flex flex-col gap-1.5">
                                 <Label>{t("products.vatRate")}</Label>
-                                <Select value={String(values.tax_rate_percent)} onValueChange={(v) => setValues((prev) => ({ ...prev, tax_rate_percent: Number(v) }))}>
-                                    <SelectTrigger aria-label={t("products.vatRate")}><SelectValue /></SelectTrigger>
-                                    <SelectContent>
-                                        {taxRateOptions.map((o) => (
-                                            <SelectItem key={o.value} value={String(o.value)}>{o.label}</SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
+                                <VatRateSelect
+                                    ariaLabel={t("products.vatRate")}
+                                    options={taxRateOptions}
+                                    value={values.tax_rate_percent}
+                                    onChange={(rate) => setValues((prev) => ({ ...prev, tax_rate_percent: rate }))}
+                                />
                             </div>
                         </div>
                         <div className="flex flex-col gap-1.5">

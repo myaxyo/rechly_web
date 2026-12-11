@@ -143,4 +143,40 @@ describe("get_invoice_pdf (MCP / ChatGPT plugin)", () => {
         const text = result.content.map((c) => c.text ?? "").join("\n");
         assert.match(text, /[Cc]ompany info/);
     });
+
+    it("renders drafts and finalized invoices alike (B2)", async () => {
+        for (const status of ["draft", "sent", "paid"]) {
+            const db = fakeDb();
+            await seed(db);
+            await db.updateDocument("rechly-db", "invoices", "inv-1", { status });
+            const result = await callPdfTool(db) as { isError?: boolean; content: Content[] };
+            assert.equal(result.isError ?? false, false, `${status}: ${JSON.stringify(result.content)}`);
+            const blob = result.content.find((c) => c.type === "resource");
+            assert.equal(Buffer.from(blob!.resource!.blob!, "base64").subarray(0, 4).toString(), "%PDF", status);
+        }
+    });
+
+    it("accepts the invoice number the user mentioned instead of the internal id (B2)", async () => {
+        const db = fakeDb();
+        await seed(db);
+        const result = await callPdfTool(db, "RE-2026-0001") as { isError?: boolean; content: Content[] };
+        assert.equal(result.isError ?? false, false, JSON.stringify(result.content));
+        const payload = JSON.parse(result.content.find((c) => c.type === "text")!.text!) as { download_url: string };
+        // The signed link refers to the internal id, not the number.
+        const token = payload.download_url.split("/").pop()!;
+        assert.equal(JSON.parse(Buffer.from(token.split(".")[0], "base64url").toString()).i, "inv-1");
+    });
+
+    it("says clearly when the invoice does not exist or belongs to someone else (B2)", async () => {
+        const db = fakeDb();
+        await seed(db);
+        await db.createDocument("rechly-db", "invoices", "inv-other", {
+            userId: "user-b", clientId: "client-1", invoiceNumber: "RE-2026-0099", issueDate: "2026-10-27", status: "draft",
+        });
+        for (const ref of ["does-not-exist", "inv-other", "RE-2026-0099"]) {
+            const result = await callPdfTool(db, ref) as { isError?: boolean; content: Content[] };
+            assert.equal(result.isError, true, ref);
+            assert.match(result.content[0].text!, /Rechnung nicht gefunden/, ref);
+        }
+    });
 });

@@ -1,3 +1,4 @@
+import { INVALID_VAT_RATE_MESSAGE, isValidVatRate } from "@/lib/vatDefaults";
 import { ID, Permission, Query, Role, type Databases } from "node-appwrite";
 import { COLLECTIONS, DATABASE_ID } from "@/lib/appwrite-server";
 import {
@@ -70,6 +71,9 @@ export async function resolveInvoiceSource(databases: Databases, userId: string,
         body.e_invoice as EInvoiceData | undefined,
     );
     if (!Array.isArray(body.items)) throw new InvoiceWriteError("Invalid items");
+    if ((body.items as InvoiceItemInput[]).some((item) => !isValidVatRate(item?.tax_rate_percent))) {
+        throw new InvoiceWriteError(INVALID_VAT_RATE_MESSAGE);
+    }
     const items = (body.items as InvoiceItemInput[]).map((item) => ({ ...item, gtin: parseGTIN(item.gtin) }));
     return { identifiers, companyDoc: companies.documents[0] ?? null, items };
 }
@@ -386,4 +390,71 @@ export async function replaceDraftItems(
     for (const item of oldItems) {
         await databases.deleteDocument(DATABASE_ID, COLLECTIONS.INVOICE_ITEMS, item.$id);
     }
+}
+
+
+/**
+ * Replace a draft's content (items, dates, texts). Shared by the dashboard
+ * edit route and the MCP update_invoice_draft tool so validation, totals
+ * and GoBD rules are the same. Only drafts can change; issued invoices
+ * are corrected with a credit note instead.
+ */
+export async function updateDraftInvoiceRecord(
+    databases: Databases,
+    userId: string,
+    existing: Record<string, unknown> & { $id: string },
+    body: Record<string, unknown>,
+): Promise<{ id: string; invoiceNumber: string }> {
+    const id = existing.$id;
+    if (existing.userId !== userId) throw new InvoiceWriteError("Invoice not found", 404);
+    if (existing.status !== "draft") {
+        throw new InvoiceWriteError(
+            "Nur Rechnungsentwürfe können bearbeitet werden. Für versendete Rechnungen bitte eine Korrektur oder Gutschrift erstellen.",
+            409,
+        );
+    }
+    const { isTimeInvoice } = await import("@/lib/workspace/work");
+    if (await isTimeInvoice(databases, userId, id)) {
+        throw new InvoiceWriteError(
+            "Aus der Zeiterfassung erzeugte Entwürfe können nicht bearbeitet werden. Bitte den Entwurf löschen und die Zeiten neu abrechnen.",
+            409,
+        );
+    }
+
+    const { identifiers, items } = await resolveInvoiceSource(databases, userId, body);
+    const requestedNumber = typeof body.invoice_number === "string" ? body.invoice_number.trim() : "";
+    const invoiceNumber = requestedNumber || String(existing.invoiceNumber ?? "");
+    if (invoiceNumber !== existing.invoiceNumber && (await numberExists(databases, userId, invoiceNumber, id))) {
+        throw new InvoiceWriteError(NUMBER_TAKEN_MESSAGE, 409);
+    }
+    const { fields, deliveryDateStart, deliveryDateEnd, priceMode } = buildInvoiceContent(body, items, identifiers);
+    const update: Record<string, unknown> = {
+        ...fields,
+        invoiceNumber,
+        issueDate: typeof body.issue_date === "string" && body.issue_date ? body.issue_date : existing.issueDate,
+        // A removed identifier snapshot must not survive the update.
+        ...(!fields.eInvoiceData && existing.eInvoiceData ? { eInvoiceData: null } : {}),
+    };
+    // Newer service-period attrs: only touched when the schema has them.
+    const periodAttrs: Record<string, unknown> = {
+        ...("deliveryDateStart" in existing || deliveryDateStart ? { deliveryDateStart: deliveryDateStart ?? null } : {}),
+        ...("deliveryDateEnd" in existing || deliveryDateEnd ? { deliveryDateEnd: deliveryDateEnd ?? null } : {}),
+        // Switching a gross draft back to net clears the stored mode.
+        ...(priceMode === "net" && "priceMode" in existing ? { priceMode: null } : {}),
+    };
+
+    await replaceDraftItems(databases, userId, id, buildItemDocuments(id, items, priceMode), async () => {
+        try {
+            await databases.updateDocument(DATABASE_ID, COLLECTIONS.INVOICES, id, { ...update, ...periodAttrs });
+        } catch (updateError) {
+            const errMsg = (updateError as { message?: string })?.message || "";
+            if (!errMsg.includes("Unknown attribute") || !Object.keys(periodAttrs).length) throw priceModeSchemaError(updateError, priceMode);
+            try {
+                await databases.updateDocument(DATABASE_ID, COLLECTIONS.INVOICES, id, update);
+            } catch (retryError) {
+                throw priceModeSchemaError(retryError, priceMode);
+            }
+        }
+    });
+    return { id, invoiceNumber };
 }

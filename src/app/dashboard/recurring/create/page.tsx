@@ -2,7 +2,8 @@
 
 import DecimalInput from "@/components/DecimalInput";
 import { getCompanyInfo } from "@/lib/companyService";
-import { defaultVatRate, VAT_RATE_OPTIONS } from "@/lib/vatDefaults";
+import { defaultVatRate } from "@/lib/vatDefaults";
+import { VatRateSelect } from "@/components/dashboard/VatRateSelect";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -42,8 +43,6 @@ interface LineItem {
     tax_rate_percent: number;
     discount_percent: number;
 }
-
-const vatOptions = VAT_RATE_OPTIONS;
 
 const intervalOptions = [
     { value: "weekly", labelKey: "recurring.interval.weekly" },
@@ -296,15 +295,7 @@ export default function RecurringCreatePage() {
                                                             onChange={(v) => updateLineItem(record.key, "price", v ?? 0)} style={{ width: "100%" }} />
                                                     </TableCell>
                                                     <TableCell>
-                                                        <Select value={String(record.tax_rate_percent)}
-                                                            onValueChange={(v) => updateLineItem(record.key, "tax_rate_percent", Number(v))}>
-                                                            <SelectTrigger aria-label="MwSt."><SelectValue /></SelectTrigger>
-                                                            <SelectContent>
-                                                                {vatOptions.map((o) => (
-                                                                    <SelectItem key={String(o.value)} value={String(o.value)}>{o.label}</SelectItem>
-                                                                ))}
-                                                            </SelectContent>
-                                                        </Select>
+                                                        <VatRateSelect ariaLabel="MwSt." value={record.tax_rate_percent} onChange={(rate) => updateLineItem(record.key, "tax_rate_percent", rate)} />
                                                     </TableCell>
                                                     <TableCell className="text-right">{formatCurrency(gross)}</TableCell>
                                                     <TableCell>

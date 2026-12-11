@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { INVALID_VAT_RATE_MESSAGE, isValidVatRate } from "@/lib/vatDefaults";
 import { Query, Permission, Role } from "node-appwrite";
 import {
     createSessionClient,
@@ -91,6 +92,9 @@ export async function POST(request: NextRequest) {
         }
 
         const body = await request.json();
+        if (!isValidVatRate(body.tax_rate_percent)) {
+            return NextResponse.json({ error: INVALID_VAT_RATE_MESSAGE }, { status: 400 });
+        }
         const { ID } = await import("node-appwrite");
 
         // Create document with userId and permissions

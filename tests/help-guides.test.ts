@@ -31,6 +31,7 @@ const MCP_TOOLS = [
     "create_client",
     "create_product",
     "create_invoice",
+    "update_invoice_draft",
     "create_expense",
     "set_invoice_status",
 ];
