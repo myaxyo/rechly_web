@@ -10,6 +10,8 @@ import {
     ArrowRight,
     Calculator,
     FileText,
+    BookOpen,
+    ExternalLink,
 } from "lucide-react";
 import Navbar from "@/components/landing/Navbar";
 import Footer from "@/components/landing/Footer";
@@ -88,6 +90,11 @@ export default async function LexikonDetailPage({
                 inLanguage: "de-DE",
                 datePublished: entry.published,
                 dateModified: entry.reviewed,
+                citation: entry.sources.map((source) => ({
+                    "@type": "CreativeWork",
+                    name: source.label,
+                    url: source.href,
+                })),
                 author: { "@id": `${siteUrl}/#organization` },
                 publisher: { "@id": `${siteUrl}/#organization` },
                 mainEntityOfPage: `${siteUrl}/lexikon/${entry.slug}`,
@@ -231,6 +238,45 @@ export default async function LexikonDetailPage({
                         </div>
                     ))}
                 </article>
+
+                {/* Sources & disclaimer */}
+                <section
+                    aria-labelledby="sources-title"
+                    className="bg-white rounded-[10px] border border-slate-200 p-6 space-y-3"
+                >
+                    <h2
+                        id="sources-title"
+                        className="text-base font-extrabold text-slate-900 flex items-center gap-2"
+                    >
+                        <BookOpen className="w-5 h-5 text-[#2855d9]" />
+                        Quellen
+                    </h2>
+                    <ul className="space-y-1.5 text-sm">
+                        {entry.sources.map((source) => (
+                            <li key={source.href}>
+                                <a
+                                    href={source.href}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1.5 text-[#2855d9] hover:underline"
+                                >
+                                    {source.label}
+                                    <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                                </a>
+                            </li>
+                        ))}
+                    </ul>
+                    <p className="text-xs text-slate-500 leading-relaxed">
+                        Zuletzt geprüft am{" "}
+                        <time dateTime={entry.reviewed}>
+                            {entry.reviewed.split("-").reverse().join(".")}
+                        </time>
+                        . Allgemeine Information, keine Steuer- oder Rechtsberatung. Rechly wird
+                        von einem Entwickler gepflegt; die Inhalte beruhen auf den genannten
+                        Gesetzen und Quellen. Für Ihren Einzelfall fragen Sie bitte eine
+                        Steuerberaterin oder einen Steuerberater.
+                    </p>
+                </section>
 
                 {/* Interactive Tools & Templates Bridge */}
                 <section className="grid grid-cols-1 md:grid-cols-2 gap-6">

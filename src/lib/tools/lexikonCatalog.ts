@@ -28,13 +28,21 @@ export interface LexikonEntry {
     relatedVorlagenSlugs: string[];
     published: string;
     reviewed: string;
+    /** Official sources (statute texts, standards); shown as "Quellen". */
+    sources: Array<{ label: string; href: string }>;
 }
 
 export const LEXIKON_CATALOG: LexikonEntry[] = [
     {
         slug: "pflichtangaben-rechnung",
         published: "2026-10-24",
-        reviewed: "2026-11-28",
+        reviewed: "2026-12-11",
+        sources: [
+            { label: "§ 14 UStG", href: "https://www.gesetze-im-internet.de/ustg_1980/__14.html" },
+            { label: "§ 14a UStG", href: "https://www.gesetze-im-internet.de/ustg_1980/__14a.html" },
+            { label: "§ 14b UStG", href: "https://www.gesetze-im-internet.de/ustg_1980/__14b.html" },
+            { label: "§ 31 UStDV", href: "https://www.gesetze-im-internet.de/ustdv_1980/__31.html" },
+        ],
         term: "Pflichtangaben auf Rechnungen (§ 14 UStG)",
         title: "Pflichtangaben auf Rechnungen nach § 14 Abs. 4 UStG – Komplette Checkliste",
         metaTitle: "Pflichtangaben Rechnung (§ 14 UStG): Checkliste & Muster",
@@ -93,7 +101,11 @@ export const LEXIKON_CATALOG: LexikonEntry[] = [
     {
         slug: "kleinbetragsrechnung",
         published: "2026-10-24",
-        reviewed: "2026-11-06",
+        reviewed: "2026-12-11",
+        sources: [
+            { label: "§ 33 UStDV", href: "https://www.gesetze-im-internet.de/ustdv_1980/__33.html" },
+            { label: "§ 14 UStG", href: "https://www.gesetze-im-internet.de/ustg_1980/__14.html" },
+        ],
         term: "Kleinbetragsrechnung (§ 33 UStDV)",
         title: "Kleinbetragsrechnung bis 250 Euro (§ 33 UStDV) – Regeln & Pflichtangaben",
         metaTitle: "Kleinbetragsrechnung bis 250 € (§ 33 UStDV): Pflichtangaben",
@@ -139,7 +151,13 @@ export const LEXIKON_CATALOG: LexikonEntry[] = [
     {
         slug: "e-rechnung-pflicht",
         published: "2026-10-24",
-        reviewed: "2026-12-10",
+        reviewed: "2026-12-11",
+        sources: [
+            { label: "§ 14 UStG", href: "https://www.gesetze-im-internet.de/ustg_1980/__14.html" },
+            { label: "§ 27 UStG (Übergangsregeln, Abs. 38)", href: "https://www.gesetze-im-internet.de/ustg_1980/__27.html" },
+            { label: "XRechnung-Standard (KoSIT)", href: "https://xeinkauf.de/xrechnung/" },
+            { label: "ZUGFeRD (FeRD – Forum elektronische Rechnung Deutschland)", href: "https://www.ferd-net.de/" },
+        ],
         term: "E-Rechnungspflicht 2025–2028",
         title: "E-Rechnungspflicht in Deutschland (2025 bis 2028) – Fristen, Ausnahmen & Formate",
         metaTitle: "E-Rechnungspflicht 2025, 2027 & 2028: Fristen & Ausnahmen",
@@ -211,7 +229,11 @@ export const LEXIKON_CATALOG: LexikonEntry[] = [
     {
         slug: "kleinunternehmerregelung",
         published: "2026-10-24",
-        reviewed: "2026-11-28",
+        reviewed: "2026-12-11",
+        sources: [
+            { label: "§ 19 UStG", href: "https://www.gesetze-im-internet.de/ustg_1980/__19.html" },
+            { label: "§ 34a UStDV", href: "https://www.gesetze-im-internet.de/ustdv_1980/__34a.html" },
+        ],
         term: "Kleinunternehmerregelung (§ 19 UStG)",
         title: "Kleinunternehmerregelung (§ 19 UStG) – Neue Grenzen (25.000 € / 100.000 €)",
         metaTitle: "Kleinunternehmerregelung (§ 19 UStG): 25.000 € Grenze",
@@ -249,7 +271,11 @@ export const LEXIKON_CATALOG: LexikonEntry[] = [
     {
         slug: "gobd-konformitaet",
         published: "2026-10-24",
-        reviewed: "2026-11-06",
+        reviewed: "2026-12-11",
+        sources: [
+            { label: "§ 146 AO", href: "https://www.gesetze-im-internet.de/ao_1977/__146.html" },
+            { label: "§ 147 AO", href: "https://www.gesetze-im-internet.de/ao_1977/__147.html" },
+        ],
         term: "GoBD-Konformität",
         title: "GoBD einfach erklärt – Was bedeutet GoBD-konforme Rechnungsstellung?",
         metaTitle: "GoBD einfach erklärt: Regeln für Rechnungen & Buchhaltung",
@@ -293,7 +319,12 @@ export const LEXIKON_CATALOG: LexikonEntry[] = [
     {
         slug: "aufbewahrungsfristen",
         published: "2026-10-24",
-        reviewed: "2026-11-06",
+        reviewed: "2026-12-11",
+        sources: [
+            { label: "§ 147 AO", href: "https://www.gesetze-im-internet.de/ao_1977/__147.html" },
+            { label: "§ 14b UStG", href: "https://www.gesetze-im-internet.de/ustg_1980/__14b.html" },
+            { label: "§ 257 HGB", href: "https://www.gesetze-im-internet.de/hgb/__257.html" },
+        ],
         term: "Aufbewahrungsfristen (8 & 10 Jahre)",
         title: "Aufbewahrungsfristen für Rechnungen & Geschäftsunterlagen (Neu: 8 Jahre nach BEG IV)",
         metaTitle: "Aufbewahrungsfristen: 8 statt 10 Jahre (BEG IV)",
@@ -330,7 +361,10 @@ export const LEXIKON_CATALOG: LexikonEntry[] = [
     {
         slug: "rechnungsnummer",
         published: "2026-10-24",
-        reviewed: "2026-11-06",
+        reviewed: "2026-12-11",
+        sources: [
+            { label: "§ 14 UStG", href: "https://www.gesetze-im-internet.de/ustg_1980/__14.html" },
+        ],
         term: "Fortlaufende Rechnungsnummer",
         title: "Fortlaufende Rechnungsnummer (§ 14 UStG) – Regeln, Formate & Nummernkreise",
         metaTitle: "Fortlaufende Rechnungsnummer (§ 14 UStG): Regeln & Beispiele",
@@ -371,7 +405,10 @@ export const LEXIKON_CATALOG: LexikonEntry[] = [
     {
         slug: "handwerkerrechnung-35a",
         published: "2026-10-24",
-        reviewed: "2026-11-06",
+        reviewed: "2026-12-11",
+        sources: [
+            { label: "§ 35a EStG", href: "https://www.gesetze-im-internet.de/estg/__35a.html" },
+        ],
         term: "Steuerbonus Handwerkerrechnung (§ 35a EStG)",
         title: "Handwerkerrechnung absetzen (§ 35a EStG) – Bis zu 1.200 € Steuerbonus sichern",
         metaTitle: "Handwerkerrechnung absetzen (§ 35a EStG): 20 % Steuerbonus",
@@ -412,7 +449,12 @@ export const LEXIKON_CATALOG: LexikonEntry[] = [
     {
         slug: "reverse-charge-13b",
         published: "2026-10-24",
-        reviewed: "2026-11-06",
+        reviewed: "2026-12-11",
+        sources: [
+            { label: "§ 13b UStG", href: "https://www.gesetze-im-internet.de/ustg_1980/__13b.html" },
+            { label: "§ 14a UStG", href: "https://www.gesetze-im-internet.de/ustg_1980/__14a.html" },
+            { label: "§ 3a UStG", href: "https://www.gesetze-im-internet.de/ustg_1980/__3a.html" },
+        ],
         term: "Reverse-Charge-Verfahren (§ 13b UStG)",
         title: "Reverse-Charge-Verfahren (§ 13b UStG) – Steuerschuldnerschaft des Leistungsempfängers",
         metaTitle: "Reverse Charge (§ 13b UStG): Bauleistungen & EU-Rechnungen",
@@ -453,7 +495,12 @@ export const LEXIKON_CATALOG: LexikonEntry[] = [
     {
         slug: "ist-vs-soll-versteuerung",
         published: "2026-10-24",
-        reviewed: "2026-11-06",
+        reviewed: "2026-12-11",
+        sources: [
+            { label: "§ 13 UStG", href: "https://www.gesetze-im-internet.de/ustg_1980/__13.html" },
+            { label: "§ 16 UStG", href: "https://www.gesetze-im-internet.de/ustg_1980/__16.html" },
+            { label: "§ 20 UStG", href: "https://www.gesetze-im-internet.de/ustg_1980/__20.html" },
+        ],
         term: "Ist-Versteuerung vs. Soll-Versteuerung",
         title: "Ist-Versteuerung vs. Soll-Versteuerung (§ 16 & § 20 UStG) – Was spart mehr Liquidität?",
         metaTitle: "Ist-Versteuerung vs. Soll-Versteuerung (§ 20 UStG): Antrag",
@@ -489,7 +536,11 @@ export const LEXIKON_CATALOG: LexikonEntry[] = [
     {
         slug: "gutschrift-vs-stornorechnung",
         published: "2026-10-24",
-        reviewed: "2026-11-06",
+        reviewed: "2026-12-11",
+        sources: [
+            { label: "§ 14 UStG", href: "https://www.gesetze-im-internet.de/ustg_1980/__14.html" },
+            { label: "§ 14c UStG", href: "https://www.gesetze-im-internet.de/ustg_1980/__14c.html" },
+        ],
         term: "Gutschrift vs. Stornorechnung",
         title: "Gutschrift vs. Stornorechnung – Warum der falsche Begriff Umsatzsteuer kostet",
         metaTitle: "Gutschrift vs. Stornorechnung (§ 14 UStG)",
@@ -529,7 +580,11 @@ export const LEXIKON_CATALOG: LexikonEntry[] = [
     {
         slug: "leistungszeitraum",
         published: "2026-10-24",
-        reviewed: "2026-11-06",
+        reviewed: "2026-12-11",
+        sources: [
+            { label: "§ 14 UStG", href: "https://www.gesetze-im-internet.de/ustg_1980/__14.html" },
+            { label: "§ 31 UStDV", href: "https://www.gesetze-im-internet.de/ustdv_1980/__31.html" },
+        ],
         term: "Leistungszeitraum & Lieferdatum",
         title: "Leistungszeitraum & Lieferdatum auf der Rechnung (§ 14 UStG & § 31 UStDV)",
         metaTitle: "Leistungszeitraum auf Rechnung: Pflicht, Muster & Ausnahmen",
@@ -577,7 +632,14 @@ export const LEXIKON_CATALOG: LexikonEntry[] = [
     {
         slug: "zahlungsziel-und-verzug",
         published: "2026-10-24",
-        reviewed: "2026-11-06",
+        reviewed: "2026-12-11",
+        sources: [
+            { label: "§ 271 BGB", href: "https://www.gesetze-im-internet.de/bgb/__271.html" },
+            { label: "§ 286 BGB", href: "https://www.gesetze-im-internet.de/bgb/__286.html" },
+            { label: "§ 288 BGB", href: "https://www.gesetze-im-internet.de/bgb/__288.html" },
+            { label: "§ 247 BGB", href: "https://www.gesetze-im-internet.de/bgb/__247.html" },
+            { label: "Basiszinssatz (Deutsche Bundesbank)", href: "https://www.bundesbank.de/de/bundesbank/organisation/agb-und-regelungen/basiszinssatz-607820" },
+        ],
         term: "Zahlungsziel & Zahlungsverzug (§ 286 BGB)",
         title: "Zahlungsziel, Fälligkeit & Zahlungsverzug (§ 286 & § 288 BGB) – Wann darf man mahnen?",
         metaTitle: "Zahlungsziel Rechnung & Verzug (§ 286 BGB): Muster & Fristen",
@@ -625,7 +687,11 @@ export const LEXIKON_CATALOG: LexikonEntry[] = [
     {
         slug: "freiberufler-vs-gewerbe",
         published: "2026-10-24",
-        reviewed: "2026-11-06",
+        reviewed: "2026-12-11",
+        sources: [
+            { label: "§ 18 EStG", href: "https://www.gesetze-im-internet.de/estg/__18.html" },
+            { label: "§ 15 EStG", href: "https://www.gesetze-im-internet.de/estg/__15.html" },
+        ],
         term: "Freiberufler vs. Gewerbetreibende (§ 18 EStG)",
         title: "Freiberufler (§ 18 EStG) vs. Gewerbe – Katalogberufe, Gewerbesteuer & Buchhaltung",
         metaTitle: "Freiberufler vs. Gewerbe (§ 18 EStG)",
@@ -666,7 +732,12 @@ export const LEXIKON_CATALOG: LexikonEntry[] = [
     {
         slug: "xrechnung-vs-zugferd",
         published: "2026-10-24",
-        reviewed: "2026-11-06",
+        reviewed: "2026-12-11",
+        sources: [
+            { label: "E-Rechnungsverordnung (ERechV)", href: "https://www.gesetze-im-internet.de/erechv/index.html" },
+            { label: "XRechnung-Standard (KoSIT)", href: "https://xeinkauf.de/xrechnung/" },
+            { label: "ZUGFeRD (FeRD – Forum elektronische Rechnung Deutschland)", href: "https://www.ferd-net.de/" },
+        ],
         term: "XRechnung vs. ZUGFeRD",
         title: "XRechnung vs. ZUGFeRD – Welches E-Rechnungsformat ist das richtige für Sie?",
         metaTitle: "XRechnung vs. ZUGFeRD (EN 16931): Vergleich & Unterschiede",
@@ -703,7 +774,11 @@ export const LEXIKON_CATALOG: LexikonEntry[] = [
     {
         slug: "zusammenfassende-meldung",
         published: "2026-10-24",
-        reviewed: "2026-11-06",
+        reviewed: "2026-12-11",
+        sources: [
+            { label: "§ 18a UStG", href: "https://www.gesetze-im-internet.de/ustg_1980/__18a.html" },
+            { label: "§ 3a UStG", href: "https://www.gesetze-im-internet.de/ustg_1980/__3a.html" },
+        ],
         term: "Zusammenfassende Meldung (ZM · § 18a UStG)",
         title: "Zusammenfassende Meldung (ZM nach § 18a UStG) – Fristen & Pflichten bei EU-Rechnungen",
         metaTitle: "Zusammenfassende Meldung (ZM § 18a UStG): Fristen & ELSTER",
