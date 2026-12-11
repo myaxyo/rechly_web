@@ -27,7 +27,7 @@ export default function KostenloseRechnungssoftwarePage() {
             eyebrow="KOSTENLOSE VOLLVERSION · OFFLINE & OPEN SOURCE"
             title="Kostenlose Rechnungssoftware: Open Source, im Browser und ohne Abo"
             intro="„Kostenlos“ bedeutet bei vielen Anbietern eine kurze Testphase oder ein hartes Rechnungslimit. Rechly ist eine kostenlose Vollversion (Open Source unter AGPL-3.0) – ohne Abo, mit XRechnung/ZUGFeRD und als 100 % Offline Desktop-App für Windows und macOS."
-            summary="Sie erhalten alle Kernfunktionen für Freelancer und kleine Unternehmen ohne Ablaufdatum: Rechnungen, Angebote, wiederkehrende Rechnungen, E-Rechnung, Bankabgleich und DATEV-Export – im Browser oder lokal ohne Cloud."
+            summary="Sie erhalten alle Kernfunktionen für Freelancer und kleine Unternehmen ohne Ablaufdatum: Rechnungen, Angebote, wiederkehrende Rechnungen, E-Rechnung, Bankabgleich und DATEV-Export im Browser; Rechly Desktop bietet lokal Rechnungen, Angebote, E-Rechnung und DATEV-Export."
             keywordPills={[
                 "Rechnungsprogramm kostenlos Vollversion",
                 "Rechnungsprogramm offline",
@@ -39,7 +39,7 @@ export default function KostenloseRechnungssoftwarePage() {
                 {
                     title: "Die drei Gratis-Modelle am deutschen Markt",
                     body: [
-                        "Klassische Anbieter wie Lexware Office oder sevdesk arbeiten mit Testphasen: 14 bis 30 Tage kostenlos, danach beginnt das Abo. Freemium-Anbieter setzen stattdessen Limits – etwa eine Handvoll Rechnungen pro Monat oder gesperrte Funktionen wie Zahlungsabgleich und Exporte.",
+                        "Lexware Office bietet eine 30-tägige Testphase, danach ist ein kostenpflichtiger Tarif nötig. sevdesk hat nach 14 Testtagen einen dauerhaft kostenlosen Tarif mit 3 Rechnungen pro Monat; DATEV-Export und Buchhaltung gibt es dort erst in Bezahltarifen (Stand: Dezember 2026, Angaben ohne Gewähr). Freemium-Anbieter setzen stattdessen Limits – etwa eine Handvoll Rechnungen pro Monat oder gesperrte Funktionen wie Zahlungsabgleich und Exporte.",
                         "Das dritte Modell ist Open Source: Die Software selbst ist frei und nicht darauf ausgelegt, Sie nach der zehnten Rechnung zur Kasse zu bitten. Rechly gehört zu dieser Kategorie.",
                     ],
                     bullets: [

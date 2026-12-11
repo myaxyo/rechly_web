@@ -69,12 +69,12 @@ const DESKTOP_FAQS = [
     {
         question:
             "Auf welchen Betriebssystemen läuft Rechly Desktop?",
-        answer: "Es stehen native Installationspakete für Windows 10 und Windows 11 (64-Bit .exe Installer) sowie für macOS ab Version 12 Monterey bereit – sowohl nativ für Apple Silicon (M1, M2, M3, M4 als arm64 .dmg) als auch für Intel-Macs (x64 .dmg).",
+        answer: "Es stehen native Installationspakete für Windows 10 und Windows 11 (64-Bit .exe Installer) sowie für macOS ab Version 13 Ventura bereit – sowohl nativ für Apple Silicon (M1, M2, M3, M4 als arm64 .dmg) als auch für Intel-Macs (x64 .dmg).",
     },
     {
         question:
             "Ist das Rechnungsprogramm für Kleinunternehmer (§ 19 UStG), Handwerker und GmbHs geeignet?",
-        answer: "Absolut. Sie können im Setup zwischen Regelbesteuerung (19 % / 7 % USt.), Kleinunternehmerregelung nach § 19 UStG und Reverse-Charge (§ 13b UStG) wählen. Auch Handwerkerrechnungen mit ausgewiesenem Lohnanteil nach § 35a EStG sowie Abschlags- und Schlussrechnungen werden unterstützt.",
+        answer: "Absolut. Sie können im Setup zwischen Regelbesteuerung (19 % / 7 % USt.), und Kleinunternehmerregelung nach § 19 UStG wählen. Auch Abschlags- und Schlussrechnungen werden unterstützt. Reverse-Charge-Rechnungen (§ 13b UStG) und Handwerkerrechnungen mit ausgewiesenem Lohnanteil (§ 35a EStG) erstellen Sie in der Web-Version.",
     },
     {
         question:
@@ -84,12 +84,12 @@ const DESKTOP_FAQS = [
     {
         question:
             "Warum zeigt Windows SmartScreen oder macOS Gatekeeper beim ersten Start einen Hinweis?",
-        answer: "Da Rechly ein unabhängiges, kostenloses Open-Source-Projekt ohne kommerzielles Abo-Modell ist, wird der Installer direkt über GitHub Releases ausgeliefert. Unter Windows klicken Sie bei SmartScreen auf ‚Weitere Informationen‘ → ‚Trotzdem ausführen‘. Unter macOS öffnen Sie die App beim ersten Mal per Rechtsklick → ‚Öffnen‘.",
+        answer: "Da Rechly ein unabhängiges, kostenloses Open-Source-Projekt ohne kommerzielles Abo-Modell ist, wird der Installer direkt über GitHub Releases ausgeliefert. Unter Windows klicken Sie bei SmartScreen auf ‚Weitere Informationen‘ → ‚Trotzdem ausführen‘. Unter macOS starten Sie die App einmal und erlauben sie dann unter Systemeinstellungen → Datenschutz & Sicherheit → ‚Dennoch öffnen‘.",
     },
     {
         question:
             "Kann ich sowohl Angebote als auch Mahnungen und DATEV-Exporte lokal erstellen?",
-        answer: "Ja. Neben Rechnungen und Gutschriften bietet Rechly Desktop ein komplettes Angebotswesen (1-Klick-Umwandlung von Angebot zu Rechnung), ein mehrstufiges Mahnwesen, eine Ausgabenverwaltung sowie den CSV-/DATEV-Export für Ihren Steuerberater.",
+        answer: "Ja. Neben Rechnungen und Gutschriften bietet Rechly Desktop ein komplettes Angebotswesen (1-Klick-Umwandlung von Angebot zu Rechnung), eine Übersicht überfälliger Rechnungen, eine Ausgabenverwaltung sowie den CSV-/DATEV-Export für Ihren Steuerberater.",
     },
 ];
 
@@ -101,7 +101,7 @@ export default function DesktopSeoPage() {
                 "@type": "SoftwareApplication",
                 "@id": `${siteUrl}${path}#software`,
                 name: "Rechly Desktop – Kostenloses Offline-Rechnungsprogramm (Vollversion)",
-                operatingSystem: "Windows 10, Windows 11, macOS 12+",
+                operatingSystem: "Windows 10, Windows 11, macOS 13+",
                 applicationCategory: "BusinessApplication",
                 applicationSubCategory: "Invoicing & Accounting Software",
                 inLanguage: "de-DE",
@@ -115,10 +115,10 @@ export default function DesktopSeoPage() {
                     "100 % Offline-Betrieb mit lokaler Datenbank ohne Cloud-Zwang",
                     "Uneingeschränkte Vollversion ohne Abo und ohne Rechnungslimit",
                     "E-Rechnung Generator & Viewer (XRechnung 3.0 XML & ZUGFeRD 2.3 PDF/A-3)",
-                    "Angebote, Rechnungen, Abschlagsrechnungen, Gutschriften & Mahnungen",
+                    "Angebote, Rechnungen, Abschlagsrechnungen und Gutschriften",
                     "GiroCode (EPC-QR-Code) für fehlerfreie SEPA-Überweisungen",
-                    "Kleinunternehmerregelung (§ 19 UStG), § 13b UStG & § 35a EStG Handwerkerbonus",
-                    "DATEV-Export, EÜR-Auswertung und Kunden-/Artikelverwaltung",
+                    "Regelbesteuerung (19 %/7 %) und Kleinunternehmerregelung (§ 19 UStG)",
+                    "Ausgaben, DATEV-Export und Kunden-/Artikelverwaltung",
                 ],
                 publisher: {
                     "@type": "Organization",
@@ -292,7 +292,7 @@ export default function DesktopSeoPage() {
                             </span>
                             <h3>1. 100 % Offline & Lokale SQLite-Datenbank</h3>
                             <p>
-                                Ihre sensiblen Finanz- und Kundendaten verlassen niemals Ihren Computer. Kein Cloud-Zwang, kein Login, volle DSGVO-Datensouveränität und blitzschnelle Reaktionszeiten – selbst im Funkloch oder auf der Baustelle.
+                                Ihre sensiblen Finanz- und Kundendaten verlassen Ihren Computer nur, wenn Sie optional eine Cloud-KI nutzen. Kein Cloud-Zwang, kein Login, volle DSGVO-Datensouveränität und blitzschnelle Reaktionszeiten – selbst im Funkloch oder auf der Baustelle.
                             </p>
                         </div>
 
@@ -310,9 +310,9 @@ export default function DesktopSeoPage() {
                             <span className={s.cardIcon}>
                                 <Layers size={22} aria-hidden="true" />
                             </span>
-                            <h3>3. Angebote, Rechnungen, Abschläge & Mahnungen</h3>
+                            <h3>3. Angebote, Rechnungen, Abschläge & Gutschriften</h3>
                             <p>
-                                Schreiben Sie professionelle Angebote und Kostenvoranschläge und wandeln Sie diese mit einem Klick in eine fertige Rechnung um. Inklusive Stornorechnungen, Zahlungserinnerungen und 3-stufigem Mahnwesen.
+                                Schreiben Sie professionelle Angebote und Kostenvoranschläge und wandeln Sie diese mit einem Klick in eine fertige Rechnung um. Inklusive Stornorechnungen und einer Übersicht überfälliger Rechnungen; Mahnungen erstellen Sie in der Web-Version.
                             </p>
                         </div>
 
@@ -320,9 +320,9 @@ export default function DesktopSeoPage() {
                             <span className={s.cardIcon}>
                                 <QrCode size={22} aria-hidden="true" />
                             </span>
-                            <h3>4. GiroCode (EPC-QR) & Alle Steuerregeln (§ 19, § 13b, § 35a)</h3>
+                            <h3>4. GiroCode (EPC-QR), Regelbesteuerung & § 19 UStG</h3>
                             <p>
-                                Jede PDF-Rechnung enthält auf Wunsch einen scannbaren SEPA-GiroCode für sofortige Banking-App-Überweisungen. Unterstützt Regelbesteuerung (19 %/7 %), Kleinunternehmer (§ 19 UStG), Bauleistungen (§ 13b) und Handwerkerrechnungen (§ 35a EStG).
+                                Jede PDF-Rechnung enthält auf Wunsch einen scannbaren SEPA-GiroCode für sofortige Banking-App-Überweisungen. Unterstützt Regelbesteuerung (19 %/7 %) und Kleinunternehmer (§ 19 UStG); Rechnungen nach § 13b UStG und § 35a EStG erstellen Sie in der Web-Version.
                             </p>
                         </div>
 
@@ -330,9 +330,9 @@ export default function DesktopSeoPage() {
                             <span className={s.cardIcon}>
                                 <FileSpreadsheet size={22} aria-hidden="true" />
                             </span>
-                            <h3>5. Ausgaben, EÜR-Übersicht & DATEV-Export</h3>
+                            <h3>5. Ausgaben & DATEV-Export</h3>
                             <p>
-                                Erfassen Sie Eingangsrechnungen und Betriebsausgaben, behalten Sie Ihre Umsatzsteuer-Zahllast im Blick und exportieren Sie Buchungsdaten sauber als DATEV- oder CSV-Datei für Ihren Steuerberater.
+                                Erfassen Sie Eingangsrechnungen und Betriebsausgaben und exportieren Sie Buchungsdaten sauber als DATEV- oder CSV-Datei für Ihren Steuerberater.
                             </p>
                         </div>
 
@@ -342,7 +342,7 @@ export default function DesktopSeoPage() {
                             </span>
                             <h3>6. Optionale lokale KI (Ollama & Bring-Your-Own-Key)</h3>
                             <p>
-                                Nutzen Sie auf Wunsch lokale Sprachmodelle über Ollama (100 % offline auf Ihrer eigenen Hardware) oder Ihren eigenen API-Schlüssel für automatische Belegerkennung (OCR) und Formulierungshilfen.
+                                Nutzen Sie auf Wunsch lokale Sprachmodelle über Ollama (100 % offline auf Ihrer eigenen Hardware) oder Ihren eigenen API-Schlüssel für die Schnelleingabe: Rechnung aus einem kurzen Text erstellen.
                             </p>
                         </div>
                     </div>
@@ -498,7 +498,7 @@ export default function DesktopSeoPage() {
                                 </div>
                                 <div className={s.specRow}>
                                     <dt>macOS-Version:</dt>
-                                    <dd>macOS 12+ (Apple Silicon M1–M4 & Intel)</dd>
+                                    <dd>macOS 13+ (Apple Silicon & Intel)</dd>
                                 </div>
                                 <div className={s.specRow}>
                                     <dt>Lokale Datenbank:</dt>
@@ -530,7 +530,7 @@ export default function DesktopSeoPage() {
                                 <li>
                                     <CheckCircle2 size={16} aria-hidden="true" />
                                     <span>
-                                        <strong>Handwerker, Bau & Dienstleister:</strong> Angebote, Abschlagsrechnungen, § 13b Reverse Charge und § 35a EStG Lohnanteil-Ausweis.
+                                        <strong>Handwerker, Bau & Dienstleister:</strong> Angebote, Abschlagsrechnungen und Kostenvoranschläge; § 13b- und § 35a-Rechnungen in der Web-Version.
                                     </span>
                                 </li>
                                 <li>

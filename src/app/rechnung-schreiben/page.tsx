@@ -45,7 +45,7 @@ export default function RechnungSchreibenPage() {
                     },
                     {
                         name: "Steuernummer oder USt-IdNr. eintragen",
-                        text: "Jede Rechnung braucht deine Steuernummer oder deine Umsatzsteuer-Identifikationsnummer. Bei EU-Geschäften ist die USt-IdNr. beider Seiten Pflicht.",
+                        text: "Jede Rechnung über 250 € braucht deine Steuernummer oder deine Umsatzsteuer-Identifikationsnummer. Bei innergemeinschaftlichen Lieferungen und Reverse-Charge-Leistungen ist die USt-IdNr. beider Seiten Pflicht.",
                     },
                     {
                         name: "Fortlaufende Rechnungsnummer vergeben",
@@ -84,8 +84,8 @@ export default function RechnungSchreibenPage() {
                 {
                     title: "Sonderfall Kleinunternehmer: Rechnung ohne Umsatzsteuer",
                     body: [
-                        "Wer die Kleinunternehmerregelung nach §19 UStG nutzt, weist keine Umsatzsteuer aus. Stattdessen gehört ein Hinweis auf die Regelung auf die Rechnung, etwa: „Gemäß §19 UStG wird keine Umsatzsteuer berechnet.“",
-                        "Alle übrigen Pflichtangaben gelten unverändert – auch Kleinunternehmer brauchen fortlaufende Rechnungsnummern und vollständige Angaben.",
+                        "Wer die Kleinunternehmerregelung nach §19 UStG nutzt, weist keine Umsatzsteuer aus. Stattdessen gehört ein Hinweis auf die Regelung auf die Rechnung, etwa: „Für diesen Umsatz gilt die Steuerbefreiung für Kleinunternehmer gemäß § 19 UStG.“",
+                        "Seit 2025 gelten für Kleinunternehmer vereinfachte Pflichtangaben nach § 34a UStDV; eine fortlaufende Rechnungsnummer ist trotzdem empfehlenswert.",
                     ],
                 },
                 {
@@ -137,7 +137,7 @@ export default function RechnungSchreibenPage() {
                 },
                 {
                     question: "Brauche ich 2026 eine E-Rechnung?",
-                    answer: "Im B2B-Geschäft gilt die E-Rechnungspflicht stufenweise: Empfangen können müssen alle Unternehmen bereits, das Ausstellen wird verpflichtend. Mit XRechnung- und ZUGFeRD-Export bist du auf der sicheren Seite.",
+                    answer: "Im B2B-Geschäft gilt die E-Rechnungspflicht stufenweise: Empfangen können müssen alle Unternehmen bereits; das Ausstellen wird ab 2027 bei über 800.000 € Vorjahresumsatz Pflicht, ab 2028 für alle. Mit XRechnung- und ZUGFeRD-Export bist du auf der sicheren Seite.",
                 },
             ]}
             clusterLinks={[

@@ -151,7 +151,7 @@ export default function DownloadSection() {
                 <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 mb-8">
                     <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#f8fafc] border border-[#e3e9f1] text-xs font-semibold text-[#33475e]">
                         <ShieldCheck size={14} style={{ color: "#1c6b4a" }} />
-                        100 % offline & DSGVO-konform
+                        100 % lokal gespeichert
                     </span>
                     <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#f8fafc] border border-[#e3e9f1] text-xs font-semibold text-[#33475e]">
                         <CloudOff size={14} style={{ color: "#2855d9" }} />
@@ -327,7 +327,8 @@ export default function DownloadSection() {
                             <p className="mt-2.5 text-[#526174] text-xs sm:text-sm leading-relaxed pl-6 m-0 border-t border-[#e3e9f1] pt-2">
                                 DMG öffnen, Rechly in den Programme-Ordner
                                 ziehen. Falls macOS die App nicht öffnen will:
-                                Rechtsklick auf die App → „Öffnen“ → bestätigen.
+                                App einmal starten, dann unter Systemeinstellungen
+                                → Datenschutz & Sicherheit → „Dennoch öffnen“.
                             </p>
                         </details>
                     </div>

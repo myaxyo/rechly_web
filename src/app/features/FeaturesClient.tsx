@@ -40,7 +40,7 @@ export default function FeaturesClient() {
             items: [
                 { icon: FileText, title: ["Rechnungen & E-Rechnungen", "Invoices & e-invoices"], text: ["PDF, XRechnung 3.0 und ZUGFeRD 2.3 (EN 16931). Auch als Kleinunternehmer nach § 19 UStG.", "PDF, XRechnung 3.0 and ZUGFeRD 2.3 (EN 16931). Including § 19 UStG small-business rules."] },
                 { icon: Tags, title: ["Angebote, die zu Rechnungen werden", "Quotes that become invoices"], text: ["Angebot erstellen, vom Kunden bestätigen lassen und mit einem Klick abrechnen.", "Create a quote, get it approved and bill it in one click."] },
-                { icon: Receipt, title: ["Wiederkehrende Rechnungen & Mahnungen", "Recurring invoices & reminders"], text: ["Abos automatisch abrechnen, Zahlungserinnerungen und Mahnschreiben direkt aus der Rechnung.", "Bill subscriptions automatically; payment reminders and dunning letters straight from the invoice."] },
+                { icon: Receipt, title: ["Wiederkehrende Rechnungen & Mahnungen", "Recurring invoices & reminders"], text: ["Wiederkehrende Rechnungen als Vorlage speichern und fällige mit einem Klick erstellen; Zahlungserinnerungen und Mahnschreiben direkt aus der Rechnung.", "Save recurring invoices as templates and create due ones in one click; payment reminders and dunning letters straight from the invoice."] },
             ],
         },
         {
@@ -74,12 +74,11 @@ export default function FeaturesClient() {
 
     const rows: Row[] = [
         { label: ["Rechnungs-Limit im Gratistarif", "Invoice limit on free tier"], rechly: l("Kein Limit", "No limit"), lex: "—", sev: l("3 / Monat", "3 / month") },
-        { label: ["E-Rechnung (XRechnung & ZUGFeRD)", "E-invoicing (XRechnung & ZUGFeRD)"], rechly: true, lex: l("Nur im Top-Tarif", "Top tier only"), sev: true },
+        { label: ["E-Rechnung (XRechnung & ZUGFeRD)", "E-invoicing (XRechnung & ZUGFeRD)"], rechly: true, lex: l("Ab Tarif M (EU-B2B ab XL)", "From plan M (EU B2B from XL)"), sev: true },
         { label: ["Terminbuchung inklusive", "Appointment booking included"], rechly: true, lex: false, sev: false },
-        { label: ["Rechnung per Link teilen (GiroCode-Zahlung)", "Share invoice by link (GiroCode payment)"], rechly: true, lex: l("Kundenportal", "Customer portal"), sev: l("Kundenportal", "Customer portal") },
         { label: ["Desktop-App, 100 % offline", "Desktop app, 100% offline"], rechly: true, lex: false, sev: false },
         { label: ["Open Source & selbst hostbar", "Open source & self-hostable"], rechly: true, lex: false, sev: false },
-        { label: ["DATEV-Export", "DATEV export"], rechly: true, lex: true, sev: true },
+        { label: ["DATEV-Export", "DATEV export"], rechly: true, lex: true, sev: l("Ab Tarif „Rechnung“", "From \"Rechnung\" plan") },
     ];
 
     const cell = (value: boolean | string) =>
@@ -143,7 +142,7 @@ export default function FeaturesClient() {
                 <section className={s.compareSection} aria-labelledby="compare-title">
                     <div className={s.sectionHead}>
                         <h2 id="compare-title">{l("Warum wechseln? Der ehrliche Vergleich.", "Why switch? The honest comparison.")}</h2>
-                        <p>{l("Stand: Dezember 2026. Angaben zu anderen Produkten ohne Gewähr; bitte prüfe sie beim jeweiligen Anbieter.", "As of December 2026. Information about other products without guarantee; please check with each provider.")}</p>
+                        <p>{l("Stand: Dezember 2026, laut lexware.de/preise und sevdesk.de/preise. Angaben zu anderen Produkten ohne Gewähr; bitte prüfe sie beim jeweiligen Anbieter.", "As of December 2026, according to lexware.de/preise and sevdesk.de/preise. Information about other products without guarantee; please check with each provider.")}</p>
                     </div>
                     <div className={s.tableWrap}>
                         <table className={s.table}>

@@ -22,6 +22,7 @@ export default function SevdeskAlternativePage() {
     return (
         <KeywordLandingPage
             path={path}
+            competitorNote="Angaben zu Lexware Office und sevdesk: Stand Dezember 2026, laut lexware.de/preise bzw. sevdesk.de/preise, ohne Gewähr."
             eyebrow="SEVDESK ALTERNATIVE"
             title="sevdesk Alternative: wenn du Rechnungen mit weniger Reibung organisieren willst"
             intro="Wer nach einer sevdesk Alternative sucht, vergleicht selten nur Funktionslisten. Meistens geht es darum, ob ein anderes Tool im Alltag ruhiger funktioniert, klarer fokussiert ist oder besser zum eigenen Setup passt."
@@ -69,7 +70,7 @@ export default function SevdeskAlternativePage() {
                         "Direkter CSV-Import für sevdesk Kontakte, Artikel, Rechnungen & Belege",
                         "Automatische Zusammenführung von Organisationen und Ansprechpartnern",
                         "Sammel-Import für XRechnung (.xml) und ZUGFeRD (.pdf)",
-                        "100% Datenhoheit mit Komplett-Backup zwischen Rechly Cloud und Desktop-App",
+                        "JSON-Backup von Firmendaten, Kunden, Produkten, Rechnungen, Angeboten und Ausgaben zwischen Rechly Cloud und Desktop-App",
                     ],
                 },
             ]}

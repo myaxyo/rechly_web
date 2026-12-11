@@ -133,6 +133,7 @@ const TOOL_ROWS: Array<[string, Pair, "read" | "write"]> = [
     ["create_client", ["Einen Firmenkunden anlegen", "Create a business client"], "write"],
     ["create_product", ["Produkt oder Leistung anlegen", "Create a product or service"], "write"],
     ["create_invoice", ["Einen Rechnungsentwurf mit laufender Nummer erstellen", "Create a draft invoice with sequential number"], "write"],
+    ["update_invoice_draft", ["Positionen, Daten und Texte eines Entwurfs ändern", "Change lines, dates and texts of a draft"], "write"],
     ["create_expense", ["Eine Ausgabe aus Brutto und Steuersatz erfassen", "Record an expense from gross amount and tax rate"], "write"],
     ["set_invoice_status", ["Status erst nach Vorschau und Bestätigung ändern", "Change status only after preview and confirmation"], "write"],
 ];
@@ -566,7 +567,7 @@ export default function AiConnectionsTab() {
                 <CardHeader>
                     <CardTitle>{tx("Was der Assistent tun kann", "What the assistant can do")}</CardTitle>
                     <CardDescription>
-                        {tx("Vierzehn eng begrenzte Werkzeuge statt freiem Datenbankzugriff. Schreibwerkzeuge funktionieren nur mit der Berechtigung „write“.", "Fourteen narrowly scoped tools instead of open database access. Write tools work only with the “write” permission.")}
+                        {tx("Fünfzehn eng begrenzte Werkzeuge statt freiem Datenbankzugriff. Schreibwerkzeuge funktionieren nur mit der Berechtigung „write“.", "Fifteen narrowly scoped tools instead of open database access. Write tools work only with the “write” permission.")}
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="flex flex-col gap-5">

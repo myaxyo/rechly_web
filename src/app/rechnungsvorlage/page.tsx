@@ -6,7 +6,7 @@ const path = "/rechnungsvorlage";
 export const metadata = createPageMetadata({
     title: "Rechnungsvorlage kostenlos (PDF & Online-Generator)",
     description:
-        "14 kostenlose Rechnungsvorlagen nach § 14 UStG für Kleinunternehmer, Handwerker und weitere Branchen: online ausfüllen, als PDF oder XRechnung laden.",
+        "18 kostenlose Rechnungsvorlagen nach § 14 UStG für Kleinunternehmer, Handwerker und weitere Branchen: online ausfüllen, als PDF oder XRechnung laden.",
     path,
     type: "article",
     keywords: [
@@ -25,7 +25,7 @@ export default function RechnungsvorlagePage() {
             eyebrow="RECHNUNGSVORLAGE KOSTENLOS · DIN 5008 & § 14 USTG"
             title="Rechnungsvorlage kostenlos: Muster für jede Branche"
             intro="Wer eine Rechnungsvorlage sucht, möchte ohne Umwege eine saubere Rechnung erstellen. Entscheidend ist, dass alle Pflichtangaben nach § 14 UStG (bzw. § 19 UStG für Kleinunternehmer) enthalten sind."
-            summary="Bei Rechly wählen Sie aus 14 spezialisierten Branchen-Vorlagen (Handwerk, Gebäudereinigung, Bau § 13b, Kleinunternehmer, Freiberufler & Privat) und füllen Ihre Rechnung direkt kostenlos im Browser aus – inklusive fehlerfreiem PDF- und XRechnung-Download."
+            summary="Bei Rechly wählen Sie aus 18 spezialisierten Branchen-Vorlagen (Handwerk, Gebäudereinigung, Bau § 13b, Kleinunternehmer, Freiberufler & Privat) und füllen Ihre Rechnung direkt kostenlos im Browser aus – inklusive fehlerfreiem PDF- und XRechnung-Download."
             keywordPills={[
                 "Rechnungsvorlage kostenlos",
                 "Rechnung Muster PDF",

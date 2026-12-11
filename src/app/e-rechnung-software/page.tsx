@@ -26,7 +26,7 @@ export default function ERechnungSoftwarePage() {
             path={path}
             eyebrow="E-RECHNUNG SOFTWARE"
             title="E-Rechnung Software kostenlos: XRechnung & ZUGFeRD nach EN 16931"
-            intro="Seit 2025 gilt in Deutschland die E-Rechnungspflicht im B2B-Geschäftsverkehr. Mit Rechly erstellst, prüfst und exportierst du elektronische Rechnungen im XML-Format (XRechnung 3.0) und als hybrides PDF (ZUGFeRD 2.3) – kostenlos und Open Source."
+            intro="Seit 2025 müssen Unternehmen in Deutschland E-Rechnungen empfangen können; die Pflicht zum Ausstellen folgt 2027/2028. Mit Rechly erstellst, prüfst und exportierst du elektronische Rechnungen im XML-Format (XRechnung 3.0) und als hybrides PDF (ZUGFeRD 2.3) – kostenlos und Open Source."
             summary="Rechly deckt den kompletten E-Rechnungs-Lebenszyklus ab: Valide XML-Generierung nach EN 16931, Leitweg-ID-Prüfung für öffentliche Auftraggeber (B2G), Rechnungsprüfung mit integriertem Viewer und unkomplizierter PDF-Export."
             keywordPills={[
                 "E-Rechnung Software kostenlos",
@@ -39,13 +39,13 @@ export default function ERechnungSoftwarePage() {
                 {
                     title: "E-Rechnungspflicht 2025 bis 2028: Was gilt für dein Unternehmen?",
                     body: [
-                        "Mit dem Wachstumschancengesetz müssen alle inländischen Unternehmen seit dem 1. Januar 2025 E-Rechnungen im strukturierten elektronischen Format empfangen können. Das bloße Versenden einer einfachen PDF-Datei per E-Mail reicht im reinen B2B-Geschäft nicht mehr aus.",
-                        "Rechly unterstützt beide führenden Standards in Deutschland: XRechnung (reine XML-Datei nach UBL/CII) und ZUGFeRD (druckbares PDF/A-3 mit eingebetteter XML-Datei). Damit bist du sowohl für private Geschäftskunden als auch für Behörden (B2G) optimal aufgestellt.",
+                        "Mit dem Wachstumschancengesetz müssen alle inländischen Unternehmen seit dem 1. Januar 2025 E-Rechnungen im strukturierten elektronischen Format empfangen können. Ab 2027 müssen Unternehmen mit mehr als 800.000 € Vorjahresumsatz E-Rechnungen ausstellen, ab 2028 alle; bis dahin sind PDF- oder Papierrechnungen übergangsweise zulässig.",
+                        "Rechly unterstützt beide führenden Standards in Deutschland: XRechnung (reine XML-Datei, UN/CEFACT CII) und ZUGFeRD (druckbares PDF/A-3 mit eingebetteter XML-Datei). Damit bist du sowohl für private Geschäftskunden als auch für Behörden (B2G) optimal aufgestellt.",
                     ],
                     bullets: [
-                        "EN 16931 konforme XML-Syntax (UN/CEFACT CII und UBL)",
+                        "EN 16931 konforme XML-Syntax (UN/CEFACT CII); der Viewer liest auch UBL",
                         "Unterstützung aller Pflichtfelder inklusive Käuferreferenz (Leitweg-ID)",
-                        "ZUGFeRD Profile (Comfort, Extended) mit maschinenlesbarem Datensatz",
+                        "ZUGFeRD 2.3 im Profil EN 16931 (Comfort) mit maschinenlesbarem Datensatz",
                         "Keine Abhängigkeit von kostenpflichtigen Cloud-Portalen",
                     ],
                 },

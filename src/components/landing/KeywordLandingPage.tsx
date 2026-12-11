@@ -42,6 +42,8 @@ interface KeywordLandingPageProps {
     clusterLinks: KeywordLink[];
     /** Optional numbered guide rendered after the hero, with HowTo schema */
     howTo?: KeywordHowTo;
+    /** Comparison pages: date and source of statements about other products */
+    competitorNote?: string;
 }
 
 const siteUrl = getSiteUrl();
@@ -57,6 +59,7 @@ export default function KeywordLandingPage({
     faqs,
     clusterLinks,
     howTo,
+    competitorNote,
 }: KeywordLandingPageProps) {
     const structuredData = {
         "@context": "https://schema.org",
@@ -219,7 +222,7 @@ export default function KeywordLandingPage({
                                 marginBottom: 24,
                             }}
                         >
-                            Von Rechly gepflegt · Stand: Oktober 2026 · Allgemeine
+                            Von Rechly gepflegt · Stand: Dezember 2026 · Allgemeine
                             Information, keine Steuer- oder Rechtsberatung.
                             Offizielle Grundlagen findest du beim{" "}
                             <a
@@ -230,6 +233,7 @@ export default function KeywordLandingPage({
                                 Bundesministerium der Justiz (§ 14 UStG)
                             </a>
                             .
+                            {competitorNote && <> {competitorNote}</>}
                         </p>
 
                         <div

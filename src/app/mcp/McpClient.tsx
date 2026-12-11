@@ -187,6 +187,7 @@ const tools: Array<[string, Pair, "read" | "write"]> = [
     ["create_client", ["Kunden anlegen", "Create a client"], "write"],
     ["create_product", ["Produkt oder Leistung anlegen", "Create a product or service"], "write"],
     ["create_invoice", ["Rechnungsentwurf erstellen", "Create a draft invoice"], "write"],
+    ["update_invoice_draft", ["Rechnungsentwurf ändern (nur Entwürfe)", "Edit a draft invoice (drafts only)"], "write"],
     ["create_expense", ["Ausgabe erfassen", "Record an expense"], "write"],
     ["set_invoice_status", ["Status nach Vorschau und Bestätigung ändern", "Change status after preview and confirmation"], "write"],
 ];
@@ -395,7 +396,7 @@ export default function McpClient() {
                         <div className={s.sectionHeader}>
                             <div>
                                 <p className={s.sectionKicker}>{tx("Werkzeugkatalog", "Tool catalogue")}</p>
-                                <h2 id="tools-title">{tx("Vierzehn geprüfte Werkzeuge statt freiem Datenbankzugriff.", "Fourteen checked tools instead of open database access.")}</h2>
+                                <h2 id="tools-title">{tx("Fünfzehn geprüfte Werkzeuge statt freiem Datenbankzugriff.", "Fifteen checked tools instead of open database access.")}</h2>
                             </div>
                             <p>{tx("Jeder Aufruf wird serverseitig auf angemeldetes Konto, Berechtigung, Eingaben und Geschäftsregeln geprüft.", "Every call is checked on the server for account, permission, inputs and business rules.")}</p>
                         </div>

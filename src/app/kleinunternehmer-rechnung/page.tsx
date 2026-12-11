@@ -48,6 +48,19 @@ export default function KleinunternehmerPage() {
                     ],
                 },
                 {
+                    title: "Was sich seit 2025 geändert hat",
+                    body: [
+                        "Seit dem 1. Januar 2025 gilt: Kleinunternehmer bist du, wenn dein Umsatz im Vorjahr höchstens 25.000 € betrug und im laufenden Jahr 100.000 € nicht übersteigt. Wird die 100.000-€-Grenze im Jahr überschritten, endet die Regelung sofort. Im Gründungsjahr liegt die Grenze bei 25.000 €.",
+                        "Außerdem gelten vereinfachte Pflichtangaben nach § 34a UStDV: Name und Anschrift beider Seiten, Steuernummer, USt-IdNr. oder Kleinunternehmer-Identifikationsnummer, Ausstellungsdatum, Menge und Art der Leistung, der Betrag und der Hinweis, dass die Steuerbefreiung für Kleinunternehmer gilt.",
+                    ],
+                    bullets: [
+                        "Vorjahr: höchstens 25.000 € Umsatz",
+                        "Laufendes Jahr: höchstens 100.000 € Umsatz",
+                        "Gründungsjahr: höchstens 25.000 € Umsatz",
+                        "Hinweis auf die Steuerbefreiung nach § 19 UStG nicht vergessen",
+                    ],
+                },
+                {
                     title: "Wie Rechly Kleinunternehmer im Alltag unterstützt",
                     body: [
                         "Für viele Kleinunternehmer ist nicht die Theorie das Problem, sondern der laufende Prozess: neue Kunden, wiederkehrende Rechnungen, PDF-Export und Erinnerung bei verspäteter Zahlung. Genau dort spart eine aufgeräumte Rechnungssoftware Zeit.",
