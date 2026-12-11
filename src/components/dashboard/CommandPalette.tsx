@@ -50,7 +50,7 @@ export default function CommandPalette({
         { key: "time", label: l("Zeiterfassung", "Time tracking"), icon: <Clock />, path: "/dashboard/workspace/time" },
         { key: "migration", label: l("Daten-Umzug & Import", "Migration & import"), icon: <ArrowLeftRight />, path: "/dashboard/migration" },
         { key: "settings", label: l("Einstellungen", "Settings"), icon: <Settings />, path: "/dashboard/settings" },
-        ...(isMcpEnabled() ? [{ key: "mcp-connections", label: l("KI & MCP verbinden (ChatGPT, Muse, Grok, Gemini)", "Connect AI & MCP (ChatGPT, Muse, Grok, Gemini)"), hint: "MCP", icon: <Plug />, path: "/dashboard/settings?tab=connections" }] : []),
+        ...(isMcpEnabled() ? [{ key: "mcp-connections", label: l("KI & MCP verbinden (ChatGPT, Muse, Grok, Gemini)", "Connect AI & MCP (ChatGPT, Muse, Grok, Gemini)"), hint: "MCP", icon: <Plug />, path: "/dashboard/ai?tab=connections" }] : []),
     ];
 
     const run = (command: CommandEntry) => {

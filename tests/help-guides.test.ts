@@ -81,12 +81,12 @@ test("dashboard makes the MCP feature discoverable without showing it when disab
     const announcement = readFileSync("src/components/dashboard/McpAnnouncement.tsx", "utf8");
     assert.match(announcement, /isMcpEnabled\(\)/);
     assert.match(announcement, /rechly-mcp-announcement-dismissed-v1/);
-    assert.match(announcement, /\/dashboard\/settings\?tab=connections/);
+    assert.match(announcement, /\/dashboard\/ai\?tab=connections/);
     assert.match(announcement, /\/hilfe\/mcp-prompt-bibliothek/);
     const dashboard = readFileSync("src/app/dashboard/page.tsx", "utf8");
     assert.match(dashboard, /<McpAnnouncement \/>/);
     const shell = readFileSync("src/components/dashboard/DashboardShellNew.tsx", "utf8");
-    assert.match(shell, /mcpEnabled \? \[\{ key: "\/dashboard\/settings\?tab=connections"/);
+    assert.match(shell, /key: AI_PAGE_PATH, icon: <Plug \/>, label: t\(mcpEnabled \? "aiPage\.title"/);
     const palette = readFileSync("src/components/dashboard/CommandPalette.tsx", "utf8");
     assert.match(palette, /key: "mcp-connections"/);
     assert.match(palette, /ChatGPT, Muse, Grok, Gemini/);

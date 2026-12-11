@@ -110,7 +110,7 @@ export const HELP_GUIDES: HelpGuide[] = [
             {id:"preise",title:"Ein Preis wie 1,25 € lässt sich nicht eingeben",paragraphs:["In den aktuellen Produkt- und Rechnungs-Preisfeldern werden sowohl 1,25 als auch 1.25 akzeptiert. Trage zum Test nur die Zahl ein und verlasse das Feld. Prüfe anschließend den angezeigten Wert und die Gesamtsumme.","Wenn daraus 125 wird oder nur ganze Beträge bleiben, prüfe den Versionsstand. Im Web lade die Seite nach Sicherung offener Eingaben neu. Auf dem Desktop benötigst du eine Veröffentlichung mit der Dezimalpreis-Korrektur. Melde, in welchem konkreten Feld das Problem auftritt." ]},
             {id:"anmelden",title:"Anmeldung oder Passwort funktioniert nicht",paragraphs:["Prüfe E-Mail-Adresse und Tastatureingabe. Nutze im Web Passwort vergessen und folge der E-Mail zur Wiederherstellung; prüfe auch den Spam-Ordner. Gib dein Passwort oder einen Wiederherstellungslink niemals an den Support weiter.","Die eigenständige Desktop-App verwendet für die lokale Arbeit kein Web-Konto. Das Passwort einer verschlüsselten Desktop-Sicherung ist davon unabhängig und lässt sich nicht über die Web-Passwortfunktion zurücksetzen."],links:[{label:"Web-Passwort zurücksetzen",href:"/forgot-password"}]},
             {id:"versionen",title:"Eine Funktion oder ein Update fehlt",paragraphs:["Vergleiche zuerst Web und Desktop sowie die installierte Desktop-Version. Updates der Website aktualisieren eine bereits installierte Desktop-App nicht automatisch. Verwende die angebotene Updatefunktion bzw. die aktuelle offizielle Veröffentlichung und sichere vorher deine Daten.","Bei selbst betriebenen Installationen kann ein Modul deaktiviert oder die Datenbankeinrichtung unvollständig sein. Kontaktiere den Betreiber, statt zusätzliche Pflichtdaten in beliebige Felder einzutragen."],links:[{label:"Web und Desktop vergleichen",href:"/hilfe/web-und-desktop"},{label:"Desktop-Downloads",href:"/desktop"}]},
-            {id:"ki-verbindung",title:"KI-Assistent findet Rechly nicht oder darf nicht schreiben",steps:["Prüfe in Einstellungen → KI-Verbindungen, ob deine Installation die MCP-Adresse anzeigt und ob die App beziehungsweise das Token dort noch aktiv ist.","Entferne eine alte Verbindung sowohl im Assistenten als auch in Rechly und verbinde erneut. Alte Autorisierungslinks nicht wiederverwenden.","Wenn Lesen funktioniert, aber Erstellen oder Statuswechsel abgelehnt wird, fehlt voraussichtlich das Schreibrecht. Erlaube die Verbindung mit Schreiben neu oder erstelle ein entsprechend berechtigtes Token.","Prüfe das verbundene Konto mit einer reinen Lesefrage, bevor du Änderungen erlaubst."],links:[{label:"Ausführliche MCP-Anleitung und Fehlertabelle",href:"/hilfe/ki-assistenten-verbinden#fehlerbehebung"}]},{id:"support",title:"So kann der Support dir helfen",bullets:["Beschreibe die letzten Schritte, das betroffene Feld und was du erwartet hast.","Nenne Web oder Desktop, Browser bzw. Betriebssystem und die Desktop-Version, falls bekannt.","Füge die vollständige Meldung, die ungefähre Uhrzeit mit Zeitzone und einen Screenshot hinzu.","Schwärze Kundendaten, Bankdaten und andere vertrauliche Angaben. Sende keine Passwörter, API-Schlüssel oder vollständigen Backups per E-Mail."],links:[{label:"Support: admin@rechly.de",href:"mailto:admin@rechly.de"}]},
+            {id:"ki-verbindung",title:"KI-Assistent findet Rechly nicht oder darf nicht schreiben",steps:["Prüfe in KI & MCP, ob deine Installation die MCP-Adresse anzeigt und ob die App beziehungsweise das Token dort noch aktiv ist.","Entferne eine alte Verbindung sowohl im Assistenten als auch in Rechly und verbinde erneut. Alte Autorisierungslinks nicht wiederverwenden.","Wenn Lesen funktioniert, aber Erstellen oder Statuswechsel abgelehnt wird, fehlt voraussichtlich das Schreibrecht. Erlaube die Verbindung mit Schreiben neu oder erstelle ein entsprechend berechtigtes Token.","Prüfe das verbundene Konto mit einer reinen Lesefrage, bevor du Änderungen erlaubst."],links:[{label:"Ausführliche MCP-Anleitung und Fehlertabelle",href:"/hilfe/ki-assistenten-verbinden#fehlerbehebung"}]},{id:"support",title:"So kann der Support dir helfen",bullets:["Beschreibe die letzten Schritte, das betroffene Feld und was du erwartet hast.","Nenne Web oder Desktop, Browser bzw. Betriebssystem und die Desktop-Version, falls bekannt.","Füge die vollständige Meldung, die ungefähre Uhrzeit mit Zeitzone und einen Screenshot hinzu.","Schwärze Kundendaten, Bankdaten und andere vertrauliche Angaben. Sende keine Passwörter, API-Schlüssel oder vollständigen Backups per E-Mail."],links:[{label:"Support: admin@rechly.de",href:"mailto:admin@rechly.de"}]},
         ],related:["erste-schritte","termine"],
     },
     {
@@ -149,7 +149,7 @@ export const HELP_GUIDES: HelpGuide[] = [
                     "Zugriff ist jederzeit in Rechly widerrufbar; bereits erstellte Entwürfe und Datensätze bleiben dann bestehen und müssen bei Bedarf in Rechly geprüft oder angepasst werden.",
                 ],
                 links: [
-                    { label: "KI-Verbindungen in den Einstellungen öffnen", href: "/dashboard/settings?tab=connections" },
+                    { label: "KI & MCP öffnen", href: "/dashboard/ai?tab=connections" },
                     { label: "Exakte Prompts für jede MCP-Aktion", href: "/hilfe/mcp-prompt-bibliothek" },
                     { label: "MCP-Produktseite", href: "/mcp" },
                     { label: "Web und Desktop vergleichen", href: "/hilfe/web-und-desktop#ki" },
@@ -159,7 +159,7 @@ export const HELP_GUIDES: HelpGuide[] = [
                 id: "voraussetzungen",
                 title: "2. Voraussetzungen und unterstützte Assistenten",
                 paragraphs: [
-                    "Du brauchst ein Rechly-Konto auf einer Installation, auf der die KI-Verbindung aktiviert wurde. Öffne Einstellungen und prüfe, ob der Reiter KI-Verbindungen sichtbar ist. Dort steht auch die MCP-Adresse deiner Installation. Für die öffentliche Rechly-Website lautet sie https://rechly.de/api/mcp.",
+                    "Du brauchst ein Rechly-Konto auf einer Installation, auf der die KI-Verbindung aktiviert wurde. Öffne in der Seitenleiste KI & MCP und prüfe, ob der Reiter „KI-Assistenten verbinden (MCP)“ sichtbar ist. Dort steht auch die MCP-Adresse deiner Installation. Für die öffentliche Rechly-Website lautet sie https://rechly.de/api/mcp.",
                     "Die Menünamen und Verfügbarkeiten der Anbieter ändern sich laufend und können von Kontoart, Tarif, Land, Sprache und Administratoreinstellungen abhängen. Wenn eine Schaltfläche bei dir anders heißt oder fehlt, liegt das nicht automatisch an Rechly. Prüfe zuerst die Voraussetzungen des jeweiligen Anbieters und versuche es danach erneut.",
                 ],
                 table: {
@@ -186,13 +186,13 @@ export const HELP_GUIDES: HelpGuide[] = [
                     "Achte vor jeder Bestätigung auf drei Dinge: Die Adresszeile muss wirklich deine Rechly-Installation zeigen, der Name der anfragenden App muss plausibel sein, und die angeforderten Berechtigungen müssen zu deiner Absicht passen. Brich den Vorgang ab, wenn eine unbekannte App unerwartet Schreibrechte verlangt.",
                 ],
                 steps: [
-                    "Öffne in Rechly Einstellungen → KI-Verbindungen und kopiere die dort angezeigte MCP-Adresse. Für rechly.de lautet sie https://rechly.de/api/mcp.",
+                    "Öffne in Rechly KI & MCP und kopiere die dort angezeigte MCP-Adresse. Für rechly.de lautet sie https://rechly.de/api/mcp.",
                     "Füge diese Adresse beim gewünschten Assistenten als eigenen MCP-Server oder Connector hinzu. Die nächsten Abschnitte beschreiben die Wege für ChatGPT, Claude, Grok und Gemini.",
                     "Wähle Verbinden beziehungsweise Connect. Dein Browser öffnet Rechly.",
                     "Melde dich nur an, wenn die Domain stimmt. Prüfe Konto, App-Namen und die aufgeführten Rechte.",
                     "Wähle Erlauben, wenn alles stimmt. Der Browser kehrt danach zum Assistenten zurück.",
                     "Teste die Verbindung mit einer harmlosen Lesefrage, zum Beispiel: „Welches Rechly-Konto ist verbunden und wie viele Rechnungen sind offen?“",
-                    "Öffne zur Kontrolle Rechly → Einstellungen → KI-Verbindungen. Die neue App sollte dort sichtbar sein und sich widerrufen lassen.",
+                    "Öffne zur Kontrolle Rechly → KI & MCP. Die neue App sollte dort sichtbar sein und sich widerrufen lassen.",
                 ],
                 note: "Gib einem Assistenten niemals dein Rechly-Passwort im Chat. Die Passwortabfrage gehört ausschließlich auf die Rechly-Anmeldeseite im Browser. Auch ein persönliches MCP-Token gehört nur in das dafür vorgesehene Header- oder Tokenfeld der Connector-Einstellungen, nicht in eine Chatnachricht.",
             },
@@ -270,13 +270,13 @@ export const HELP_GUIDES: HelpGuide[] = [
                     ],
                 },
                 steps: [
-                    "Persönliches Token erstellen: Einstellungen → KI-Verbindungen → Persönliche Zugriffs-Token. Aussagekräftige Bezeichnung und kleinstmögliche Berechtigung wählen.",
+                    "Persönliches Token erstellen: KI & MCP → Persönliche Zugriffs-Token. Aussagekräftige Bezeichnung und kleinstmögliche Berechtigung wählen.",
                     "Token sofort über die Kopierfunktion übernehmen und nur im vorgesehenen Authorization-Header des Clients speichern. Danach wird es nicht erneut angezeigt.",
                     "Für jeden Client und jedes Gerät ein eigenes Token verwenden. So kannst du bei Verlust nur diesen Zugang sperren.",
                     "Token niemals in Chats, Screenshots, Git-Repositories, Tickets oder Supportnachrichten einfügen. Ist ein Token bekannt geworden, widerrufe es zuerst und erstelle dann ein neues.",
                 ],
                 note: "Ein Token mit Schreibrecht kann dieselben MCP-Schreibaktionen ausführen wie eine schreibberechtigte OAuth-Verbindung. Vergib Schreibrechte daher nicht pauschal, nur weil der Assistent gerade eine Frage beantworten soll.",
-                links: [{ label: "Zugriffe und Token verwalten", href: "/dashboard/settings?tab=connections" }],
+                links: [{ label: "Zugriffe und Token verwalten", href: "/dashboard/ai?tab=connections" }],
             },
             {
                 id: "berechtigungen",
@@ -386,7 +386,7 @@ export const HELP_GUIDES: HelpGuide[] = [
                 id: "verbindungen-verwalten",
                 title: "13. Verbindungen verwalten, prüfen und widerrufen",
                 steps: [
-                    "Öffne Einstellungen → KI-Verbindungen. Dort siehst du die MCP-Adresse deiner Installation, verbundene KI-Apps und deine persönlichen Zugriffs-Token.",
+                    "Öffne KI & MCP. Dort siehst du die MCP-Adresse deiner Installation, verbundene KI-Apps und deine persönlichen Zugriffs-Token.",
                     "Prüfe regelmäßig, ob alle Einträge noch benötigt werden. Notiere dir bei Token anhand der Bezeichnung, für welchen Client und welches Gerät sie gedacht sind.",
                     "Wähle bei einer nicht mehr benötigten App oder einem Token „Widerrufen“. Bestehende Zugriffstoken dieser Verbindung werden ungültig; bei einer OAuth-Verbindung endet auch die automatische Erneuerung.",
                     "Trenne die Verbindung anschließend zusätzlich in ChatGPT, Muse, Grok oder Gemini. Das Entfernen nur beim Anbieter ersetzt den Widerruf in Rechly nicht zuverlässig, und der Widerruf in Rechly entfernt nicht unbedingt den gespeicherten Connector-Eintrag beim Anbieter.",
@@ -396,7 +396,7 @@ export const HELP_GUIDES: HelpGuide[] = [
                     "Ein Widerruf stoppt künftige Zugriffe. Er macht keine bereits gelesenen Informationen beim KI-Anbieter ungeschehen und löscht keine bereits erstellten Rechly-Datensätze. Kontrolliere daher nach einem Widerruf aus Sicherheitsgründen die betroffenen Kunden, Entwürfe, Rechnungsstatus und Ausgaben in Rechly selbst.",
                     "Die Einstellungen zeigen keine alten Token-Werte an. Das ist beabsichtigt: Rechly speichert nur einen Hash und kann ein vergessenes Token nicht wieder anzeigen. Erstelle in diesem Fall ein neues Token und widerrufe das alte.",
                 ],
-                links: [{ label: "KI-Verbindungen verwalten", href: "/dashboard/settings?tab=connections" }],
+                links: [{ label: "KI & MCP öffnen", href: "/dashboard/ai?tab=connections" }],
             },
             {
                 id: "sicherheit-datenschutz",
@@ -459,7 +459,7 @@ export const HELP_GUIDES: HelpGuide[] = [
                 table: {
                     headers: ["Symptom", "Wahrscheinliche Ursache", "Nächster Schritt"],
                     rows: [
-                        ["Kein Reiter „KI-Verbindungen“", "MCP ist auf dieser Installation deaktiviert oder die Version ist zu alt.", "Rechly aktualisieren; bei eigener Installation Aktivierung durch den Betreiber prüfen lassen."],
+                        ["Kein Reiter „KI-Assistenten verbinden (MCP)“", "MCP ist auf dieser Installation deaktiviert oder die Version ist zu alt.", "Rechly aktualisieren; bei eigener Installation Aktivierung durch den Betreiber prüfen lassen."],
                         ["Connector findet den Server nicht beziehungsweise 404", "Falsche MCP-URL, Installation deaktiviert oder Domain nicht öffentlich erreichbar.", "Adresse aus Einstellungen kopieren; bei rechly.de exakt https://rechly.de/api/mcp verwenden."],
                         ["„Verbindungsanfrage ist ungültig oder abgelaufen“", "Link wurde wiederverwendet, Client oder Rücksprungadresse passt nicht zur Registrierung, PKCE-Angabe fehlt.", "Verbindung neu aus der KI-App starten; keinen alten Autorisierungslink wiederverwenden."],
                         ["Falsches Rechly-Konto verbunden", "Im Browser war ein anderes Rechly-Konto angemeldet.", "Verbindung in Rechly widerrufen, im Browser abmelden, mit dem richtigen Konto anmelden und neu verbinden."],

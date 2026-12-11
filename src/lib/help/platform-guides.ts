@@ -91,10 +91,7 @@ export const PLATFORM_GUIDES: HelpGuide[] = [
                     rows: [
                         ["Firma", "Stammdaten, Logo, Kontakt, Steuern, Bank, Zahlungsbedingungen und Rechnungsnummern", "Ausgabe und Prüfung deiner Dokumente"],
                         ["Online-Buchung & Termine", "Buchungsseite und Terminregeln, sofern das Modul aktiv ist", "Öffentliche Terminbuchung"],
-                        ["KI", "Anbieter, Modell, Endpoint/API-Schlüssel und Systemanweisung", "Optionale Rechly-eigene KI-Funktionen und Beleg-OCR"],
-                        ["KI-Verbindungen", "MCP-Adresse, verbundene Apps und persönliche Token", "ChatGPT, Muse, Grok, Gemini und andere MCP-Clients"],
                         ["Konto", "E-Mail-Status, Abmeldung und Kontolöschung", "Zugang zu deinem Benutzerkonto"],
-                        ["Daten-Umzug & Import", "Backup, Import-Assistent und Umzug", "Daten sichern oder aus anderen Quellen übernehmen"],
                     ],
                 },
                 paragraphs: [
@@ -145,7 +142,7 @@ export const PLATFORM_GUIDES: HelpGuide[] = [
                     "Ändere Firmendaten möglichst außerhalb eines laufenden Versands und prüfe danach eine Entwurfs-PDF, ein Angebot und eine E-Rechnung.",
                     "Dokumentiere größere Änderungen mit Datum, zum Beispiel neue Bankverbindung, Rechtsform oder Steuersatzlogik. So bleibt später nachvollziehbar, warum Dokumente unterschiedlich aussehen.",
                     "Ein Firmenprofil ist kein Adressbuch für Kunden. Kundenadressen und Lieferorte pflegst du beim jeweiligen Kunden.",
-                    "Der KI-Reiter steuert die in Rechly eingebaute KI. Die separate MCP-Verbindung zu ChatGPT & Co. verwaltest du im Reiter KI-Verbindungen; beide Wege können unabhängig voneinander genutzt werden.",
+                    "KI-Anbieter, MCP-Verbindungen und Datensicherung haben eigene Seiten in der Seitenleiste: KI & MCP sowie Daten-Umzug & Import. Die eingebaute KI und die MCP-Verbindung zu ChatGPT & Co. lassen sich unabhängig voneinander nutzen.",
                 ],
                 links: [
                     { label: "Kunden und Produkte pflegen", href: "/hilfe/kunden-und-produkte" },
@@ -557,14 +554,14 @@ export const PLATFORM_GUIDES: HelpGuide[] = [
                 id: "anbieter-einrichten",
                 title: "2. Anbieter und Modell einrichten",
                 steps: [
-                    "Öffne Einstellungen → KI. Wähle Ollama, OpenAI, Anthropic oder OpenRouter und trage das gewünschte Modell ein beziehungsweise wähle eine angebotene Voreinstellung.",
+                    "Öffne KI & MCP → KI in Rechly. Wähle Ollama, OpenAI, Anthropic oder OpenRouter und trage das gewünschte Modell ein beziehungsweise wähle eine angebotene Voreinstellung.",
                     "Hinterlege bei Cloud-Anbietern deinen API-Schlüssel. Er wird serverseitig verschlüsselt gespeichert, wenn die Installation entsprechend konfiguriert ist. Verrate ihn nicht im Chat, in Tickets oder Screenshots.",
                     "Passe die Basis-URL nur an, wenn du einen abweichenden kompatiblen Endpoint oder einen eigenen Ollama-Server nutzt. Für Ollama ist in der Regel kein Schlüssel erforderlich.",
                     "Formuliere die Systemanweisung knapp und sachlich. Sie soll Ton und Zweck vorgeben, aber keine Geschäftsregeln vortäuschen, die Rechly nicht prüft.",
                     "Speichere und verwende die Testfunktion. Eine erfolgreiche Antwort beweist den Zugang, noch nicht die fachliche Qualität für deine Rechnungen.",
                 ],
                 note: "Auf der gehosteten Website kann ein lokaler Ollama-Server auf deinem eigenen Rechner aus Sicherheitsgründen gesperrt sein; die Website erreicht localhost auf deinem Gerät nicht. Lokal beziehungsweise selbst gehostete Installationen können lokale Endpoints erlauben, wenn der Betreiber sie aktiviert hat. Cloud-Anbieter können eigene Kosten verursachen und werden durch ein Tageslimit der Installation begrenzt.",
-                links: [{ label: "KI-Einstellungen öffnen", href: "/dashboard/settings?tab=ai" }],
+                links: [{ label: "KI-Einstellungen öffnen", href: "/dashboard/ai?tab=assistant" }],
             },
             {
                 id: "rechnungshilfe",

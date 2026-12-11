@@ -63,7 +63,7 @@ export default function McpAnnouncement() {
                 </div>
                 <div className="flex shrink-0 flex-wrap items-center gap-2">
                     <Button asChild size="sm">
-                        <Link href="/dashboard/settings?tab=connections">
+                        <Link href="/dashboard/ai?tab=connections">
                             <Plug aria-hidden="true" />
                             {de ? "Verbinden" : "Connect"}
                         </Link>

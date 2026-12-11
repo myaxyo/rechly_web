@@ -164,7 +164,7 @@ const connectGuides: Record<ClientKey, { label: string; title: Pair; intro: Pair
         title: ["Andere MCP-Clients und persönliche Token", "Other MCP clients and personal tokens"],
         intro: ["Jeder Client mit Remote-MCP über Streamable HTTP kann dieselbe Adresse nutzen. OAuth ist bevorzugt; ein persönliches Token ist die Alternative für Clients mit Authorization-Header.", "Any client with remote MCP over Streamable HTTP can use the same address. OAuth is preferred; a personal token is the alternative for clients with an Authorization header."],
         steps: [
-            ["Erstelle unter Einstellungen → KI-Verbindungen ein persönliches Token für genau diesen Client. Wähle nur Lesen, wenn keine Änderung nötig ist.", "Create a personal token for exactly this client under Settings → AI Connections. Choose read-only unless changes are required."],
+            ["Erstelle unter KI & MCP ein persönliches Token für genau diesen Client. Wähle nur Lesen, wenn keine Änderung nötig ist.", "Create a personal token for exactly this client under AI & MCP. Choose read-only unless changes are required."],
             ["Kopiere das Token sofort; es wird nicht erneut angezeigt.", "Copy the token immediately; it is never shown again."],
             ["Trage die MCP-Adresse und den Header Authorization: Bearer DEIN-TOKEN nur in den Connector-Einstellungen ein.", "Enter the MCP address and the header Authorization: Bearer YOUR-TOKEN only in connector settings."],
             ["Sende das Token niemals in einer Chatnachricht, einem Screenshot oder Supportticket.", "Never send the token in a chat message, screenshot or support ticket."],
@@ -505,7 +505,7 @@ export default function McpClient() {
                         </div>
                         <div className={s.ctaActions}>
                             <Link href="/register" className={s.button}>{tx("Kostenlos starten", "Start free")} <ArrowRight size={17} /></Link>
-                            <Link href="/dashboard/settings?tab=connections" className={s.buttonSecondary}>{tx("Verbindung einrichten", "Set up connection")}</Link>
+                            <Link href="/dashboard/ai?tab=connections" className={s.buttonSecondary}>{tx("Verbindung einrichten", "Set up connection")}</Link>
                         </div>
                     </section>
                 </div>

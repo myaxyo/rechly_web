@@ -15,6 +15,7 @@ import { isDesktopRuntime } from "@/lib/runtime";
 import { isMcpEnabled, isTermineEnabled, isWorkspaceEnabled } from "@/lib/features";
 import { getRepoUrl } from "@/lib/env";
 import { cn } from "@/lib/utils";
+import { AI_PAGE_PATH } from "@/lib/dashboardRoutes";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -137,7 +138,7 @@ export default function DashboardShellNew({ children }: { children: ReactNode })
                 { key: "/dashboard/clients", icon: <Users />, label: t("dashboard.clients") },
                 { key: "/dashboard/products", icon: <ShoppingBag />, label: de ? "Produkte & Leistungen" : "Products & Services" },
                 { key: "/dashboard/migration", icon: <ArrowLeftRight />, label: t("dashboard.migration") },
-                ...(mcpEnabled ? [{ key: "/dashboard/settings?tab=connections", icon: <Plug />, label: de ? "KI & MCP" : "AI & MCP" }] : []),
+                { key: AI_PAGE_PATH, icon: <Plug />, label: t(mcpEnabled ? "aiPage.title" : "aiPage.titleShort") },
             ],
         },
     ];
@@ -149,7 +150,7 @@ export default function DashboardShellNew({ children }: { children: ReactNode })
         if (pathname.startsWith("/dashboard/workspace/reports")) return "/dashboard/reports";
         if (pathname.startsWith("/dashboard/workspace/overview")) return "/dashboard";
         if (pathname.startsWith("/dashboard/workspace")) return "/dashboard/workspace";
-        for (const prefix of ["/dashboard/invoices", "/dashboard/offers", "/dashboard/recurring", "/dashboard/expenses", "/dashboard/bank", "/dashboard/reports", "/dashboard/clients", "/dashboard/products", "/dashboard/migration"]) {
+        for (const prefix of [AI_PAGE_PATH, "/dashboard/invoices", "/dashboard/offers", "/dashboard/recurring", "/dashboard/expenses", "/dashboard/bank", "/dashboard/reports", "/dashboard/clients", "/dashboard/products", "/dashboard/migration"]) {
             if (pathname.startsWith(prefix)) return prefix;
         }
         return pathname;
@@ -170,9 +171,11 @@ export default function DashboardShellNew({ children }: { children: ReactNode })
                   ? de ? "Berichte & Controlling" : "Reports & Controlling"
                   : selectedKey === "/dashboard/products"
                     ? de ? "Produkte & Leistungen" : "Products & Services"
-                    : pageTitles[selectedKey]
-                      ? t(pageTitles[selectedKey])
-                      : t("dashboard.home");
+                    : selectedKey === AI_PAGE_PATH
+                      ? t(mcpEnabled ? "aiPage.title" : "aiPage.titleShort")
+                      : pageTitles[selectedKey]
+                        ? t(pageTitles[selectedKey])
+                        : t("dashboard.home");
 
     useEffect(() => {
         if (!loading && !user) router.push("/login");

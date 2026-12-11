@@ -141,7 +141,7 @@ export const MCP_PROMPT_GUIDE: HelpGuide = {
             ],
             links: [
                 { label: "Fehler systematisch lösen", href: "/hilfe/ki-assistenten-verbinden#fehlerbehebung" },
-                { label: "Verbindungen widerrufen", href: "/dashboard/settings?tab=connections" },
+                { label: "Verbindungen widerrufen", href: "/dashboard/ai?tab=connections" },
             ],
         },
     ],
