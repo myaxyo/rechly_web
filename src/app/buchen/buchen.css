@@ -277,3 +277,19 @@
     line-height: 1.6;
     color: #475569;
 }
+/* Embedded on the business's own website: no large header, less padding. */
+.buchen-embedded .buchen-hero {
+    padding: 14px 16px;
+}
+.buchen-embedded .buchen-hero .buchen-eyebrow,
+.buchen-embedded .buchen-hero p,
+.buchen-embedded .buchen-meta {
+    display: none;
+}
+.buchen-embedded .buchen-hero h1 {
+    font-size: 18px;
+    margin: 0;
+}
+.buchen-embedded .buchen-footer {
+    padding-bottom: 16px;
+}

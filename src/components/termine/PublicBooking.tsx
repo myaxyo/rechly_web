@@ -57,21 +57,30 @@ export interface PublicBusiness {
 }
 /** Final price for consumers; § 19 UStG small businesses charge no VAT. */
 const price = (service: PublicService, business: PublicBusiness) =>
-    new Intl.NumberFormat("de-DE", { style: "currency", currency: service.currency }).format(
-        (service.priceCents || 0) / 100,
-    ) + (business.pricesIncludeVat ? " inkl. MwSt." : "");
+    !service.priceCents
+        ? "kostenlos"
+        : new Intl.NumberFormat("de-DE", { style: "currency", currency: service.currency }).format(
+              service.priceCents / 100,
+          ) + (business.pricesIncludeVat ? " inkl. MwSt." : "");
 const ANY_STAFF = "__any__";
 export default function PublicBooking({
     business,
     services,
     staff,
+    initialServiceId,
+    embedded = false,
 }: {
     business: PublicBusiness;
     services: PublicService[];
     staff: PublicStaff[];
+    /** From a per-service link (?service=…): skip the service step. */
+    initialServiceId?: string;
+    /** Compact layout for an iframe on the business's own website (?embed=1). */
+    embedded?: boolean;
 }) {
-    const [step, setStep] = useState(0),
-        [serviceId, setServiceId] = useState(""),
+    const preselected = initialServiceId && services.some((s) => s.id === initialServiceId) ? initialServiceId : "";
+    const [step, setStep] = useState(preselected ? 1 : 0),
+        [serviceId, setServiceId] = useState(preselected),
         [staffId, setStaffId] = useState(""),
         honeypotRef = useRef<HTMLInputElement>(null),
         [query, setQuery] = useState(""),
@@ -218,7 +227,7 @@ export default function PublicBooking({
         </>
     );
     return (
-        <div className="buchen-page">
+        <div className={embedded ? "buchen-page buchen-embedded" : "buchen-page"}>
             <header className="buchen-hero">
                 <div className="buchen-hero-inner">
                     <div className="buchen-eyebrow">Einfach online buchen</div>

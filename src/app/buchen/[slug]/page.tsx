@@ -15,8 +15,15 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     }
 }
 
-export default async function BuchenPage({ params }: { params: Promise<{ slug: string }> }) {
+export default async function BuchenPage({
+    params,
+    searchParams,
+}: {
+    params: Promise<{ slug: string }>;
+    searchParams: Promise<{ service?: string; embed?: string }>;
+}) {
     const { slug } = await params;
+    const query = await searchParams;
     const { db, settings, companyDefaults } = await (async () => {
         try {
             return await resolvePublicBusiness(slug);
@@ -32,6 +39,8 @@ export default async function BuchenPage({ params }: { params: Promise<{ slug: s
             business={business}
             services={services}
             staff={staff}
+            initialServiceId={typeof query.service === "string" ? query.service : undefined}
+            embedded={query.embed === "1"}
         />
     );
 }

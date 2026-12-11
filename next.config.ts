@@ -47,6 +47,13 @@ const nextConfig: NextConfig = {
                 ],
             },
             {
+                // Booking pages may be embedded on the business's own website.
+                // Modern browsers ignore X-Frame-Options when frame-ancestors is set.
+                // Manage links (/buchen/verwalten/…) keep the strict default.
+                source: "/buchen/:slug",
+                headers: [{ key: "Content-Security-Policy", value: "frame-ancestors *" }],
+            },
+            {
                 source: "/buchen/verwalten/:path*",
                 headers: [{key:"Referrer-Policy",value:"no-referrer"},{key:"X-Robots-Tag",value:"noindex, nofollow, noarchive"},{key:"Cache-Control",value:"private, no-store"}],
             },

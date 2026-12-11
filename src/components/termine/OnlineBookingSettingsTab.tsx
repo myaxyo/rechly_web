@@ -27,6 +27,8 @@ import { formatNoticePeriod } from "@/lib/termine/format";
 import { isHostedRechlyOrigin } from "@/lib/env";
 import { get, patch, post } from "@/lib/termine/client";
 import { normalizeSlug } from "@/lib/termine/slug";
+import BookingShareCard from "@/components/termine/BookingShareCard";
+import CalendarFeedCard from "@/components/termine/CalendarFeedCard";
 import BookingHealth from "./BookingHealth";
 
 interface BookingSettings {
@@ -412,6 +414,12 @@ export default function OnlineBookingSettingsTab() {
                 </div>
 
                 <BookingHealth onPublished={load} />
+                <BookingShareCard
+                    slug={settings.slug}
+                    displayName={settings.displayName}
+                    published={!!(settings.enabled && settings.published)}
+                />
+                <CalendarFeedCard />
                 <Card className="mb-4 py-4">
                     <CardContent>
                         <div className="grid items-center gap-3 md:grid-cols-[1fr_auto]">
