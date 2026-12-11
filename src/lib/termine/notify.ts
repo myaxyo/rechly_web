@@ -21,6 +21,25 @@ export interface EmailMessage {
     text: string;
     html: string;
     ics?: { filename: string; content: string };
+    /** Replies go to the business instead of the no-reply sender. */
+    replyTo?: string;
+}
+
+/** How customers can reach the business; added to customer emails. */
+export interface BusinessContact {
+    address?: string;
+    phone?: string;
+    email?: string;
+}
+
+function contactLines(contact: BusinessContact | undefined, lang: "de" | "en"): string {
+    if (!contact) return "";
+    const lines = [
+        contact.address ? `${lang === "de" ? "Adresse" : "Address"}: ${contact.address}` : "",
+        contact.phone ? `${lang === "de" ? "Telefon" : "Phone"}: ${contact.phone}` : "",
+        contact.email ? `${lang === "de" ? "E-Mail" : "Email"}: ${contact.email}` : "",
+    ].filter(Boolean);
+    return lines.length ? `\n${lines.join("\n")}\n` : "";
 }
 
 function esc(s: string): string {
@@ -41,7 +60,7 @@ function fmtDateTime(isoUtc: string, tz: string, lang: "de" | "en"): string {
         hour: "2-digit",
         minute: "2-digit",
     }).format(d);
-    return `${date}, ${time} Uhr`;
+    return lang === "de" ? `${date}, ${time} Uhr` : `${date}, ${time}`;
 }
 
 /** Minimal RFC5545 VEVENT. Sequence bumps on updates so calendars replace the event. */
@@ -77,6 +96,7 @@ export function confirmationEmail(
     businessName: string,
     manageUrl: string,
     lang: "de" | "en" = "de",
+    contact?: BusinessContact,
 ): EmailMessage {
     const when = fmtDateTime(appt.startUtc, appt.businessTimezone, lang);
     const subject =
@@ -85,8 +105,8 @@ export function confirmationEmail(
             : `Appointment confirmed: ${appt.serviceNameSnapshot} on ${when}`;
     const body =
         lang === "de"
-            ? `Guten Tag ${appt.customerName},\n\nIhr Termin "${appt.serviceNameSnapshot}" bei ${businessName} findet statt am:\n${when}\nDauer: ${appt.durationMinutes} Minuten\n\nVerwalten oder stornieren: ${manageUrl}\n\nMit freundlichen Grüßen\n${businessName}`
-            : `Hello ${appt.customerName},\n\nYour appointment "${appt.serviceNameSnapshot}" with ${businessName} is scheduled for:\n${when}\nDuration: ${appt.durationMinutes} minutes\n\nManage or cancel: ${manageUrl}\n\nBest regards\n${businessName}`;
+            ? `Guten Tag ${appt.customerName},\n\nIhr Termin "${appt.serviceNameSnapshot}" bei ${businessName} findet statt am:\n${when}\nDauer: ${appt.durationMinutes} Minuten\n${contactLines(contact, lang)}\nVerwalten oder stornieren: ${manageUrl}\n\nMit freundlichen Grüßen\n${businessName}`
+            : `Hello ${appt.customerName},\n\nYour appointment "${appt.serviceNameSnapshot}" with ${businessName} is scheduled for:\n${when}\nDuration: ${appt.durationMinutes} minutes\n${contactLines(contact, lang)}\nManage or cancel: ${manageUrl}\n\nBest regards\n${businessName}`;
     return {
         to: appt.customerEmail,
         subject,
@@ -110,6 +130,7 @@ export function bookingRequestEmail(
     businessName: string,
     manageUrl: string,
     lang: "de" | "en" = "de",
+    contact?: BusinessContact,
 ): EmailMessage {
     const when = fmtDateTime(appt.startUtc, appt.businessTimezone, lang);
     const subject =
@@ -118,13 +139,70 @@ export function bookingRequestEmail(
             : `Booking request received: ${appt.serviceNameSnapshot} on ${when}`;
     const body =
         lang === "de"
-            ? `Guten Tag ${appt.customerName},\n\nvielen Dank für Ihre Terminanfrage bei ${businessName}.\n\nAngefragter Termin: ${appt.serviceNameSnapshot}\nDatum & Uhrzeit: ${when}\nDauer: ${appt.durationMinutes} Minuten\n\nIhre Anfrage wird derzeit geprüft. Sobald der Termin vom Inhaber bestätigt wurde, erhalten Sie eine verbindliche Bestätigung mit Kalendereintrag per E-Mail.\n\nStatus der Buchung verfolgen: ${manageUrl}\n\nMit freundlichen Grüßen\n${businessName}`
-            : `Hello ${appt.customerName},\n\nThank you for your booking request with ${businessName}.\n\nRequested appointment: ${appt.serviceNameSnapshot}\nDate & Time: ${when}\nDuration: ${appt.durationMinutes} minutes\n\nYour request is being reviewed. Once approved, you will receive a confirmation with calendar invite by email.\n\nTrack booking status: ${manageUrl}\n\nBest regards\n${businessName}`;
+            ? `Guten Tag ${appt.customerName},\n\nvielen Dank für Ihre Terminanfrage bei ${businessName}.\n\nAngefragter Termin: ${appt.serviceNameSnapshot}\nDatum & Uhrzeit: ${when}\nDauer: ${appt.durationMinutes} Minuten\n\nIhre Anfrage wird derzeit geprüft. Sobald der Termin vom Inhaber bestätigt wurde, erhalten Sie eine verbindliche Bestätigung mit Kalendereintrag per E-Mail.\n${contactLines(contact, lang)}\nStatus der Buchung verfolgen: ${manageUrl}\n\nMit freundlichen Grüßen\n${businessName}`
+            : `Hello ${appt.customerName},\n\nThank you for your booking request with ${businessName}.\n\nRequested appointment: ${appt.serviceNameSnapshot}\nDate & Time: ${when}\nDuration: ${appt.durationMinutes} minutes\n\nYour request is being reviewed. Once approved, you will receive a confirmation with calendar invite by email.\n${contactLines(contact, lang)}\nTrack booking status: ${manageUrl}\n\nBest regards\n${businessName}`;
     return {
         to: appt.customerEmail,
         subject,
         text: body,
         html: `<p>${esc(body).replace(/\n/g, "<br>")}</p>`,
+    };
+}
+
+/** Reminder about a confirmed appointment, sent about a day ahead. */
+export function reminderEmail(
+    appt: AppointmentRow,
+    businessName: string,
+    manageUrl: string,
+    lang: "de" | "en" = "de",
+    contact?: BusinessContact,
+): EmailMessage {
+    const when = fmtDateTime(appt.startUtc, appt.businessTimezone, lang);
+    const subject =
+        lang === "de"
+            ? `Erinnerung: ${appt.serviceNameSnapshot} am ${when}`
+            : `Reminder: ${appt.serviceNameSnapshot} on ${when}`;
+    const body =
+        lang === "de"
+            ? `Guten Tag ${appt.customerName},\n\nwir möchten Sie an Ihren Termin bei ${businessName} erinnern:\n\n${appt.serviceNameSnapshot}\n${when}\nDauer: ${appt.durationMinutes} Minuten\n${contactLines(contact, lang)}\nFalls Sie nicht kommen können, sagen Sie den Termin bitte rechtzeitig ab oder verschieben Sie ihn:\n${manageUrl}\n\nMit freundlichen Grüßen\n${businessName}`
+            : `Hello ${appt.customerName},\n\nthis is a reminder of your appointment with ${businessName}:\n\n${appt.serviceNameSnapshot}\n${when}\nDuration: ${appt.durationMinutes} minutes\n${contactLines(contact, lang)}\nIf you cannot make it, please cancel or reschedule in time:\n${manageUrl}\n\nBest regards\n${businessName}`;
+    return { to: appt.customerEmail, subject, text: body, html: `<p>${esc(body).replace(/\n/g, "<br>")}</p>` };
+}
+
+export type OwnerEvent = "request" | "booked" | "cancelled" | "rescheduled";
+
+/** Email to the business about something a customer did. */
+export function ownerNotification(
+    event: OwnerEvent,
+    appt: AppointmentRow,
+    ownerEmail: string,
+    businessName: string,
+    dashboardUrl: string,
+    lang: "de" | "en" = "de",
+): EmailMessage {
+    if (event === "request") return newBookingRequestOwnerNotification(appt, ownerEmail, businessName, dashboardUrl, lang);
+    const when = fmtDateTime(appt.startUtc, appt.businessTimezone, lang);
+    const de = lang === "de";
+    const heading = {
+        booked: de ? `Neue Buchung von ${appt.customerName}` : `New booking from ${appt.customerName}`,
+        cancelled: de ? `${appt.customerName} hat den Termin storniert` : `${appt.customerName} cancelled the appointment`,
+        rescheduled: de ? `${appt.customerName} hat den Termin verschoben` : `${appt.customerName} rescheduled the appointment`,
+    }[event];
+    const lines = [
+        `${de ? "Kunde" : "Customer"}: ${appt.customerName}`,
+        `${de ? "E-Mail" : "Email"}: ${appt.customerEmail}`,
+        appt.customerPhone ? `${de ? "Telefon" : "Phone"}: ${appt.customerPhone}` : "",
+        `${de ? "Leistung" : "Service"}: ${appt.serviceNameSnapshot}`,
+        `${event === "rescheduled" ? (de ? "Neuer Termin" : "New time") : de ? "Termin" : "Appointment"}: ${when} (${appt.durationMinutes} ${de ? "Min." : "min"})`,
+        appt.customerNote ? `${de ? "Anmerkung" : "Note"}: ${appt.customerNote}` : "",
+    ].filter(Boolean);
+    const body = `${heading}\n\n${lines.join("\n")}\n\n${de ? "In Rechly ansehen" : "View in Rechly"}: ${dashboardUrl}\n\n${businessName} · Rechly`;
+    return {
+        to: ownerEmail,
+        subject: `${heading} (${appt.serviceNameSnapshot})`,
+        text: body,
+        html: `<p>${esc(body).replace(/\n/g, "<br>")}</p>`,
+        replyTo: appt.customerEmail,
     };
 }
 
@@ -178,6 +256,7 @@ export function resendSender(apiKey: string | undefined): MailSender {
                     subject: msg.subject,
                     text: msg.text,
                     html: msg.html,
+                    ...(msg.replyTo ? { reply_to: msg.replyTo } : {}),
                     ...(msg.ics
                         ? {
                               attachments: [

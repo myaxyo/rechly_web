@@ -5,13 +5,17 @@ import { addMinutesUtc } from "./time";
 import {
     bookingRequestEmail,
     confirmationEmail,
+    ownerNotification,
+    reminderEmail,
     buildIcs,
     markOutboxFailed,
     markOutboxSent,
     resendSender,
+    type BusinessContact,
     type EmailMessage,
     type MailSender,
     type OutboxRow,
+    type OwnerEvent,
 } from "./notify";
 import { getSiteUrl } from "../env";
 
@@ -19,8 +23,28 @@ type PreparedMessage = Omit<EmailMessage, "html">;
 interface Payload {
     manageToken?: string;
     startUtc?: string;
+    /** Who caused the change; the business is not emailed about its own actions. */
+    actor?: "business" | "customer";
     message?: PreparedMessage;
     ownerMessage?: PreparedMessage;
+}
+
+/** Owner email for customer actions only. */
+export function ownerEventFor(kind: string, actor: Payload["actor"], status: string): OwnerEvent | null {
+    if (actor === "business") return null;
+    switch (kind) {
+        case "booking_request":
+            return "request";
+        case "booking_confirm":
+            // A confirmation after manual approval is the business's own action.
+            return actor === "customer" ? "booked" : null;
+        case "booking_cancelled_customer":
+            return "cancelled";
+        case "booking_rescheduled":
+            return actor === "customer" && status !== "CANCELLED_BY_BUSINESS" ? "rescheduled" : null;
+        default:
+            return null;
+    }
 }
 function textMessage(message: EmailMessage): PreparedMessage {
     const { html: _html, ...rest } = message;
@@ -61,12 +85,17 @@ export async function deliverJob(
             if (!settings) throw new Error("Booking settings unavailable");
             const payload: Payload = JSON.parse(job.payload);
             const cancelled = job.kind.startsWith("booking_cancelled");
+            const reminder = job.kind === "booking_reminder";
             const stale = cancelled
                 ? !appt.status.startsWith("CANCELLED")
-                : (job.kind === "booking_request"
-                      ? appt.status !== "PENDING"
-                      : !["PENDING", "CONFIRMED"].includes(appt.status)) ||
-                  (!!payload.startUtc && payload.startUtc !== appt.startUtc);
+                : reminder
+                  ? appt.status !== "CONFIRMED" ||
+                    payload.startUtc !== appt.startUtc ||
+                    Date.parse(appt.startUtc) <= Date.now()
+                  : (job.kind === "booking_request"
+                        ? appt.status !== "PENDING"
+                        : !["PENDING", "CONFIRMED"].includes(appt.status)) ||
+                    (!!payload.startUtc && payload.startUtc !== appt.startUtc);
             if (stale) {
                 await tx.db.updateDocument(
                     DB,
@@ -98,10 +127,19 @@ export async function deliverJob(
                 }
                 const url = new URL(`/buchen/verwalten/${payload.manageToken}`, getSiteUrl()).toString(),
                     lang = settings.language === "en" ? "en" : "de";
-                let message =
-                    appt.status === "PENDING"
-                        ? bookingRequestEmail(appt, settings.displayName, url, lang)
-                        : confirmationEmail(appt, settings.displayName, url, lang);
+                const ext = settings as unknown as { contactEmail?: string; contactPhone?: string; address?: string };
+                let companyEmail: string | undefined;
+                if (!ext.contactEmail) {
+                    const company = await tx.list<Row & { email?: string }>("user_company");
+                    companyEmail = company[0]?.email;
+                }
+                const businessEmail = ext.contactEmail || companyEmail;
+                const contact: BusinessContact = { address: ext.address, phone: ext.contactPhone, email: businessEmail };
+                let message = reminder
+                    ? reminderEmail(appt, settings.displayName, url, lang, contact)
+                    : appt.status === "PENDING"
+                      ? bookingRequestEmail(appt, settings.displayName, url, lang, contact)
+                      : confirmationEmail(appt, settings.displayName, url, lang, contact);
                 if (cancelled || job.kind === "booking_rescheduled") {
                     const heading = cancelled
                         ? lang === "de"
@@ -122,7 +160,7 @@ export async function deliverJob(
                         html: "",
                     };
                 }
-                if (appt.status !== "PENDING")
+                if (appt.status !== "PENDING" && !reminder)
                     message.ics = {
                         filename: "termin.ics",
                         content: buildIcs({
@@ -134,18 +172,20 @@ export async function deliverJob(
                             cancelled,
                         }),
                     };
+                if (businessEmail) message.replyTo = businessEmail;
                 payload.message = textMessage(message);
-                let contact = (settings as unknown as { contactEmail?: string }).contactEmail;
-                if (!contact) {
-                    const company = await tx.list<Row & { email?: string }>("user_company");
-                    contact = company[0]?.email;
-                }
-                if (contact)
-                    payload.ownerMessage = {
-                        to: contact,
-                        subject: message.subject,
-                        text: `${appt.customerName}\n${message.subject}\n${new Date(appt.startUtc).toLocaleString("de-DE", { timeZone: appt.businessTimezone })} (${appt.businessTimezone})\n\n${new URL("/dashboard/calendar", getSiteUrl())}`,
-                    };
+                const event = ownerEventFor(job.kind, payload.actor, appt.status);
+                if (businessEmail && event)
+                    payload.ownerMessage = textMessage(
+                        ownerNotification(
+                            event,
+                            appt,
+                            businessEmail,
+                            settings.displayName,
+                            new URL("/dashboard/termine/buchungen", getSiteUrl()).toString(),
+                            lang,
+                        ),
+                    );
             }
             await tx.db.updateDocument(
                 DB,

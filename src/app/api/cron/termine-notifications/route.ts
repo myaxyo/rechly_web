@@ -5,6 +5,7 @@ import { getOptionalEnv } from "@/lib/env";
 import { hasOperatorSecret } from "@/lib/server/security";
 import { DB, T, TermineStore } from "@/lib/termine/store";
 import { deliverJob } from "@/lib/termine/delivery";
+import { enqueueReminders } from "@/lib/termine/reminders";
 import { resendSender, type OutboxRow } from "@/lib/termine/notify";
 export const maxDuration = 60;
 export async function POST(request: NextRequest) {
@@ -15,6 +16,8 @@ export async function POST(request: NextRequest) {
         dry = new URL(request.url).searchParams.get("dry") === "1";
     if (!dry && !process.env.RESEND_API_KEY)
         return NextResponse.json({ error: "Email delivery is not configured" }, { status: 503 });
+    // Reminders are queued first, then delivered by the same loop.
+    const reminders = dry ? 0 : await enqueueReminders(databases);
     let sent = 0,
         queued = 0,
         processed = 0,
@@ -43,5 +46,5 @@ export async function POST(request: NextRequest) {
         if (rows.documents.length < 50) break;
         cursor = rows.documents.at(-1)!.$id;
     }
-    return NextResponse.json({ processed, sent, queued, dry });
+    return NextResponse.json({ processed, sent, queued, reminders, dry });
 }

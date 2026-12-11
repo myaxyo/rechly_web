@@ -91,7 +91,10 @@ function scheduleFor(date: string, week: WeekSchedule, overrides: ScheduleOverri
  * Pure availability computation. No I/O, no current time except via `nowUtc`.
  * Returns genuinely bookable (startUtc, staffId) pairs sorted by time.
  */
-export function computeAvailability(input: EngineInput, query: AvailabilityQuery): AvailabilitySlot[] {
+export function computeAvailability(
+    input: EngineInput,
+    query: AvailabilityQuery & { allStaff?: boolean },
+): AvailabilitySlot[] {
     const { service, settings } = input;
     const tz = settings.timezone;
     const interval = settings.slotIntervalMinutes;
@@ -144,14 +147,15 @@ export function computeAvailability(input: EngineInput, query: AvailabilityQuery
             const occupiedStart = addMinutesUtc(startUtc, -service.prepMinutes);
             const inside = windows.some((w) => toMs(occupiedStart) >= w.start && toMs(endUtc) <= w.end);
             if (!inside) continue;
-            // First eligible staff with a free interval wins this start (deterministic order).
+            // First eligible staff with a free interval wins this start (deterministic
+            // order); with `allStaff` every free person is returned for the start.
             for (const staff of eligible) {
                 const clash = busy.some(
                     (b) => b.staffId === staff.id && intervalsOverlap(occupiedStart, endUtc, b.startUtc, b.endUtc),
                 );
                 if (clash) continue;
                 slots.push({ startUtc, staffId: staff.id });
-                break;
+                if (!query.allStaff) break;
             }
         }
     }

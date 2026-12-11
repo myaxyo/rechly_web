@@ -11,6 +11,7 @@ import {
     rescheduleBooking,
     cancelBooking,
     updateBooking,
+    pickSlot,
     type SettingsRow,
 } from "../src/lib/termine/booking";
 import { wallToUtc } from "../src/lib/termine/time";
@@ -23,13 +24,16 @@ import {
 } from "../src/lib/termine/notify";
 import { WorkspaceStore } from "../src/lib/workspace/store";
 import { calendarSnapshot } from "../src/lib/workspace/calendar-service";
-import { deliverAppointment, deliverJob } from "../src/lib/termine/delivery";
+import { deliverAppointment, deliverJob, ownerEventFor } from "../src/lib/termine/delivery";
+import { dueForReminder, enqueueReminders, reminderJobId } from "../src/lib/termine/reminders";
 import type { EmailMessage, OutboxRow } from "../src/lib/termine/notify";
 import type { Row } from "../src/lib/termine/store";
 import ICAL from "ical.js";
 import { availableSlots } from "../src/lib/termine/slots";
 
 process.env.RECHLY_DATA_DIR = mkdtempSync(join(tmpdir(), "rechly-termine-"));
+process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT ??= "http://127.0.0.1/desktop";
+process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID ??= "desktop-local";
 const db = getDesktopClients().databases as unknown as Databases;
 
 const TZ = "Europe/Berlin";
@@ -185,10 +189,10 @@ test("any staff selects an available colleague and retries return the original p
 test("closed weekdays and existing preparation buffers block availability", async () => {
     const { user, store, settings } = await fixture();
     await db.updateDocument(DB, T.HOURS, `${user}-hours-mon`, { closed: true });
-    await assert.rejects(createBooking(store, settings, book(user, slot("09:00"))), /verfügbar/);
+    await assert.rejects(createBooking(store, settings, book(user, slot("09:00"))), /keine Termine gebucht/);
     await db.updateDocument(DB, T.HOURS, `${user}-hours-mon`, { closed: false });
     await db.updateDocument(DB, T.SERVICES, `${user}-svc`, { prepMinutes: 20, cleanupMinutes: 0 });
-    await assert.rejects(createBooking(store, settings, book(user, slot("09:00"))), /verfügbar/);
+    await assert.rejects(createBooking(store, settings, book(user, slot("09:00"))), /keine Termine gebucht/);
     await createBooking(store, settings, book(user, slot("10:00")));
     await db.updateDocument(DB, T.SERVICES, `${user}-svc`, { prepMinutes: 0 });
     await assert.rejects(createBooking(store, settings, book(user, slot("09:30"))), /verfügbar/);
@@ -405,7 +409,13 @@ test("completed appointment creates exactly one draft invoice", async () => {
     await db.updateDocument(DB, T.APPOINTMENTS, a.appointment.$id, { status: "COMPLETED" });
     const first = await createDraftFromAppointment(store, a.appointment.$id);
     assert.ok(first.invoiceId);
-    assert.match(first.invoiceNumber, /^TN-\d{8}-\d{4}$/);
+    // The normal number series of the company, not a separate "TN-" range.
+    assert.doesNotMatch(first.invoiceNumber, /^TN-/);
+    assert.ok(first.invoiceNumber.length > 0);
+    const invoice = await db.getDocument(DB, "invoices", first.invoiceId);
+    const due = new Date(Date.parse(String(invoice.issueDate)) + 14 * 86400000).toISOString().slice(0, 10);
+    assert.equal(String(invoice.dueDate).slice(0, 10), due);
+    assert.equal(String(invoice.deliveryDateStart ?? invoice.deliveryDate).slice(0, 10), MONDAY);
     const second = await createDraftFromAppointment(store, a.appointment.$id);
     assert.equal(second.invoiceId, first.invoiceId);
     assert.equal(second.existed, true);
@@ -598,4 +608,119 @@ test("unified calendarSnapshot merges Termine bookings and blocks in business wa
     assert.equal(snap.blocks.length, 1);
     assert.equal(snap.blocks[0].reason, "Team-Pause");
     assert.equal(snap.blocks[0].wallStart, `${MONDAY}T11:00`);
+});
+
+test("the business can book outside the online rules, but never over another appointment", async () => {
+    const { user, store, settings } = await fixture({ minNoticeMinutes: 120 });
+    const manual = (wall: string, day = MONDAY) =>
+        book(user, wallToUtc(day, wall, TZ)!, { source: "manual", nowUtc: "2026-01-12T10:00:00.000Z" });
+    // After hours, off the 30-minute grid, on a closed Sunday and already in the past.
+    for (const [wall, day] of [["18:30", MONDAY], ["10:10", MONDAY], ["11:00", "2026-01-11"], ["08:00", MONDAY]] as const) {
+        const { appointment } = await createBooking(store, settings, manual(wall, day));
+        assert.equal(appointment.status, "CONFIRMED");
+    }
+    // 18:45 overlaps the 18:30 appointment (30 min + 10 min cleanup).
+    await assert.rejects(createBooking(store, settings, manual("18:45")), /bereits ein Termin/);
+    // Customers still only get the offered times.
+    await assert.rejects(createBooking(store, settings, book(user, wallToUtc(MONDAY, "18:30", TZ)!)), /keine Termine gebucht/);
+});
+
+test("a time that was offered but is now taken says so", async () => {
+    const { user, store, settings } = await fixture();
+    await createBooking(store, settings, book(user, slot("09:00")));
+    await assert.rejects(createBooking(store, settings, book(user, slot("09:00"))), /nicht mehr verfügbar/);
+});
+
+test("any-staff bookings go to the person with the fewest appointments that day", () => {
+    const start = "2026-01-12T09:00:00.000Z";
+    const slots = [
+        { startUtc: start, staffId: "anna" },
+        { startUtc: start, staffId: "ben" },
+    ];
+    const appts = [
+        { staffId: "anna", startUtc: "2026-01-12T08:00:00.000Z" },
+        { staffId: "anna", startUtc: "2026-01-13T08:00:00.000Z" },
+    ];
+    assert.equal(pickSlot(slots, start, appts, TZ)?.staffId, "ben");
+    assert.equal(pickSlot(slots, start, [], TZ)?.staffId, "anna");
+    assert.equal(pickSlot(slots, "2026-01-12T10:00:00.000Z", appts, TZ), null);
+});
+
+test("reminders: only confirmed appointments within 24 hours that were booked well ahead", () => {
+    const now = Date.parse("2026-01-12T08:00:00.000Z");
+    const appt = (id: string, start: string, created: string, status = "CONFIRMED") => ({
+        $id: id,
+        $createdAt: created,
+        userId: "u",
+        startUtc: start,
+        status,
+    });
+    const due = dueForReminder(
+        [
+            appt("tomorrow", "2026-01-13T07:00:00.000Z", "2026-01-01T00:00:00.000Z"),
+            appt("too-far", "2026-01-14T09:00:00.000Z", "2026-01-01T00:00:00.000Z"),
+            appt("past", "2026-01-12T07:00:00.000Z", "2026-01-01T00:00:00.000Z"),
+            appt("pending", "2026-01-13T07:00:00.000Z", "2026-01-01T00:00:00.000Z", "PENDING"),
+            appt("last-minute", "2026-01-12T12:00:00.000Z", "2026-01-12T07:30:00.000Z"),
+        ],
+        now,
+    );
+    assert.deepEqual(due.map((a) => a.$id), ["tomorrow"]);
+    assert.notEqual(reminderJobId("u", "a", "2026-01-13T07:00:00.000Z"), reminderJobId("u", "a", "2026-01-13T08:00:00.000Z"));
+});
+
+test("reminder emails are queued once, sent, and skipped after a cancellation", async () => {
+    const { user, store, settings } = await fixture();
+    // A Monday far ahead, booked by the business so the online horizon does not apply.
+    const start = wallToUtc("2030-01-07", "09:00", TZ)!;
+    const a = await createBooking(store, settings, book(user, start, { source: "manual" }));
+    const b = await createBooking(store, settings, book(user, wallToUtc("2030-01-07", "10:00", TZ)!, { source: "manual" }));
+    const now = new Date(Date.parse(start) - 6 * 3_600_000);
+    assert.equal(await enqueueReminders(db, now), 2);
+    assert.equal(await enqueueReminders(db, now), 0);
+    const jobs = (await store.list<Row & OutboxRow>(T.OUTBOX)).filter((j) => j.kind === "booking_reminder");
+    const jobFor = (id: string) => jobs.find((j) => j.appointmentId === id)!;
+
+    const messages: EmailMessage[] = [];
+    const sender = { send: async (m: EmailMessage) => void messages.push(m) };
+    assert.equal(await deliverJob(store, jobFor(a.appointment.$id).$id, sender), "sent");
+    assert.match(messages[0].subject, /^Erinnerung: Haarschnitt/);
+    assert.match(messages[0].text, /\/buchen\/verwalten\//);
+    assert.equal(messages[0].ics, undefined);
+
+    await cancelBooking(store, settings, b.appointment.$id, "business");
+    assert.equal(await deliverJob(store, jobFor(b.appointment.$id).$id, sender), "skipped");
+    assert.equal(messages.length, 1);
+});
+
+test("emails: English times without 'Uhr', replies go to the business, owner hears only about customer actions", async () => {
+    const { user, store, settings } = await fixture();
+    await db.updateDocument(DB, T.SETTINGS, recordId(user, "settings"), { language: "en", contactEmail: "studio@example.de" });
+    const en = { ...(settings as SettingsRow), language: "en" };
+    const a = await createBooking(store, en, book(user, slot("09:00")));
+    const messages: EmailMessage[] = [];
+    await deliverAppointment(store, a.appointment.$id, { send: async (m) => void messages.push(m) });
+    const customer = messages.find((m) => m.to === "kim@example.de")!;
+    assert.doesNotMatch(customer.subject, /Uhr/);
+    assert.equal(customer.replyTo, "studio@example.de");
+    const owner = messages.find((m) => m.to === "studio@example.de")!;
+    assert.match(owner.subject, /New booking from Kim Kunde/);
+    assert.equal(owner.replyTo, "kim@example.de");
+
+    messages.length = 0;
+    const manual = await createBooking(store, en, book(user, slot("10:00"), { source: "manual" }));
+    await deliverAppointment(store, manual.appointment.$id, { send: async (m) => void messages.push(m) });
+    assert.deepEqual(messages.map((m) => m.to), ["kim@example.de"]);
+    assert.equal(ownerEventFor("booking_cancelled_business", "business", "CANCELLED_BY_BUSINESS"), null);
+    assert.equal(ownerEventFor("booking_cancelled_customer", "customer", "CANCELLED_BY_CUSTOMER"), "cancelled");
+});
+
+test("one email address can hold at most three open online bookings", async () => {
+    const { user, store, settings } = await fixture();
+    await db.updateDocument(DB, T.SERVICES, `${user}-svc`, { cleanupMinutes: 0 });
+    for (const wall of ["09:00", "09:30", "10:00"]) await createBooking(store, settings, book(user, slot(wall)));
+    await assert.rejects(createBooking(store, settings, book(user, slot("10:30"))), /bereits 3 offene Termine/);
+    // Another customer, and the business itself, are not limited.
+    await createBooking(store, settings, book(user, slot("10:30"), { customerEmail: "other@example.de" }));
+    await createBooking(store, settings, book(user, slot("11:00"), { source: "manual" }));
 });

@@ -219,6 +219,27 @@ export interface CreateBookingInput {
     nowUtc?: string;
 }
 
+/**
+ * Staff for a requested start: among everyone free then, the person with the
+ * fewest appointments that day, so "any staff" bookings are spread evenly.
+ */
+export function pickSlot(
+    slots: Array<{ startUtc: string; staffId: string }>,
+    startUtc: string,
+    appointments: Array<{ staffId: string; startUtc: string }>,
+    timezone: string,
+): { startUtc: string; staffId: string } | null {
+    const candidates = slots.filter((s) => s.startUtc === startUtc);
+    if (candidates.length === 0) return null;
+    const day = dateInTz(startUtc, timezone);
+    const load = (staffId: string) =>
+        appointments.filter((a) => a.staffId === staffId && dateInTz(a.startUtc, timezone) === day).length;
+    return [...candidates].sort((a, b) => load(a.staffId) - load(b.staffId) || (a.staffId < b.staffId ? -1 : 1))[0];
+}
+
+/** Open future bookings one email address may hold at a business through the public page. */
+export const MAX_OPEN_PUBLIC_BOOKINGS = 3;
+
 /** Server-side booking creation with atomic overlap protection. */
 export async function createBooking(
     store: TermineStore,
@@ -297,52 +318,111 @@ export async function createBooking(
         );
         if (eligible.length === 0)
             throw new TermineError("Kein verfügbarer Mitarbeiter für diese Leistung.", 409);
+        if (input.source === "public") {
+            // Fake bookings with one address must not be able to fill a calendar.
+            const open = await tx.list<AppointmentRow>(T.APPOINTMENTS, [
+                Query.equal("customerEmail", email),
+                Query.greaterThan("startUtc", new Date(Date.parse(input.nowUtc ?? new Date().toISOString())).toISOString()),
+            ]);
+            const openPublic = open.filter(
+                (a) => a.source === "public" && (a.status === "PENDING" || a.status === "CONFIRMED"),
+            );
+            if (openPublic.length >= MAX_OPEN_PUBLIC_BOOKINGS)
+                throw new TermineError(
+                    `Mit dieser E-Mail-Adresse sind bereits ${MAX_OPEN_PUBLIC_BOOKINGS} offene Termine gebucht. Für weitere Termine bitte direkt Kontakt aufnehmen.`,
+                    429,
+                );
+        }
+        if (input.source === "public" && !settings.allowAnyStaff && !input.staffId && eligible.length > 1)
+            throw new TermineError("Bitte wählen Sie aus, bei wem Sie den Termin buchen möchten.");
         // Validate the requested slot against real availability.
         const day = dateInTz(input.startUtc, settings.timezone);
         const ei = await engineInput(tx, service.$id, day, 1);
-        const slots = computeAvailability(
-            {
-                service: {
-                    id: service.$id,
-                    name: service.name,
-                    durationMinutes: service.durationMinutes,
-                    priceCents: service.priceCents,
-                    currency: service.currency,
-                    prepMinutes: service.prepMinutes,
-                    cleanupMinutes: service.cleanupMinutes,
-                    active: service.active,
-                    publicVisible: service.publicVisible,
-                    staffIds: service.staffIds,
-                    sortOrder: service.sortOrder,
-                },
-                staff: ei.staffRows.map((s) => ({
-                    id: s.$id,
-                    name: s.name,
-                    active: s.active,
-                    bookable: s.bookable,
-                    serviceIds: s.serviceIds,
-                })),
+        const engineService = {
+            id: service.$id,
+            name: service.name,
+            durationMinutes: service.durationMinutes,
+            priceCents: service.priceCents,
+            currency: service.currency,
+            prepMinutes: service.prepMinutes,
+            cleanupMinutes: service.cleanupMinutes,
+            active: service.active,
+            publicVisible: service.publicVisible,
+            staffIds: service.staffIds,
+            sortOrder: service.sortOrder,
+        };
+        const engineStaff = ei.staffRows.map((s) => ({
+            id: s.$id,
+            name: s.name,
+            active: s.active,
+            bookable: s.bookable,
+            serviceIds: s.serviceIds,
+        }));
+        const engineBlocks = ei.blockRows.map((b) => ({
+            id: b.$id,
+            staffId: b.staffId ?? null,
+            startUtc: b.startUtc,
+            endUtc: b.endUtc,
+        }));
+        let staffId: string;
+        if (input.source === "manual") {
+            // The business may book outside the online rules (walk-ins, late
+            // evenings, odd times, far ahead); only real overlaps are refused.
+            const occupiedStart = addMinutesUtc(input.startUtc, -service.prepMinutes);
+            const occupiedEnd = addMinutesUtc(input.startUtc, service.durationMinutes + service.cleanupMinutes);
+            const free = eligible
+                .filter((s) => !s.serviceIds?.length || s.serviceIds.includes(service.$id))
+                .find(
+                    (s) =>
+                        !hasOverlap(ei.appointments, s.$id, occupiedStart, occupiedEnd) &&
+                        !engineBlocks.some(
+                            (b) =>
+                                (b.staffId === null || b.staffId === s.$id) &&
+                                intervalsOverlap(occupiedStart, occupiedEnd, b.startUtc, b.endUtc),
+                        ),
+                );
+            if (!free)
+                throw new TermineError(
+                    "Zu dieser Zeit ist bereits ein Termin oder eine Sperrzeit eingetragen.",
+                    409,
+                );
+            staffId = free.$id;
+        } else {
+            const engineInputData = {
+                service: engineService,
+                staff: engineStaff,
                 week: ei.week,
                 overrides: ei.overrides,
-                blocks: ei.blockRows.map((b) => ({
-                    id: b.$id,
-                    staffId: b.staffId ?? null,
-                    startUtc: b.startUtc,
-                    endUtc: b.endUtc,
-                })),
+                blocks: engineBlocks,
                 appointments: ei.appointments,
                 settings: {
                     timezone: settings.timezone,
                     slotIntervalMinutes: settings.slotIntervalMinutes,
-                    minNoticeMinutes: input.source === "manual" ? 0 : settings.minNoticeMinutes,
+                    minNoticeMinutes: settings.minNoticeMinutes,
                     maxHorizonDays: settings.maxHorizonDays,
                 },
-            },
-            { serviceId: service.$id, staffId: input.staffId, fromDate: day, days: 1, nowUtc: input.nowUtc },
-        );
-        const selectedSlot = slots.find((s) => s.startUtc === input.startUtc);
-        if (!selectedSlot) throw new TermineError("Dieser Zeitpunkt ist leider nicht mehr verfügbar.", 409);
-        const staffId = selectedSlot.staffId;
+            };
+            const query = { serviceId: service.$id, staffId: input.staffId, fromDate: day, days: 1, nowUtc: input.nowUtc };
+            const selectedSlot = pickSlot(
+                computeAvailability(engineInputData, { ...query, allStaff: true }),
+                input.startUtc,
+                ei.appointments,
+                settings.timezone,
+            );
+            if (!selectedSlot) {
+                // Tell "never offered" apart from "just taken".
+                const offered = computeAvailability({ ...engineInputData, appointments: [], blocks: [] }, query).some(
+                    (s) => s.startUtc === input.startUtc,
+                );
+                throw new TermineError(
+                    offered
+                        ? "Dieser Zeitpunkt ist leider nicht mehr verfügbar."
+                        : "Zu dieser Uhrzeit können keine Termine gebucht werden. Bitte einen angebotenen Zeitpunkt wählen.",
+                    409,
+                );
+            }
+            staffId = selectedSlot.staffId;
+        }
 
         const endUtc = addMinutesUtc(input.startUtc, service.durationMinutes + service.cleanupMinutes);
         await guardInterval(tx, staffId, addMinutesUtc(input.startUtc, -service.prepMinutes), endUtc);
@@ -469,7 +549,12 @@ export async function createBooking(
                             : "booking_confirm"
                         : "booking_request",
                 appointmentId,
-                payload: JSON.stringify({ appointmentId, manageToken, startUtc: input.startUtc }),
+                payload: JSON.stringify({
+                    appointmentId,
+                    manageToken,
+                    startUtc: input.startUtc,
+                    actor: input.source === "manual" ? "business" : "customer",
+                }),
                 status: "pending",
                 attempts: 0,
             },
@@ -651,7 +736,7 @@ export async function rescheduleBooking(
                 userId: store.userId,
                 kind: "booking_rescheduled",
                 appointmentId: appt.$id,
-                payload: JSON.stringify({ appointmentId: appt.$id, startUtc: input.newStartUtc }),
+                payload: JSON.stringify({ appointmentId: appt.$id, startUtc: input.newStartUtc, actor: input.actor }),
                 status: "pending",
                 attempts: 0,
             },
@@ -713,7 +798,7 @@ export async function cancelBooking(
                 userId: store.userId,
                 kind: actor === "customer" ? "booking_cancelled_customer" : "booking_cancelled_business",
                 appointmentId: appt.$id,
-                payload: JSON.stringify({ appointmentId: appt.$id }),
+                payload: JSON.stringify({ appointmentId: appt.$id, actor }),
                 status: "pending",
                 attempts: 0,
             },
@@ -790,7 +875,7 @@ export async function updateBooking(
                         userId: tx.userId,
                         appointmentId: id,
                         kind: "booking_confirm",
-                        payload: JSON.stringify({ appointmentId: id, startUtc: appt.startUtc }),
+                        payload: JSON.stringify({ appointmentId: id, startUtc: appt.startUtc, actor: "business" }),
                         status: "pending",
                         attempts: 0,
                     },
