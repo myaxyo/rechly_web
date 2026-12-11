@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { INVALID_VAT_RATE_MESSAGE, isValidVatRate } from "@/lib/vatDefaults";
 import { Query } from "node-appwrite";
 import {
     createSessionClient,
@@ -118,6 +119,9 @@ export async function PUT(
         const { databases } = await createAdminClient();
         const user = await account.get();
         const body = await request.json();
+        if (Array.isArray(body.items) && body.items.some((item: { tax_rate_percent?: unknown }) => !isValidVatRate(item?.tax_rate_percent))) {
+            return NextResponse.json({ error: INVALID_VAT_RATE_MESSAGE }, { status: 400 });
+        }
 
         const doc = await databases.getDocument(
             DATABASE_ID,

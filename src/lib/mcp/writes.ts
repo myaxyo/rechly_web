@@ -1,3 +1,4 @@
+import { isValidVatRate } from "@/lib/vatDefaults";
 import { ID, Permission, Query, Role, type Databases } from "node-appwrite";
 import { COLLECTIONS, DATABASE_ID } from "@/lib/appwrite-server";
 import { writeClientWithMetadata } from "@/lib/server/clientMetadata";
@@ -44,8 +45,8 @@ const amount = (value: number, field: string): number => {
 };
 
 const taxRate = (value: number, field = "tax_rate_percent"): number => {
-    if (!Number.isFinite(value) || value < 0 || value > 100) {
-        throw new McpWriteError(`${field} must be between 0 and 100.`);
+    if (!isValidVatRate(value)) {
+        throw new McpWriteError(`${field} must be between 0 and 100 with at most two decimals.`);
     }
     return value;
 };

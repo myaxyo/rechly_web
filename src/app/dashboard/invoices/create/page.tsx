@@ -26,7 +26,8 @@ import {
     getAllInvoiceTemplates,
     type InvoiceTemplate,
 } from "@/lib/invoiceTemplateService";
-import { defaultVatRate, VAT_RATE_OPTIONS } from "@/lib/vatDefaults";
+import { defaultVatRate } from "@/lib/vatDefaults";
+import { VatRateSelect } from "@/components/dashboard/VatRateSelect";
 
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
@@ -1237,14 +1238,7 @@ export default function InvoiceCreatePage() {
                                                         </div>
                                                         <div className="flex min-w-0 flex-col gap-1.5">
                                                             <Label htmlFor={fieldId("vat")} className="text-xs text-muted-foreground">{t("invoiceCreate.vat")}</Label>
-                                                            <Select value={String(record.tax_rate_percent)} onValueChange={(val) => updateLineItem(record.key, "tax_rate_percent", Number(val))}>
-                                                                <SelectTrigger id={fieldId("vat")} className="w-full"><SelectValue /></SelectTrigger>
-                                                                <SelectContent>
-                                                                    {VAT_RATE_OPTIONS.map((o) => (
-                                                                        <SelectItem key={String(o.value)} value={String(o.value)}>{o.label}</SelectItem>
-                                                                    ))}
-                                                                </SelectContent>
-                                                            </Select>
+                                                            <VatRateSelect id={fieldId("vat")} triggerClassName="w-full" value={record.tax_rate_percent} onChange={(rate) => updateLineItem(record.key, "tax_rate_percent", rate)} />
                                                         </div>
                                                         <div className="col-span-2 flex items-baseline justify-between gap-2 md:col-span-1 md:flex-col md:items-end md:justify-start md:gap-1.5">
                                                             <span className="text-xs text-muted-foreground">{priceMode === "gross" ? t("invoiceCreate.lineTotalGross") : t("invoiceCreate.lineTotal")}</span>
@@ -1719,14 +1713,7 @@ export default function InvoiceCreatePage() {
                         </div>
                         <div className="flex flex-col gap-1.5">
                             <Label>{t("products.vat")}</Label>
-                            <Select value={String(productValues.tax_rate_percent)} onValueChange={(v) => setProductValues((prev) => ({ ...prev, tax_rate_percent: Number(v) }))}>
-                                <SelectTrigger aria-label={t("products.vat")}><SelectValue /></SelectTrigger>
-                                <SelectContent>
-                                    {VAT_RATE_OPTIONS.map((o) => (
-                                        <SelectItem key={String(o.value)} value={String(o.value)}>{o.label}</SelectItem>
-                                    ))}
-                                </SelectContent>
-                            </Select>
+                            <VatRateSelect ariaLabel={t("products.vat")} value={productValues.tax_rate_percent} onChange={(rate) => setProductValues((prev) => ({ ...prev, tax_rate_percent: rate }))} />
                         </div>
                     </div>
                     <DialogFooter>

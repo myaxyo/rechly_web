@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { INVALID_VAT_RATE_MESSAGE, isValidVatRate } from "@/lib/vatDefaults";
 import {
     createSessionClient,
     createAdminClient,
@@ -96,6 +97,9 @@ export async function PUT(
         const existing = await databases.getDocument(DATABASE_ID, COLLECTIONS.PRODUCTS, id);
         if (existing.userId !== user.$id) return NextResponse.json({ error: "Not found" }, { status: 404 });
         const body = await request.json();
+        if (body.tax_rate_percent !== undefined && !isValidVatRate(body.tax_rate_percent)) {
+            return NextResponse.json({ error: INVALID_VAT_RATE_MESSAGE }, { status: 400 });
+        }
 
         // Update document
         const doc = await databases.updateDocument(

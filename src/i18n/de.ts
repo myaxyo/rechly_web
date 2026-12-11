@@ -995,6 +995,16 @@ export const de = {
         "offerDetail.backToOffers": "Zurück zu Angeboten",
         "offerDetail.offerInfo": "Angebotsdaten",
         "offerDetail.positions": "Positionen",
+
+        // Custom VAT rate
+        "vat.customOption": "Anderer Satz …",
+        "vat.customTitle": "Anderer Steuersatz",
+        "vat.customDescription": "Zum Beispiel 20 für die österreichische Umsatzsteuer. Erlaubt sind 0 bis 100 % mit bis zu zwei Nachkommastellen.",
+        "vat.customLabel": "Steuersatz",
+        "vat.customInvalid": "Bitte eine Zahl von 0 bis 100 mit höchstens zwei Nachkommastellen eingeben.",
+        "vat.customForeignHint": "Ausländische Umsatzsteuer: Wer Umsätze in einem anderen Land versteuert, muss sich dort oft registrieren (oder das OSS-Verfahren nutzen). Im Zweifel bitte die Steuerberatung fragen.",
+        "vat.customCancel": "Abbrechen",
+        "vat.customApply": "Übernehmen",
         "offerDetail.preview": "Vorschau",
         "offerDetail.downloadPdf": "PDF herunterladen",
         "offerDetail.sendEmail": "Per E-Mail senden",

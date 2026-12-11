@@ -1,3 +1,4 @@
+import { INVALID_VAT_RATE_MESSAGE, isValidVatRate } from "@/lib/vatDefaults";
 import { ID, Permission, Query, Role, type Databases } from "node-appwrite";
 import { COLLECTIONS, DATABASE_ID } from "@/lib/appwrite-server";
 import {
@@ -70,6 +71,9 @@ export async function resolveInvoiceSource(databases: Databases, userId: string,
         body.e_invoice as EInvoiceData | undefined,
     );
     if (!Array.isArray(body.items)) throw new InvoiceWriteError("Invalid items");
+    if ((body.items as InvoiceItemInput[]).some((item) => !isValidVatRate(item?.tax_rate_percent))) {
+        throw new InvoiceWriteError(INVALID_VAT_RATE_MESSAGE);
+    }
     const items = (body.items as InvoiceItemInput[]).map((item) => ({ ...item, gtin: parseGTIN(item.gtin) }));
     return { identifiers, companyDoc: companies.documents[0] ?? null, items };
 }
