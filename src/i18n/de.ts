@@ -260,6 +260,8 @@ export const de = {
         "dashboard.guestModeRegister": "Jetzt registrieren",
         "dashboard.guestModeSuffix": ", um deine Daten zu speichern.",
         "dashboard.feedbackCta": "Feedback? admin@rechly.de",
+        "dashboard.feedbackShort": "Feedback",
+        "dashboard.feedbackAria": "Feedback per E-Mail an admin@rechly.de",
         "dashboard.helpLink": "Hilfe & Anleitungen",
         "dashboard.starOnGithub": "Stern auf GitHub",
         "analytics.title": "Auswertungen",

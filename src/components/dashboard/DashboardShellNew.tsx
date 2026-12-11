@@ -7,7 +7,7 @@ import { usePathname, useRouter } from "next/navigation";
 import {
     ArrowLeftRight, Calculator, ChevronDown, CalendarDays, CalendarClock, CircleHelp, Clock, FileText, FolderKanban,
     Landmark, LayoutDashboard, LogOut, Menu, PanelLeftClose, PanelLeftOpen, Plus, Repeat,
-    Languages, Mail, Plug, Search, Settings, ShoppingBag, Star, Tags, Users, Wallet,
+    Languages, MessageSquare, Plug, Search, Settings, ShoppingBag, Star, Tags, Users, Wallet,
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -67,6 +67,8 @@ function SidebarScroll({ children }: { children: ReactNode }) {
         </div>
     );
 }
+
+const FEEDBACK_MAILTO = "mailto:admin@rechly.de?subject=Rechly%20Feedback";
 
 const pageTitles: Record<string, string> = {
     "/dashboard": "dashboard.home",
@@ -241,6 +243,12 @@ export default function DashboardShellNew({ children }: { children: ReactNode })
                 title={isCollapsed ? t("dashboard.settings") : undefined}>
                 <Settings />{!isCollapsed && <span>{t("dashboard.settings")}</span>}
             </button>
+            <a href={FEEDBACK_MAILTO}
+                className={cn("flex min-h-9 items-center gap-2.5 rounded-lg px-3 text-xs text-muted-foreground hover:bg-accent hover:text-foreground [&_svg]:size-4", isCollapsed && "justify-center px-0")}
+                title={isCollapsed ? t("dashboard.feedbackAria") : undefined}
+                aria-label={isCollapsed ? t("dashboard.feedbackAria") : undefined}>
+                <MessageSquare />{!isCollapsed && <span className="truncate">{t("dashboard.feedbackCta")}</span>}
+            </a>
         </div>
     );
 
@@ -282,12 +290,12 @@ export default function DashboardShellNew({ children }: { children: ReactNode })
                         aria-label={collapsed ? (de ? "Navigation ausklappen" : "Expand navigation") : (de ? "Navigation einklappen" : "Collapse navigation")}>
                         {collapsed ? <PanelLeftOpen /> : <PanelLeftClose />}
                     </Button>
-                    <h1 className="min-w-0 truncate text-base font-semibold sm:text-lg max-md:text-[17px]! max-md:leading-6!">{headerTitle}</h1>
-                    {isDesktopRuntime && <Badge variant="secondary" className="hidden sm:inline-flex">Offline · Local</Badge>}
+                    <h1 className="min-w-0 truncate font-semibold text-[17px]! leading-6! md:text-lg!">{headerTitle}</h1>
+                    {isDesktopRuntime && <Badge variant="secondary" className="hidden 2xl:inline-flex">Offline · Local</Badge>}
 
                     <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
                         <Button type="button" variant="outline" size="sm" onClick={() => setPaletteOpen(true)}
-                            className="hidden h-9 w-44 justify-start gap-2 text-muted-foreground md:inline-flex" aria-label={de ? "Suche öffnen (Strg+K)" : "Open search (Ctrl+K)"}>
+                            className="hidden h-9 w-36 justify-start gap-2 text-muted-foreground md:inline-flex 2xl:w-44" aria-label={de ? "Suche öffnen (Strg+K)" : "Open search (Ctrl+K)"}>
                             <Search className="size-4" />
                             <span className="flex-1 text-left">{de ? "Suchen …" : "Search …"}</span>
                             <kbd className="text-[11px]">⌘K</kbd>
@@ -297,11 +305,17 @@ export default function DashboardShellNew({ children }: { children: ReactNode })
                         </Button>
                         <AppearanceSelect />
                         <span className="hidden sm:block"><LanguageSelectNew /></span>
+                        <Button type="button" variant="outline" size="sm" className="h-9 gap-1.5 px-2.5" asChild>
+                            <a href={FEEDBACK_MAILTO} title={t("dashboard.feedbackAria")} aria-label={t("dashboard.feedbackAria")}>
+                                <MessageSquare />
+                                <span className="hidden sm:inline">{t("dashboard.feedbackShort")}</span>
+                            </a>
+                        </Button>
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                                 <Button type="button" variant="ghost" className="h-9 gap-2 px-1.5">
                                     <Avatar className="size-7"><AvatarFallback>{(user?.email ?? "?").slice(0, 1).toUpperCase()}</AvatarFallback></Avatar>
-                                    <span className="hidden max-w-44 truncate text-sm md:inline">{user?.email || t("settings.guest")}</span>
+                                    <span className="hidden max-w-44 truncate text-sm xl:inline">{user?.email || t("settings.guest")}</span>
                                 </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end" className="w-64">
@@ -314,9 +328,6 @@ export default function DashboardShellNew({ children }: { children: ReactNode })
                                 <DropdownMenuSeparator />
                                 <DropdownMenuItem asChild>
                                     <Link href="/hilfe" target="_blank" rel="noopener noreferrer"><CircleHelp />{t("dashboard.helpLink")}</Link>
-                                </DropdownMenuItem>
-                                <DropdownMenuItem asChild>
-                                    <a href="mailto:admin@rechly.de"><Mail />{t("dashboard.feedbackCta")}</a>
                                 </DropdownMenuItem>
                                 <DropdownMenuItem asChild>
                                     <a href={getRepoUrl()} target="_blank" rel="noopener noreferrer"><Star />{t("dashboard.starOnGithub")}</a>
