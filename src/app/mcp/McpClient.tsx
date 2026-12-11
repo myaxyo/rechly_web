@@ -29,7 +29,7 @@ import { mcpFaqsDe, mcpFaqsEn } from "@/lib/mcp-faq";
 import s from "./mcp.module.css";
 
 type Pair = [string, string];
-type ClientKey = "chatgpt" | "Muse" | "grok" | "gemini" | "token";
+type ClientKey = "chatgpt" | "claude" | "grok" | "gemini" | "token";
 
 const capabilities: Array<{
     icon: React.ElementType;
@@ -120,16 +120,16 @@ const connectGuides: Record<ClientKey, { label: string; title: Pair; intro: Pair
         ],
         note: ["Menünamen und der Entwicklermodus können je nach Tarif, Workspace-Richtlinie und ChatGPT-Version abweichen.", "Menu names and developer mode can vary by plan, workspace policy and ChatGPT version."],
     },
-    Muse: {
+    claude: {
         label: "Claude",
-        title: ["Claude verbinden", "Connect Muse"],
-        intro: ["Claude nimmt Remote-MCP-Server als benutzerdefinierte Connectoren auf. Die Anmeldung läuft über OAuth; ein Token ist nur eine Alternative für Clients mit Header-Feld.", "Muse accepts remote MCP servers as custom connectors. Sign-in uses OAuth; a token is only an alternative for clients with a header field."],
+        title: ["Claude verbinden", "Connect Claude"],
+        intro: ["Claude nimmt Remote-MCP-Server als benutzerdefinierte Connectoren auf. Die Anmeldung läuft über OAuth; ein Token ist nur eine Alternative für Clients mit Header-Feld.", "Claude accepts remote MCP servers as custom connectors. Sign-in uses OAuth; a token is only an alternative for clients with a header field."],
         steps: [
             ["Öffne Customize → Connectors.", "Open Customize → Connectors."],
             ["Wähle Add custom connector.", "Choose Add custom connector."],
             ["Trage „Rechly“ und die MCP-Adresse ein und speichere den Connector.", "Enter “Rechly” and the MCP address, then save the connector."],
             ["Wähle Connect, melde dich bei Rechly an und bestätige die Berechtigungen.", "Choose Connect, sign in to Rechly and confirm the permissions."],
-            ["Erwähne Rechly in deiner ersten Frage oder wähle den Connector aus, falls Muse ihn nicht automatisch nutzt.", "Mention Rechly in your first prompt or select the connector if Muse does not use it automatically."],
+            ["Erwähne Rechly in deiner ersten Frage oder wähle den Connector aus, falls Claude ihn nicht automatisch nutzt.", "Mention Rechly in your first prompt or select the connector if Claude does not use it automatically."],
         ],
         note: ["In Team- oder Enterprise-Arbeitsbereichen muss ein Eigentümer den Connector gegebenenfalls zuerst für die Organisation hinzufügen.", "In Team or Enterprise workspaces, an owner may first need to add the connector for the organization."],
     },
@@ -230,8 +230,8 @@ export default function McpClient() {
                         </h1>
                         <p className={s.lede}>
                             {tx(
-                                "Verbinde Rechly sicher mit ChatGPT, Muse, Grok, Gemini oder einem anderen MCP-Client. Frage offene Rechnungen ab, lege Kunden und Rechnungsentwürfe an, erfasse Ausgaben und hole dir die passende ZUGFeRD-PDF – ohne die KI in Rechly selbst konfigurieren zu müssen.",
-                                "Connect Rechly securely to ChatGPT, Muse, Grok, Gemini or another MCP client. Ask about open invoices, create clients and draft invoices, record expenses and fetch the matching ZUGFeRD PDF — without configuring AI inside Rechly itself.",
+                                "Verbinde Rechly sicher mit ChatGPT, Claude, Grok, Gemini oder einem anderen MCP-Client. Frage offene Rechnungen ab, lege Kunden und Rechnungsentwürfe an, erfasse Ausgaben und hole dir die passende ZUGFeRD-PDF – ohne die KI in Rechly selbst konfigurieren zu müssen.",
+                                "Connect Rechly securely to ChatGPT, Claude, Grok, Gemini or another MCP client. Ask about open invoices, create clients and draft invoices, record expenses and fetch the matching ZUGFeRD PDF — without configuring AI inside Rechly itself.",
                             )}
                         </p>
                         <div className={s.actions}>
@@ -281,7 +281,7 @@ export default function McpClient() {
                         <p>{tx("Ein Anschluss für die Assistenten, die du schon nutzt", "One connection for the assistants you already use")}</p>
                         {[
                             ["ChatGPT", ["Plugin oder eigener MCP-Server", "Plugin or custom MCP server"] as Pair],
-                            ["Muse", ["Custom Connector", "Custom connector"] as Pair],
+                            ["Claude", ["Custom Connector", "Custom connector"] as Pair],
                             ["Grok", ["Custom Connector", "Custom connector"] as Pair],
                             ["Gemini", ["Custom Connected App", "Custom Connected App"] as Pair],
                         ].map(([name, note]) => (
@@ -302,7 +302,7 @@ export default function McpClient() {
                         <aside className={s.principle}>
                             <ShieldCheck size={30} aria-hidden="true" />
                             <h3>{tx("Kein KI-Schlüssel in Rechly nötig", "No AI key needed in Rechly")}</h3>
-                            <p>{tx("Dein KI-Abo bleibt bei ChatGPT, Muse, Grok oder Gemini. Rechly stellt die geprüften Geschäftswerkzeuge bereit und kontrolliert jede Aktion auf dem Server. So musst du kein Modell, keinen API-Schlüssel und keine separaten KI-Kosten in Rechly verwalten.", "Your AI subscription stays with ChatGPT, Muse, Grok or Gemini. Rechly provides the checked business tools and controls every action on the server, so there is no model, API key or separate AI bill to manage in Rechly.")}</p>
+                            <p>{tx("Dein KI-Abo bleibt bei ChatGPT, Claude, Grok oder Gemini. Rechly stellt die geprüften Geschäftswerkzeuge bereit und kontrolliert jede Aktion auf dem Server. So musst du kein Modell, keinen API-Schlüssel und keine separaten KI-Kosten in Rechly verwalten.", "Your AI subscription stays with ChatGPT, Claude, Grok or Gemini. Rechly provides the checked business tools and controls every action on the server, so there is no model, API key or separate AI bill to manage in Rechly.")}</p>
                             <Link href="/hilfe/ki-assistenten-verbinden#sicherheit-datenschutz">{tx("Sicherheit im Detail", "Security in detail")} <ArrowRight size={16} aria-hidden="true" /></Link>
                         </aside>
                         <div className={s.capabilityRows}>

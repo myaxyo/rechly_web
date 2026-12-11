@@ -53,7 +53,7 @@ export default function McpAnnouncement() {
                 <div className="min-w-0 flex-1 basis-64">
                     <p id="mcp-announcement-title" className="flex flex-wrap items-center gap-2 text-sm font-semibold">
                         <Badge>{de ? "Neu" : "New"}</Badge>
-                        {de ? "Rechly aus ChatGPT, Muse, Grok & Gemini steuern" : "Control Rechly from ChatGPT, Muse, Grok & Gemini"}
+                        {de ? "Rechly aus ChatGPT, Claude, Grok & Gemini steuern" : "Control Rechly from ChatGPT, Claude, Grok & Gemini"}
                     </p>
                     <p className="mt-1 text-sm text-muted-foreground">
                         {de

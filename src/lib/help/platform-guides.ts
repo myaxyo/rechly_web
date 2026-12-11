@@ -542,7 +542,7 @@ export const PLATFORM_GUIDES: HelpGuide[] = [
                     headers: ["Weg", "Wo die KI arbeitet", "Typischer Nutzen"],
                     rows: [
                         ["KI in Rechly", "Mit deinem konfigurierten Cloud-Anbieter oder einem lokal erreichbaren Ollama; Rechly ruft Text- und Belegfunktionen auf.", "Positionen formulieren, Rechnungsnotizen und Zahlungsbedingungen entwerfen, Freitext in einen Entwurf umwandeln, Belegdaten vorschlagen."],
-                        ["MCP-Assistent", "In ChatGPT, Muse, Grok oder Gemini; Rechly stellt geprüfte Werkzeuge bereit.", "Im Chat recherchieren, Datensätze anlegen, Status bestätigen, Statistiken und PDFs abrufen."],
+                        ["MCP-Assistent", "In ChatGPT, Claude, Grok oder Gemini; Rechly stellt geprüfte Werkzeuge bereit.", "Im Chat recherchieren, Datensätze anlegen, Status bestätigen, Statistiken und PDFs abrufen."],
                     ],
                 },
                 paragraphs: [

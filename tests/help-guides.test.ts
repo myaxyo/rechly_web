@@ -90,7 +90,7 @@ test("dashboard makes the MCP feature discoverable without showing it when disab
     assert.match(shell, /key: AI_PAGE_PATH, icon: <Plug \/>, label: t\(mcpEnabled \? "aiPage\.title"/);
     const palette = readFileSync("src/components/dashboard/CommandPalette.tsx", "utf8");
     assert.match(palette, /key: "mcp-connections"/);
-    assert.match(palette, /ChatGPT, Muse, Grok, Gemini/);
+    assert.match(palette, /ChatGPT, Claude, Grok, Gemini/);
 });
 
 test("prompt library gives an exact starter prompt for every MCP tool", () => {

@@ -82,8 +82,8 @@ export default function HomeLanding() {
             icon: Sparkles,
             title: l("Im KI-Chat steuern", "Control it from AI chat"),
             text: l(
-                "ChatGPT, Muse, Grok oder Gemini per MCP verbinden: Daten abfragen, Entwürfe erstellen und PDFs holen. Alternativ KI in Rechly mit eigenem Anbieter oder Ollama nutzen.",
-                "Connect ChatGPT, Muse, Grok or Gemini via MCP: query data, create drafts and fetch PDFs. Or use AI in Rechly with your own provider or Ollama.",
+                "ChatGPT, Claude, Grok oder Gemini per MCP verbinden: Daten abfragen, Entwürfe erstellen und PDFs holen. Alternativ KI in Rechly mit eigenem Anbieter oder Ollama nutzen.",
+                "Connect ChatGPT, Claude, Grok or Gemini via MCP: query data, create drafts and fetch PDFs. Or use AI in Rechly with your own provider or Ollama.",
             ),
             badge: l("Neu", "New"),
             href: "/mcp",

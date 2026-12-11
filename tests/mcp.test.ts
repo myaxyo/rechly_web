@@ -409,7 +409,7 @@ describe("dashboard MCP management", () => {
         const component = readFileSync("src/components/mcp/AiConnectionsTab.tsx", "utf8");
         for (const required of [
             "expires_in_days", "/api/mcp/activity", "revokeAll", "Recent MCP actions", "Letzte MCP-Aktionen",
-            "ChatGPT", "Muse", "Grok", "Gemini", "get_invoice_pdf", "set_invoice_status",
+            "ChatGPT", "Claude", "Grok", "Gemini", "get_invoice_pdf", "set_invoice_status",
         ]) {
             assert.match(component, new RegExp(required.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
         }

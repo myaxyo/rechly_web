@@ -9,7 +9,7 @@ export const MCP_PROMPT_GUIDE: HelpGuide = {
     title: "MCP-Prompt-Bibliothek: Exakte Prompts für jede Rechly-Aktion",
     category: "KI & Integrationen",
     minutes: 16,
-    description: "Kopierfertige deutsche Prompts für alle 15 Rechly-MCP-Werkzeuge in ChatGPT, Muse, Grok und Gemini – plus sichere Mehrschritt-Abläufe und klare Grenzen.",
+    description: "Kopierfertige deutsche Prompts für alle 15 Rechly-MCP-Werkzeuge in ChatGPT, Claude, Grok und Gemini – plus sichere Mehrschritt-Abläufe und klare Grenzen.",
     sections: [
         {
             id: "so-nutzt-du-prompts",

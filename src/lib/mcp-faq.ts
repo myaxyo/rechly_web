@@ -41,7 +41,7 @@ export const mcpFaqsDe: McpFaqItem[] = [
 export const mcpFaqsEn: McpFaqItem[] = [
     {
         question: "What does the MCP connection in Rechly cost?",
-        answer: "The Rechly connection itself is part of the open-source software and requires no Rechly subscription. You need an account with at least one supported AI provider, whose own pricing or usage limits may apply depending on your ChatGPT, Muse, Grok or Gemini plan.",
+        answer: "The Rechly connection itself is part of the open-source software and requires no Rechly subscription. You need an account with at least one supported AI provider, whose own pricing or usage limits may apply depending on your ChatGPT, Claude, Grok or Gemini plan.",
     },
     {
         question: "Do I need to configure AI inside Rechly?",

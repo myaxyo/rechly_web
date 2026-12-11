@@ -87,7 +87,7 @@ export const HELP_GUIDES: HelpGuide[] = [
                 ["Abgleich","Kein automatischer Abgleich mit der eigenständigen Desktop-App.","Datenübernahme über unterstützte Exporte und Importvorschau."],
             ]}},
             {id:"versionsstand",title:"Nicht jede Änderung ist sofort in beiden Versionen",paragraphs:["Web und Desktop werden getrennt ausgeliefert. Beschriftungen und einzelne Funktionen können abweichen. Ein neuer Eintrag im Quellcode ist noch kein veröffentlichtes Desktop-Update.","Prüfe in der Desktop-App die installierte Version und die Hinweise zur verfügbaren Veröffentlichung. Sichere deine Daten vor einem Update. Wenn du die Web-App selbst betreibst, hängen Funktionen auch von den aktivierten Modulen und dem Stand deiner Installation ab."],links:[{label:"Desktop-Downloads",href:"/desktop"},{label:"Fehlende Funktionen und Updates",href:"/hilfe/fehlerbehebung#versionen"}]},
-            {id:"ki",title:"KI ist optional",paragraphs:["Die normale Rechnungserstellung benötigt keine KI. Falls du KI verwenden möchtest, kannst du je nach Version einen unterstützten Anbieter oder Ollama konfigurieren.","Zusätzlich kann die Web-Version per MCP mit ChatGPT, Muse, Grok, Gemini und anderen kompatiblen Assistenten verbunden werden. Dann kommt die Intelligenz aus deinem dortigen Konto, während Rechly geprüfte Werkzeuge, Berechtigungen und deine Datenhoheit bereitstellt. Die Desktop-App bleibt dafür nicht erforderlich und wird nicht aus der Cloud angesprochen.","Ein Cloud-KI-Anbieter erhält die für die Anfrage übermittelten Inhalte. Prüfe die Einstellungen, bevor du Kundendaten verwendest. Eine eigene API-Konfiguration kann Kosten beim Anbieter verursachen.","Ollama muss auf einem für die jeweilige Rechly-Installation erreichbaren Rechner laufen und ein passendes Modell bereitstellen. Die gehostete Website erreicht deinen eigenen Rechner nicht automatisch über localhost. In der Desktop-App laufen Rechly und ein lokal eingerichtetes Ollama auf demselben Gerät."],links:[{label:"Rechly mit KI-Assistenten verbinden",href:"/hilfe/ki-assistenten-verbinden"}]},
+            {id:"ki",title:"KI ist optional",paragraphs:["Die normale Rechnungserstellung benötigt keine KI. Falls du KI verwenden möchtest, kannst du je nach Version einen unterstützten Anbieter oder Ollama konfigurieren.","Zusätzlich kann die Web-Version per MCP mit ChatGPT, Claude, Grok, Gemini und anderen kompatiblen Assistenten verbunden werden. Dann kommt die Intelligenz aus deinem dortigen Konto, während Rechly geprüfte Werkzeuge, Berechtigungen und deine Datenhoheit bereitstellt. Die Desktop-App bleibt dafür nicht erforderlich und wird nicht aus der Cloud angesprochen.","Ein Cloud-KI-Anbieter erhält die für die Anfrage übermittelten Inhalte. Prüfe die Einstellungen, bevor du Kundendaten verwendest. Eine eigene API-Konfiguration kann Kosten beim Anbieter verursachen.","Ollama muss auf einem für die jeweilige Rechly-Installation erreichbaren Rechner laufen und ein passendes Modell bereitstellen. Die gehostete Website erreicht deinen eigenen Rechner nicht automatisch über localhost. In der Desktop-App laufen Rechly und ein lokal eingerichtetes Ollama auf demselben Gerät."],links:[{label:"Rechly mit KI-Assistenten verbinden",href:"/hilfe/ki-assistenten-verbinden"}]},
             {id:"offline-hilfe",title:"Diese Anleitung offline lesen",paragraphs:["Öffne das gesamte Handbuch und wähle Drucken / als PDF speichern. Speichere die PDF auf deinem Rechner. Die Anleitung bleibt dann ohne Internet lesbar; Links zur Website benötigen weiterhin eine Verbindung."],links:[{label:"Gesamtes Handbuch öffnen",href:"/hilfe/handbuch"}]},
         ],related:["datensicherung-und-umzug","erste-schritte"],
     },
@@ -221,11 +221,11 @@ export const HELP_GUIDES: HelpGuide[] = [
                 id: "claude",
                 title: "5. Mit Claude verbinden",
                 steps: [
-                    "Öffne Muse und gehe zu Customize → Connectors.",
+                    "Öffne Claude und gehe zu Customize → Connectors.",
                     "Wähle Add custom connector beziehungsweise die Schaltfläche zum Hinzufügen eines eigenen Connectors.",
                     "Trage „Rechly“ als Namen und https://rechly.de/api/mcp als Remote-MCP-URL ein. Bei einer eigenen Installation verwendest du deren öffentliche MCP-Adresse aus den Rechly-Einstellungen.",
                     "Speichere den Connector und wähle Connect. Melde dich auf der Rechly-Seite an und bestätige die angezeigten Berechtigungen mit Erlauben.",
-                    "Stelle in einem neuen Chat eine Testfrage wie „Welche Rechnungen sind in Rechly noch offen?“ Wenn Muse die Werkzeuge nicht automatisch wählt, erwähne Rechly ausdrücklich oder wähle den Connector im Chat aus, sofern deine Claude-Oberfläche dies anbietet.",
+                    "Stelle in einem neuen Chat eine Testfrage wie „Welche Rechnungen sind in Rechly noch offen?“ Wenn Claude die Werkzeuge nicht automatisch wählt, erwähne Rechly ausdrücklich oder wähle den Connector im Chat aus, sofern deine Claude-Oberfläche dies anbietet.",
                 ],
                 paragraphs: [
                     "Manche Claude-Tarife begrenzen die Zahl benutzerdefinierter Connectoren. In Team- oder Enterprise-Arbeitsbereichen muss ein Eigentümer einen Connector gegebenenfalls zuerst für die Organisation hinzufügen; einzelne Mitglieder verbinden danach ihr eigenes Rechly-Konto.",
@@ -256,7 +256,7 @@ export const HELP_GUIDES: HelpGuide[] = [
                 id: "zugriffsarten",
                 title: "7. OAuth oder persönliches Token: Zugriffsarten verstehen",
                 paragraphs: [
-                    "OAuth ist der empfohlene Zugang für ChatGPT, Muse, Grok und Gemini. Du meldest dich auf Rechly an, entscheidest auf dem Zustimmungsbildschirm über die Rechte und kannst die einzelne App später widerrufen. Kurzlebige Zugriffstoken werden technisch automatisch erneuert, solange die Verbindung besteht; darum musst du dich nicht selbst kümmern.",
+                    "OAuth ist der empfohlene Zugang für ChatGPT, Claude, Grok und Gemini. Du meldest dich auf Rechly an, entscheidest auf dem Zustimmungsbildschirm über die Rechte und kannst die einzelne App später widerrufen. Kurzlebige Zugriffstoken werden technisch automatisch erneuert, solange die Verbindung besteht; darum musst du dich nicht selbst kümmern.",
                     "Ein persönliches Zugriffs-Token ist eine Alternative für Clients, die einen Authorization-Header anbieten, sowie für eigene Automatisierungen und Tests. Es wirkt wie ein Passwort für die MCP-Schnittstelle: Wer es besitzt, kann im Rahmen seiner Rechte auf dein Konto zugreifen. Token werden aus Sicherheitsgründen nur einmal vollständig angezeigt und in Rechly ausschließlich als Hash gespeichert.",
                 ],
                 table: {
@@ -266,7 +266,7 @@ export const HELP_GUIDES: HelpGuide[] = [
                         ["Gültigkeit", "Zugriffstoken kurzlebig; Erneuerung läuft automatisch im Hintergrund.", "Bleibt gültig, bis du es widerrufst. Deshalb regelmäßig prüfen und nicht mehr genutzte Token entfernen."],
                         ["Berechtigungen", "Auf dem Zustimmungsbildschirm erkennbar: Lesen oder Lesen und Schreiben.", "Beim Erstellen wählbar: Nur lesen oder Lesen und Schreiben."],
                         ["Widerruf", "Einzeln je App in Rechly und zusätzlich beim KI-Anbieter möglich.", "Einzeln in Rechly; das Token muss außerdem aus dem Client entfernt werden."],
-                        ["Empfehlung", "Standard für ChatGPT, Muse, Grok und Gemini.", "Nur verwenden, wenn der Client keine OAuth-Anmeldung anbietet oder für eng begrenzte eigene Automatisierung."],
+                        ["Empfehlung", "Standard für ChatGPT, Claude, Grok und Gemini.", "Nur verwenden, wenn der Client keine OAuth-Anmeldung anbietet oder für eng begrenzte eigene Automatisierung."],
                     ],
                 },
                 steps: [
@@ -390,7 +390,7 @@ export const HELP_GUIDES: HelpGuide[] = [
                     "Öffne KI & MCP. Dort siehst du die MCP-Adresse deiner Installation, verbundene KI-Apps und deine persönlichen Zugriffs-Token.",
                     "Prüfe regelmäßig, ob alle Einträge noch benötigt werden. Notiere dir bei Token anhand der Bezeichnung, für welchen Client und welches Gerät sie gedacht sind.",
                     "Wähle bei einer nicht mehr benötigten App oder einem Token „Widerrufen“. Bestehende Zugriffstoken dieser Verbindung werden ungültig; bei einer OAuth-Verbindung endet auch die automatische Erneuerung.",
-                    "Trenne die Verbindung anschließend zusätzlich in ChatGPT, Muse, Grok oder Gemini. Das Entfernen nur beim Anbieter ersetzt den Widerruf in Rechly nicht zuverlässig, und der Widerruf in Rechly entfernt nicht unbedingt den gespeicherten Connector-Eintrag beim Anbieter.",
+                    "Trenne die Verbindung anschließend zusätzlich in ChatGPT, Claude, Grok oder Gemini. Das Entfernen nur beim Anbieter ersetzt den Widerruf in Rechly nicht zuverlässig, und der Widerruf in Rechly entfernt nicht unbedingt den gespeicherten Connector-Eintrag beim Anbieter.",
                     "Bei Geräteverlust, Mitarbeiterwechsel oder Verdacht auf Missbrauch: Widerrufe zuerst alle betroffenen Verbindungen, ändere danach dein Rechly-Passwort und prüfe neu erstellte Entwürfe, Statusänderungen und Ausgaben im fraglichen Zeitraum.",
                 ],
                 paragraphs: [

@@ -51,7 +51,7 @@ interface ActivityItem {
 }
 
 type Pair = [string, string];
-type SetupKey = "chatgpt" | "Muse" | "grok" | "gemini" | "token";
+type SetupKey = "chatgpt" | "claude" | "grok" | "gemini" | "token";
 
 const SETUP_GUIDES: Record<SetupKey, { label: string; title: Pair; intro: Pair; steps: Pair[]; note: Pair }> = {
     chatgpt: {
@@ -67,10 +67,10 @@ const SETUP_GUIDES: Record<SetupKey, { label: string; title: Pair; intro: Pair; 
         ],
         note: ["Menünamen und der Entwicklermodus können je nach Tarif und Workspace-Richtlinie abweichen.", "Menu names and developer mode can vary by plan and workspace policy."],
     },
-    Muse: {
-        label: "Muse",
-        title: ["Claude verbinden", "Connect Muse"],
-        intro: ["Muse nimmt den Server als benutzerdefinierten Connector auf. ÖAuth ist der empfohlene Weg; ein Token ist nur nötig, wenn deine Oberfläche Header verlangt.", "Muse accepts the server as a custom connector. OAuth is recommended; a token is only needed if your interface requires headers."],
+    claude: {
+        label: "Claude",
+        title: ["Claude verbinden", "Connect Claude"],
+        intro: ["Claude nimmt den Server als benutzerdefinierten Connector auf. OAuth ist der empfohlene Weg; ein Token ist nur nötig, wenn deine Oberfläche Header verlangt.", "Claude accepts the server as a custom connector. OAuth is recommended; a token is only needed if your interface requires headers."],
         steps: [
             ["Customize → Connectors öffnen.", "Open Customize → Connectors."],
             ["Add custom connector wählen.", "Choose Add custom connector."],
@@ -344,8 +344,8 @@ export default function AiConnectionsTab() {
                         </div>
                         <CardDescription className="mt-1 max-w-3xl">
                             {tx(
-                                "Steuere Rechly aus ChatGPT, Muse, Grok, Gemini oder einem anderen MCP-Client. Die KI nutzt nur freigegebene Werkzeuge; Rechly prüft Berechtigung und Geschäftsregeln bei jedem Aufruf.",
-                                "Control Rechly from ChatGPT, Muse, Grok, Gemini or another MCP client. AI uses only approved tools; Rechly checks permissions and business rules on every call.",
+                                "Steuere Rechly aus ChatGPT, Claude, Grok, Gemini oder einem anderen MCP-Client. Die KI nutzt nur freigegebene Werkzeuge; Rechly prüft Berechtigung und Geschäftsregeln bei jedem Aufruf.",
+                                "Control Rechly from ChatGPT, Claude, Grok, Gemini or another MCP client. AI uses only approved tools; Rechly checks permissions and business rules on every call.",
                             )}
                         </CardDescription>
                     </div>

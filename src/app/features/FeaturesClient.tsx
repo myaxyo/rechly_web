@@ -66,7 +66,7 @@ export default function FeaturesClient() {
             desc: ["Der Grund, warum Rechly Open Source ist.", "The reason Rechly is open source."],
             items: [
                 { icon: Monitor, title: ["Web, Desktop & selbst gehostet", "Web, desktop & self-hosted"], text: ["Im Browser starten, offline am Desktop arbeiten (Windows & Mac) oder die Web-App selbst betreiben.", "Start in the browser, work offline on desktop (Windows & Mac) or run the web app yourself."] },
-                { icon: Sparkles, title: ["KI per MCP oder eigener Schlüssel", "AI via MCP or your own key"], text: ["ChatGPT, Muse, Grok oder Gemini verbinden und Rechly per Chat steuern – oder Rechnungsdaten in Rechly mit eigenem Anbieter beziehungsweise lokal über Ollama vorbereiten. Kein KI-Zwang.", "Connect ChatGPT, Muse, Grok or Gemini via MCP and control Rechly by chat — or prepare invoice data in Rechly with your own provider or locally via Ollama. No forced AI."] },
+                { icon: Sparkles, title: ["KI per MCP oder eigener Schlüssel", "AI via MCP or your own key"], text: ["ChatGPT, Claude, Grok oder Gemini verbinden und Rechly per Chat steuern – oder Rechnungsdaten in Rechly mit eigenem Anbieter beziehungsweise lokal über Ollama vorbereiten. Kein KI-Zwang.", "Connect ChatGPT, Claude, Grok or Gemini via MCP and control Rechly by chat — or prepare invoice data in Rechly with your own provider or locally via Ollama. No forced AI."] },
                 { icon: Import, title: ["Wechsel ohne Datenverlust", "Switch without losing data"], text: ["Kunden, Produkte und Belege aus unterstützten Formaten übernehmen und vor dem Speichern prüfen.", "Bring clients, products and documents from supported formats and review before saving."] },
             ],
         },
