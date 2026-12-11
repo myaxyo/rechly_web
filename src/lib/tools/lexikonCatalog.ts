@@ -43,7 +43,7 @@ export const LEXIKON_CATALOG: LexikonEntry[] = [
         category: "Rechnungsrecht",
         legalReference: "§ 14 Abs. 4 UStG",
         shortDefinition:
-            "Nach § 14 Abs. 4 des Umsatzsteuergesetzes (UStG) muss jede reguläre Rechnung über 250 Euro Brutto zehn zwingende Pflichtangaben enthalten, damit der Rechnungsempfänger zum Vorsteuerabzug berechtigt ist und das Finanzamt den Beleg bei einer Betriebsprüfung anerkennt.",
+            "Nach § 14 Abs. 4 des Umsatzsteuergesetzes (UStG) muss jede reguläre Rechnung über 250 Euro Brutto bis zu zehn Pflichtangaben enthalten (Nr. 9 und 10 nur in Sonderfällen), damit der Rechnungsempfänger zum Vorsteuerabzug berechtigt ist und das Finanzamt den Beleg bei einer Betriebsprüfung anerkennt.",
         keyTakeaways: [
             "Fehlt auch nur eine Pflichtangabe nach § 14 Abs. 4 UStG, kann das Finanzamt dem Kunden den Vorsteuerabzug nach § 15 UStG versagen.",
             "Für Rechnungen bis 250,00 € Brutto gelten die vereinfachten Regeln für Kleinbetragsrechnungen (§ 33 UStDV).",
@@ -56,16 +56,16 @@ export const LEXIKON_CATALOG: LexikonEntry[] = [
                     "Sobald der Gesamtbetrag einer Rechnung 250,00 Euro (Brutto) übersteigt, prüft das Finanzamt streng nach dem Katalog des § 14 Abs. 4 Satz 1 Nr. 1 bis 10 UStG:",
                 ],
                 bullets: [
-                    "1. Vollständiger Name und vollständige Anschrift des leistenden Unternehmers (Rechnungsaussteller).",
-                    "2. Vollständiger Name und vollständige Anschrift des Leistungsempfängers (Kunde).",
-                    "3. Steuernummer oder Umsatzsteuer-Identifikationsnummer (USt-IdNr.) des Ausstellers.",
-                    "4. Ausstellungsdatum der Rechnung (Rechnungsdatum).",
-                    "5. Eine einmalig vergebene, fortlaufende Rechnungsnummer (Rechnungsnummernkreis).",
-                    "6. Menge und Art (handelsübliche Bezeichnung) der gelieferten Gegenstände oder Umfang und Art der sonstigen Leistung.",
-                    "7. Zeitpunkt der Lieferung oder sonstigen Leistung (Leistungszeitraum / Lieferdatum).",
-                    "8. Nach Steuersätzen und einzelnen Steuerbefreiungen aufgeschlüsseltes Netto-Entgelt sowie im Voraus vereinbarte Minderungen (Rabatte/Skonto).",
-                    "9. Anzuwendender Steuersatz (19 % oder 7 %) sowie der auf das Entgelt entfallende Steuerbetrag oder im Fall einer Steuerbefreiung ein entsprechender Hinweis (z. B. § 19 UStG oder § 13b UStG).",
-                    "10. Hinweis auf die Aufbewahrungspflicht des Leistungsempfängers bei Grundstücksleistungen an Privatpersonen (§ 14b Abs. 1 Satz 5 UStG).",
+                    "1. Vollständiger Name und vollständige Anschrift des leistenden Unternehmers (Rechnungsaussteller) und des Leistungsempfängers (Kunde).",
+                    "2. Steuernummer oder Umsatzsteuer-Identifikationsnummer (USt-IdNr.) des Ausstellers.",
+                    "3. Ausstellungsdatum der Rechnung (Rechnungsdatum).",
+                    "4. Eine einmalig vergebene, fortlaufende Rechnungsnummer (Rechnungsnummernkreis).",
+                    "5. Menge und Art (handelsübliche Bezeichnung) der gelieferten Gegenstände oder Umfang und Art der sonstigen Leistung.",
+                    "6. Zeitpunkt der Lieferung oder sonstigen Leistung (Leistungszeitraum / Lieferdatum).",
+                    "7. Nach Steuersätzen und einzelnen Steuerbefreiungen aufgeschlüsseltes Netto-Entgelt sowie im Voraus vereinbarte Minderungen (Rabatte/Skonto).",
+                    "8. Anzuwendender Steuersatz (19 % oder 7 %) sowie der auf das Entgelt entfallende Steuerbetrag oder im Fall einer Steuerbefreiung ein Hinweis darauf (z. B. § 19 UStG). Bei Reverse Charge steht stattdessen „Steuerschuldnerschaft des Leistungsempfängers“ (§ 14a Abs. 5 UStG).",
+                    "9. Nur in Sonderfällen: Hinweis auf die Aufbewahrungspflicht des Leistungsempfängers bei Grundstücksleistungen an Privatpersonen (§ 14b Abs. 1 Satz 5 UStG).",
+                    "10. Nur in Sonderfällen: die Angabe „Gutschrift“, wenn der Leistungsempfänger selbst abrechnet (§ 14 Abs. 2 Satz 5 UStG).",
                 ],
             },
             {
@@ -83,7 +83,7 @@ export const LEXIKON_CATALOG: LexikonEntry[] = [
             },
             {
                 question: "Genügt der Hinweis 'Leistungsdatum entspricht Rechnungsdatum'?",
-                answer: "Ja, nach § 31 Abs. 4 UStDV ist dieser Satz ausdrücklich zulässig, sofern die Leistung tatsächlich am Tag der Rechnungsausstellung erbracht oder abgeschlossen wurde.",
+                answer: "Ja, nach Abschn. 14.5 Abs. 16 UStAE ist dieser Satz ausdrücklich zulässig, sofern die Leistung tatsächlich am Tag der Rechnungsausstellung erbracht oder abgeschlossen wurde.",
             },
         ],
         keywords: ["Pflichtangaben Rechnung", "§ 14 UStG Checkliste", "Rechnung Pflichtangaben aktuell"],
@@ -225,13 +225,14 @@ export const LEXIKON_CATALOG: LexikonEntry[] = [
             "Neue Vorjahresgrenze: Maximal 25.000 € Netto-Gesamtumsatz im vorangegangenen Kalenderjahr (früher 22.000 € Brutto).",
             "Neue harte Obergrenze im laufenden Jahr: Maximal 100.000 € Umsatz im laufenden Kalenderjahr. Wird die 100.000-€-Grenze unterjährig überschritten, endet der Kleinunternehmerstatus sofort ab dem Umsatz, der die Grenze überschreitet!",
             "Keine Prognose mehr nötig: Die frühere 50.000-€-Prognosegrenze zu Jahresbeginn wurde durch die harte 100.000-€-Grenze ersetzt.",
+            "Gründungsjahr: Wer im laufenden Jahr neu startet, ist nur bis 25.000 € Umsatz Kleinunternehmer – die 100.000-€-Grenze gilt im Gründungsjahr nicht. Schon der Umsatz, mit dem die 25.000 € überschritten werden, unterliegt der Regelbesteuerung.",
         ],
         sections: [
             {
-                heading: "Was hat sich durch das Jahressteuergesetz 2024 ab 2025/2026 geändert?",
+                heading: "Was hat sich durch das Jahressteuergesetz 2024 ab 1. Januar 2025 geändert?",
                 paragraphs: [
                     "Mit der Umsetzung der EU-Kleinunternehmerrichtlinie wurde § 19 UStG grundlegend modernisiert: Umsätze von Kleinunternehmern sind nun gesetzlich eine echte Umsatzsteuerbefreiung. Die maßgeblichen Grenzen orientieren sich an Nettoumsätzen (25.000 € im Vorjahr / 100.000 € im laufenden Jahr).",
-                    "Auf jeder Kleinunternehmer-Rechnung muss zwingend ein Hinweis auf die Steuerbefreiung stehen, zum Beispiel: 'Gemäß § 19 UStG wird keine Umsatzsteuer berechnet.'",
+                    "Auf jeder Kleinunternehmer-Rechnung muss zwingend ein Hinweis auf die Steuerbefreiung stehen, zum Beispiel: 'Für diesen Umsatz gilt die Steuerbefreiung für Kleinunternehmer gemäß § 19 UStG.'",
                 ],
             },
         ],
@@ -334,15 +335,15 @@ export const LEXIKON_CATALOG: LexikonEntry[] = [
         title: "Fortlaufende Rechnungsnummer (§ 14 UStG) – Regeln, Formate & Nummernkreise",
         metaTitle: "Fortlaufende Rechnungsnummer (§ 14 UStG): Regeln & Beispiele",
         metaDescription:
-            "Muss eine Rechnungsnummer mit 1 beginnen und sind Lücken erlaubt? Alle Regeln zu fortlaufenden Rechnungsnummern nach § 14 UStG und § 31 Abs. 2 UStDV.",
+            "Muss eine Rechnungsnummer mit 1 beginnen und sind Lücken erlaubt? Alle Regeln zu fortlaufenden Rechnungsnummern nach § 14 UStG und Abschn. 14.5 UStAE.",
         category: "Rechnungsrecht",
-        legalReference: "§ 14 Abs. 4 Nr. 4 UStG & § 31 Abs. 2 UStDV",
+        legalReference: "§ 14 Abs. 4 Satz 1 Nr. 4 UStG & Abschn. 14.5 UStAE",
         shortDefinition:
             "Nach § 14 Abs. 4 Satz 1 Nr. 4 UStG muss jede Rechnung eine fortlaufende Nummer mit einer oder mehreren Zahlenreihen enthalten, die zur Identifizierung der Rechnung vom Rechnungsaussteller einmalig vergeben wird.",
         keyTakeaways: [
             "Einmaligkeit ist das oberste Gebot: Jede Rechnungsnummer darf im Unternehmen nur ein einziges Mal existieren.",
             "Keine Pflicht zu 1, 2, 3: Sie müssen der Konkurrenz nicht verraten, wie viele Rechnungen Sie schreiben. Kombinationen aus Jahr, Monat oder Kundennummer (z. B. RE-2026-1042) sind ausdrücklich erlaubt.",
-            "Mehrere Nummernkreise sind zulässig (§ 31 Abs. 2 UStDV): Sie dürfen eigene Nummernkreise pro Kunde, Projekt oder Filiale anlegen.",
+            "Mehrere Nummernkreise sind zulässig (Abschn. 14.5 Abs. 11 UStAE): Sie dürfen eigene Nummernkreise pro Kunde, Projekt oder Filiale anlegen.",
         ],
         sections: [
             {
@@ -433,7 +434,7 @@ export const LEXIKON_CATALOG: LexikonEntry[] = [
                     "In Deutschland begegnet Ihnen das Reverse-Charge-Verfahren vor allem in drei Konstellationen:",
                 ],
                 bullets: [
-                    "1. Grenzüberschreitende B2B-Dienstleistungen innerhalb der EU (§ 13b Abs. 1 / Abs. 2 Nr. 1 UStG): Sie beauftragen z. B. SaaS-Anbieter, Werbeplattformen oder Freelancer aus dem EU-Ausland oder erbringen selbst Leistungen an EU-Unternehmen.",
+                    "1. Grenzüberschreitende B2B-Dienstleistungen innerhalb der EU (§ 13b Abs. 1 / Abs. 2 Nr. 1 UStG): Sie beauftragen z. B. SaaS-Anbieter, Werbeplattformen oder Freelancer aus dem EU-Ausland. Erbringen Sie selbst Leistungen an EU-Unternehmen, schuldet der Kunde die Steuer in seinem Land; Sie vermerken auf der Rechnung „Steuerschuldnerschaft des Leistungsempfängers“ (§ 14a Abs. 1 UStG).",
                     "2. Bauleistungen an andere Bauleistende im Inland (§ 13b Abs. 2 Nr. 4 UStG): Subunternehmer am Bau rechnen gegenüber Generalunternehmern mit gültiger USt 1 TG-Bescheinigung netto ab.",
                     "3. Gebäudereinigungsleistungen (§ 13b Abs. 2 Nr. 8 UStG): Wenn der Auftraggeber selbst nachhaltig Gebäudereinigungsleistungen erbringt.",
                 ],
@@ -461,9 +462,10 @@ export const LEXIKON_CATALOG: LexikonEntry[] = [
         category: "Steuerrecht & UStG",
         legalReference: "§ 16 UStG & § 20 UStG",
         shortDefinition:
-            "Bei der Soll-Versteuerung (Versteuerung nach vereinbarten Entgelten, § 16 UStG) wird die Umsatzsteuer bereits mit Ausführung der Leistung und Rechnungsstellung ans Finanzamt fällig – noch bevor der Kunde gezahlt hat. Bei der Ist-Versteuerung (Versteuerung nach vereinnahmten Entgelten, § 20 UStG) müssen Sie die Umsatzsteuer erst dann abführen, wenn das Geld tatsächlich auf Ihrem Bankkonto eingegangen ist.",
+            "Bei der Soll-Versteuerung (Versteuerung nach vereinbarten Entgelten, § 16 UStG) entsteht die Umsatzsteuer mit Ablauf des Voranmeldungszeitraums, in dem die Leistung ausgeführt wurde – unabhängig von Rechnungsstellung und Zahlung, also oft bevor der Kunde gezahlt hat. Bei der Ist-Versteuerung (Versteuerung nach vereinnahmten Entgelten, § 20 UStG) müssen Sie die Umsatzsteuer erst dann abführen, wenn das Geld tatsächlich auf Ihrem Bankkonto eingegangen ist.",
         keyTakeaways: [
             "Liquiditätsvorteil: Die Ist-Versteuerung schützt Sie davor, Umsatzsteuer für säumige Kunden aus eigener Tasche vorstrecken zu müssen.",
+            "Ab 1.1.2028 (JStG 2024): Ist-Versteuerer müssen auf Rechnungen „Versteuerung nach vereinnahmten Entgelten“ angeben; ihre Kunden dürfen die Vorsteuer erst nach Zahlung abziehen.",
             "Wer darf die Ist-Versteuerung nach § 20 UStG nutzen? Alle Freiberufler (§ 18 EStG unabhängig vom Umsatz!) sowie Gewerbetreibende mit einem Vorjahresumsatz von bis zu 800.000 Euro (erhöht durch das Wachstumschancengesetz).",
         ],
         sections: [
@@ -494,9 +496,9 @@ export const LEXIKON_CATALOG: LexikonEntry[] = [
         metaDescription:
             "Unterschied zwischen Gutschrift und Stornorechnung (Rechnungskorrektur): Wann falscher Steuerausweis nach § 14c UStG droht und wie Sie Rechnungen korrigieren.",
         category: "Rechnungsrecht",
-        legalReference: "§ 14 Abs. 2 S. 2 UStG & § 14c UStG",
+        legalReference: "§ 14 Abs. 2 Satz 5 UStG & § 14c UStG",
         shortDefinition:
-            "Im deutschen Umsatzsteuerrecht bezeichnet eine 'Gutschrift' (§ 14 Abs. 2 Satz 2 UStG) ausschließlich eine Rechnung im umgekehrten Verfahren, bei der der Leistungsempfänger für den Lieferanten abrechnet (z. B. Provisionsgutschrift). Die Korrektur oder Aufhebung einer bereits gestellten Rechnung heißt dagegen zwingend 'Stornorechnung' oder 'Rechnungskorrektur'.",
+            "Im deutschen Umsatzsteuerrecht bezeichnet eine 'Gutschrift' (§ 14 Abs. 2 Satz 5 UStG) ausschließlich eine Rechnung im umgekehrten Verfahren, bei der der Leistungsempfänger für den Lieferanten abrechnet (z. B. Provisionsgutschrift). Die Korrektur oder Aufhebung einer bereits gestellten Rechnung heißt dagegen zwingend 'Stornorechnung' oder 'Rechnungskorrektur'.",
         keyTakeaways: [
             "Echte Gutschrift (Abrechnungsgutschrift): Positiver Betrag – der Kunde stellt dem Dienstleister den Beleg über dessen Honorar/Provision aus.",
             "Stornorechnung (Rechnungskorrektur): Negativer Betrag – der Rechnungsaussteller hebt eine eigene fehlerhafte Ausgangsrechnung ganz oder teilweise auf.",
@@ -546,13 +548,13 @@ export const LEXIKON_CATALOG: LexikonEntry[] = [
             {
                 heading: "Kopiervorlagen: So geben Sie Leistungszeitraum & Lieferdatum richtig an",
                 paragraphs: [
-                    "Je nach Art Ihrer Leistung wählen Sie eine dieser gängigen Formulierungen nach § 14 Abs. 4 Nr. 6 UStG i.V.m. § 31 Abs. 4 UStDV:",
+                    "Je nach Art Ihrer Leistung wählen Sie eine dieser gängigen Formulierungen nach § 14 Abs. 4 Satz 1 Nr. 6 UStG i.V.m. § 31 Abs. 4 UStDV und Abschn. 14.5 UStAE:",
                 ],
                 bullets: [
                     "Taggenaue Lieferung / Abnahme: „Lieferdatum / Leistungsdatum: 24.10.2026“",
-                    "Identisch mit Rechnungsdatum (§ 31 Abs. 4 UStDV): „Das Leistungsdatum entspricht dem Rechnungsdatum.“",
+                    "Identisch mit Rechnungsdatum (Abschn. 14.5 Abs. 16 UStAE): „Das Leistungsdatum entspricht dem Rechnungsdatum.“",
                     "Laufende Beratung / Monatsabrechnung: „Leistungszeitraum: 01.10.2026 – 31.10.2026“ oder „Leistungsmonat: Oktober 2026“",
-                    "Verweis auf Lieferschein (§ 31 Abs. 3 UStDV): „Lieferdatum laut Lieferschein Nr. LS-2026-089 vom 22.10.2026“",
+                    "Verweis auf Lieferschein (§ 31 Abs. 1 UStDV; der Lieferschein muss das Lieferdatum gesondert ausweisen): „Lieferdatum laut Lieferschein Nr. LS-2026-089 vom 22.10.2026“",
                 ],
             },
             {
@@ -586,7 +588,7 @@ export const LEXIKON_CATALOG: LexikonEntry[] = [
         shortDefinition:
             "Nach § 271 BGB ist eine Rechnung grundsätzlich sofort mit Erhalt zur Zahlung fällig. In Zahlungsverzug (§ 286 BGB) gerät der Schuldner jedoch erst durch eine Mahnung, durch das Überschreiten eines kalendermäßig bestimmten Zahlungsziels oder automatisch 30 Tage nach Fälligkeit und Zugang der Rechnung.",
         keyTakeaways: [
-            "Kalendermäßiges Zahlungsziel spart die 1. Mahnung: Formulieren Sie auf der Rechnung ein konkretes Datum ('Zahlbar bis zum 07.11.2026'), gerät der Kunde am 08.11. automatisch ohne Mahnung in Verzug (§ 286 Abs. 2 Nr. 1 BGB).",
+            "Kalendermäßiges Zahlungsziel spart die 1. Mahnung – aber nur, wenn es vorher vereinbart wurde: Steht das Zahlungsdatum ('Zahlbar bis zum 07.11.2026') bereits im Vertrag, Angebot oder in den AGB, gerät der Kunde am 08.11. ohne Mahnung in Verzug (§ 286 Abs. 2 Nr. 1 BGB). Ein nur einseitig auf der Rechnung genanntes Datum ersetzt die Mahnung nicht; dann tritt Verzug spätestens 30 Tage nach Fälligkeit und Zugang der Rechnung ein (§ 286 Abs. 3 BGB, bei Verbrauchern nur mit Hinweis).",
             "Gesetzliche Verzugszinsen (§ 288 BGB): Im B2B-Geschäft 9 Prozentpunkte über dem Basiszinssatz, gegenüber Verbrauchern (B2C) 5 Prozentpunkte über dem Basiszinssatz.",
             "40-Euro-Verzugspauschale (§ 288 Abs. 5 BGB): Gegenüber Geschäftskunden (B2B) haben Sie bei Verzug sofort Anspruch auf 40,00 € Pauschalschadensersatz.",
         ],
@@ -594,7 +596,7 @@ export const LEXIKON_CATALOG: LexikonEntry[] = [
             {
                 heading: "Kopiervorlagen: Zahlungsziel auf der Rechnung klar formulieren",
                 paragraphs: [
-                    "Nutzen Sie auf Ihren Rechnungen ein konkretes Kalenderdatum statt einer bloßen Tagesfrist, um den Zahlungseingang spürbar zu beschleunigen:",
+                    "Nutzen Sie auf Ihren Rechnungen ein konkretes Kalenderdatum statt einer bloßen Tagesfrist, um den Zahlungseingang spürbar zu beschleunigen. Verzug ohne Mahnung tritt dadurch aber nur ein, wenn das Datum vorher mit dem Kunden vereinbart wurde:",
                 ],
                 bullets: [
                     "Standard mit Kalenderdatum (Empfehlung): „Bitte überweisen Sie den Rechnungsbetrag ohne Abzug bis zum [Datum, z. B. 20.11.2026] auf das unten genannte Konto.“",
@@ -646,15 +648,15 @@ export const LEXIKON_CATALOG: LexikonEntry[] = [
                 ],
                 bullets: [
                     "1. Katalogberufe: Ärzte, Zahnärzte, Physiotherapeuten, Heilpraktiker, Rechtsanwälte, Notare, Ingenieure, Architekten, Wirtschaftsprüfer, Steuerberater, beratende Volks- und Betriebswirte, Journalisten, Bildberichterstatter, Dolmetscher, Übersetzer.",
-                    "2. Katalogähnliche Berufe: Z. B. diplomierte/akademische Softwareentwickler und Systemarchitekten (bei ingenieurähnlicher Tätigkeit), Designer.",
-                    "3. Wissenschaftliche, künstlerische, schriftstellerische, unterrichtende oder erzieherische Tätigkeiten (z. B. Dozenten, Coaches, Texter, Musiker, Fotografen bei künstlerischer Gestaltung).",
+                    "2. Katalogähnliche Berufe: Z. B. Softwareentwickler und Systemarchitekten mit ingenieurähnlicher Qualifikation (auch ohne Diplom).",
+                    "3. Wissenschaftliche, künstlerische, schriftstellerische, unterrichtende oder erzieherische Tätigkeiten (z. B. Dozenten, Musiker, Fotografen bei künstlerischer Gestaltung). Designer, Coaches und Texter nur im Einzelfall – bei künstlerischer Gestaltungshöhe, betriebswirtschaftlicher Beratung bzw. eigenschöpferischen Texten; sonst gelten sie als gewerblich.",
                 ],
             },
         ],
         faqs: [
             {
                 question: "Was ist die 'Abfärbetheorie' (§ 15 Abs. 3 Nr. 1 EStG) bei Personengesellschaften?",
-                answer: "Vorsicht bei einer GbR oder Partnerschaft: Erzielt eine freiberufliche GbR auch nur geringe gewerbliche Umsätze (über der Bagatellgrenze von 3 % des Gesamtumsatzes und 24.500 €), 'färben' diese auf die gesamten Einkünfte ab und machen die gesamte GbR gewerbesteuerpflichtig!",
+                answer: "Vorsicht bei einer GbR oder Partnerschaft: Erzielt eine freiberufliche GbR auch nur geringe gewerbliche Umsätze (gewerbliche Nettoumsätze über 3 % des Gesamtnettoumsatzes ODER über 24.500 € im Jahr), 'färben' diese auf die gesamten Einkünfte ab und machen die gesamte GbR gewerbesteuerpflichtig!",
             },
         ],
         keywords: ["Freiberufler vs Gewerbe Unterschied", "Katalogberufe § 18 EStG", "Freiberufler Gewerbesteuer"],
@@ -669,11 +671,11 @@ export const LEXIKON_CATALOG: LexikonEntry[] = [
         title: "XRechnung vs. ZUGFeRD – Welches E-Rechnungsformat ist das richtige für Sie?",
         metaTitle: "XRechnung vs. ZUGFeRD (EN 16931): Vergleich & Unterschiede",
         metaDescription:
-            "XRechnung vs. ZUGFeRD 2.3 (EN 16931): Unterschiede zwischen reinem XML und Hybrid-PDF/A-3 sowie das passende Format für Behörden (Leitweg-ID) und B2B.",
+            "XRechnung vs. ZUGFeRD (EN 16931): Unterschiede zwischen reinem XML und Hybrid-PDF/A-3 sowie das passende Format für Behörden (Leitweg-ID) und B2B.",
         category: "E-Rechnung & GoBD",
         legalReference: "CEN EN 16931 & ERechV",
         shortDefinition:
-            "Sowohl XRechnung als auch ZUGFeRD (ab Version 2.0.1 im Profil Comfort/EN 16931 oder Extended) erfüllen vollständig die europäische Norm EN 16931 und die deutsche E-Rechnungspflicht. Während XRechnung ein reiner XML-Datensatz ohne Sichtbild ist, kombiniert ZUGFeRD als hybrides Format ein menschenlesbares PDF/A-3-Dokument mit einer eingebetteten XML-Datei.",
+            "Sowohl XRechnung als auch ZUGFeRD (ab Version 2.0.1, alle Profile außer MINIMUM und BASIC-WL) erfüllen vollständig die europäische Norm EN 16931 und die deutsche E-Rechnungspflicht. Während XRechnung ein reiner XML-Datensatz ohne Sichtbild ist, kombiniert ZUGFeRD als hybrides Format ein menschenlesbares PDF/A-3-Dokument mit einer eingebetteten XML-Datei.",
         keyTakeaways: [
             "XRechnung (reines XML): Ideal und oft Pflicht für öffentliche Auftraggeber (Bund, Länder, Kommunen) mit Leitweg-ID.",
             "ZUGFeRD (PDF/A-3 + eingebettetes XML): Ideal für den B2B-Alltag, da der Empfänger die Rechnung wie gewohnt im PDF-Reader ansehen UND maschinell in DATEV/Buchhaltung einlesen kann.",
@@ -683,8 +685,8 @@ export const LEXIKON_CATALOG: LexikonEntry[] = [
             {
                 heading: "Wann nutzen Sie XRechnung und wann ZUGFeRD?",
                 paragraphs: [
-                    "Im öffentlichen Sektor (B2G) verlangen Bundes- und Landesbehörden über Portale wie ZRE oder OZG-RE fast immer eine XRechnung inklusive gültiger Leitweg-ID im Feld BT-10.",
-                    "Im normalen Geschäftsverkehr zwischen Unternehmen (B2B) hat sich ZUGFeRD 2.2 / 2.3 als Favorit etabliert, weil auch kleinere Geschäftspartner ohne spezielles ERP-System den PDF-Teil sofort lesen können.",
+                    "Im öffentlichen Sektor (B2G) verlangen Bundesbehörden über die zentrale Plattform OZG-RE (die ZRE wurde im September 2025 eingestellt) sowie viele Landesportale eine XRechnung bzw. ZUGFeRD im Profil XRECHNUNG inklusive gültiger Leitweg-ID im Feld BT-10.",
+                    "Im normalen Geschäftsverkehr zwischen Unternehmen (B2B) hat sich ZUGFeRD (ab Version 2.0.1, aktuell 2.5) als Favorit etabliert, weil auch kleinere Geschäftspartner ohne spezielles ERP-System den PDF-Teil sofort lesen können.",
                 ],
             },
         ],
@@ -710,7 +712,7 @@ export const LEXIKON_CATALOG: LexikonEntry[] = [
         category: "Steuerrecht & UStG",
         legalReference: "§ 18a UStG",
         shortDefinition:
-            "Die Zusammenfassende Meldung (ZM) nach § 18a UStG ist eine verpflichtende elektronische Meldung an das Bundeszentralamt für Steuern (BZSt), in der deutsche Unternehmer alle innergemeinschaftlichen Warenlieferungen sowie grenzüberschreitenden B2B-Dienstleistungen (§ 13b UStG) an Kunden im EU-Ausland samt deren USt-IdNr. auflisten müssen.",
+            "Die Zusammenfassende Meldung (ZM) nach § 18a UStG ist eine verpflichtende elektronische Meldung an das Bundeszentralamt für Steuern (BZSt), in der deutsche Unternehmer alle innergemeinschaftlichen Warenlieferungen sowie im EU-Ausland steuerpflichtige B2B-Dienstleistungen nach § 3a Abs. 2 UStG, für die der Kunde die Steuer schuldet, samt deren USt-IdNr. auflisten müssen.",
         keyTakeaways: [
             "Abgabefrist: Immer bis zum 25. Tag nach Ablauf des jeweiligen Meldezeitraums (Monat oder Quartal) elektronisch via ELSTER.",
             "Dauerfristverlängerung gilt NICHT für die ZM: Selbst wenn Sie für Ihre USt-Voranmeldung eine Dauerfristverlängerung haben, bleibt es für die ZM streng beim 25. des Folgemonats!",
