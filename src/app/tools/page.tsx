@@ -176,7 +176,7 @@ export default function ToolsHubPage() {
                     </span>
                     <span className={hub.metaTrust}>
                         <span><CheckCircle2 /> Ohne Login nutzbar</span>
-                        <span><ShieldCheck /> Berechnung nur in deinem Browser</span>
+                        <span><ShieldCheck /> Berechnung im Browser (USt-IdNr.-Prüfung über das EU-System VIES)</span>
                     </span>
                 </div>
 

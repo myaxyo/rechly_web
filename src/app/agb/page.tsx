@@ -20,7 +20,7 @@ const content = {
             "Rechly ist und bleibt kostenlos. Es gibt keine versteckten Kosten, Premium-Pläne oder Werbung.",
         section4Title: "4. Verantwortung",
         section4Text:
-            "Du bist selbst für die Richtigkeit deiner Rechnungen verantwortlich. Rechly übernimmt keine Haftung für steuerliche oder rechtliche Konsequenzen aus der Nutzung der erstellten Rechnungen.",
+            "Du bist selbst für die Richtigkeit deiner Rechnungen verantwortlich. Rechly ist ein kostenloses Hilfsmittel und keine Steuer- oder Rechtsberatung. Rechly haftet nur bei Vorsatz und grober Fahrlässigkeit sowie bei Verletzung von Leben, Körper oder Gesundheit; die Haftung nach dem Produkthaftungsgesetz bleibt unberührt.",
         section5Title: "5. Datenschutz & Kontolöschung",
         section5Text:
             "Die Verarbeitung deiner Daten erfolgt gemäß unserer Datenschutzerklärung und der DSGVO. Du kannst dein Konto und sämtliche gespeicherten Daten jederzeit selbstständig und sofort in den Kontoeinstellungen löschen.",
@@ -48,7 +48,7 @@ const content = {
             "Rechly is and will remain free. There are no hidden costs, premium plans, or advertisements.",
         section4Title: "4. Responsibility",
         section4Text:
-            "You are responsible for the accuracy of your invoices. Rechly assumes no liability for tax or legal consequences arising from the use of created invoices.",
+            "You are responsible for the accuracy of your invoices. Rechly is a free tool and not tax or legal advice. Rechly is liable only for intent and gross negligence and for injury to life, body or health; liability under the German Product Liability Act remains unaffected.",
         section5Title: "5. Privacy & Account Deletion",
         section5Text:
             "Your data is processed in accordance with our privacy policy and GDPR. You can immediately and permanently delete your account and all stored data yourself at any time in your account settings.",

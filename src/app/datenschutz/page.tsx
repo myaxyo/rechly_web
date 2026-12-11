@@ -64,7 +64,7 @@ const content: Record<"de" | "en", { title: string; sections: Section[]; analyti
                 paragraphs: ["Die folgenden Funktionen sind freiwillig. Daten werden nur übertragen, wenn du sie nutzt:"],
                 items: [
                     "KI-Assistent: Wenn du ihn in den Einstellungen mit einem eigenen API-Schlüssel aktivierst, sendet unser Server die Inhalte deiner Anfrage (z. B. Text oder ein Beleg für die Belegerkennung) an den von dir gewählten Anbieter (OpenAI, Anthropic, Google Gemini, Mistral, xAI oder OpenRouter). Dort gelten dessen Datenschutzbedingungen. Mit Ollama auf deinem eigenen Server verlassen die Daten deine Umgebung nicht. Dein API-Schlüssel wird verschlüsselt gespeichert.",
-                    "Verbindung mit KI-Assistenten (MCP), z. B. ChatGPT oder Claude: Wenn du einen Assistenten verbindest, kann er im Rahmen der erteilten Berechtigung deine Rechly-Daten lesen und, falls erlaubt, Entwürfe anlegen. Jeder Zugriff wird protokolliert (Werkzeug, Zeitpunkt, Erfolg). Du kannst die Verbindung jederzeit trennen.",
+                    "Verbindung mit KI-Assistenten (MCP), z. B. ChatGPT oder Claude: Wenn du einen Assistenten verbindest, kann er im Rahmen der erteilten Berechtigung deine Rechly-Daten lesen und, falls erlaubt, Entwürfe anlegen. Schreibaktionen und PDF-Abrufe werden protokolliert (Werkzeug, Zeitpunkt, Erfolg). Du kannst die Verbindung jederzeit trennen.",
                     "Prüfung der USt-IdNr.: Die eingegebene Nummer wird zur Prüfung an das MIAS/VIES-System der EU-Kommission übermittelt.",
                     "Freigabelinks für Rechnungen: Wer den Link kennt, kann die Rechnung ansehen. Du kannst Links jederzeit deaktivieren.",
                 ],
@@ -144,7 +144,7 @@ const content: Record<"de" | "en", { title: string; sections: Section[]; analyti
                 paragraphs: ["The following features are optional. Data is only transferred when you use them:"],
                 items: [
                     "AI assistant: if you enable it in the settings with your own API key, our server sends the content of your request (e.g. text or a receipt for receipt recognition) to the provider you chose (OpenAI, Anthropic, Google Gemini, Mistral, xAI or OpenRouter), whose privacy terms apply. With Ollama on your own server, the data stays in your environment. Your API key is stored encrypted.",
-                    "Connecting AI assistants (MCP), e.g. ChatGPT or Claude: if you connect an assistant, it can read your Rechly data within the permission you grant and, if allowed, create drafts. Every access is logged (tool, time, success). You can disconnect at any time.",
+                    "Connecting AI assistants (MCP), e.g. ChatGPT or Claude: if you connect an assistant, it can read your Rechly data within the permission you grant and, if allowed, create drafts. Write actions and PDF downloads are logged (tool, time, success). You can disconnect at any time.",
                     "VAT ID check: the number you enter is sent to the European Commission's MIAS/VIES system for verification.",
                     "Invoice share links: anyone with the link can view the invoice. You can disable links at any time.",
                 ],

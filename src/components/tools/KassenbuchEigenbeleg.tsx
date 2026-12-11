@@ -119,7 +119,7 @@ export default function KassenbuchEigenbeleg() {
             {/* Printable Eigenbeleg Preview */}
             <Card style={{ borderRadius: 12, border: "1px solid #cbd5e1" }}>
                 <CardHeader className="flex flex-row items-center justify-between gap-4">
-                    <CardTitle>Druckfertiger Eigenbeleg nach § 160 Abgabenordnung (AO)</CardTitle>
+                    <CardTitle>Druckfertiger Eigenbeleg (Ersatzbeleg nach den GoBD)</CardTitle>
                     <Button onClick={handlePrint} style={{ background: "#2855d9" }}>
                         <Printer /> Eigenbeleg drucken / PDF
                     </Button>
@@ -138,7 +138,7 @@ export default function KassenbuchEigenbeleg() {
                             EIGENBELEG / ERSATZBELEG
                         </h2>
                         <span style={{ fontSize: 13, color: "#64748b" }}>
-                            Gemäß § 160 AO (Abgabenordnung)
+                            Ersatzbeleg nach den GoBD
                         </span>
                     </div>
 
@@ -177,8 +177,8 @@ export default function KassenbuchEigenbeleg() {
                     </div>
 
                     <div style={{ fontSize: 12, color: "#64748b", fontStyle: "italic", marginBottom: 32 }}>
-                        Hinweis: Auf Eigenbelege kann kein Vorsteuerabzug geltend gemacht werden (§ 15 UStG). Der
-                        Betrag wird in voller Höhe als betrieblicher Aufwand verbucht.
+                        Hinweis: Auf Eigenbelege kann kein Vorsteuerabzug geltend gemacht werden (§ 15 UStG). Ob der
+                        Betrag als Betriebsausgabe anerkannt wird, entscheidet das Finanzamt im Einzelfall.
                     </div>
 
                     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 40 }}>

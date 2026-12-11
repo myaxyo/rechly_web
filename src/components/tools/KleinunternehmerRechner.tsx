@@ -17,7 +17,7 @@ export default function KleinunternehmerRechner() {
     const [annualExpensesNet, setAnnualExpensesNet] = useState<number>(7500); // 7.500 € net expenses
     const [copiedClause, setCopiedClause] = useState(false);
 
-    // Statutory thresholds since 01.01.2025 (§ 19 UStG / Wachstumschancengesetz)
+    // Statutory thresholds since 01.01.2025 (§ 19 UStG / Jahressteuergesetz 2024)
     const PRIOR_YEAR_LIMIT = 25000;
     const CURRENT_YEAR_LIMIT = 100000;
 
@@ -47,7 +47,7 @@ export default function KleinunternehmerRechner() {
             recommendationType = "success";
         } else if (b2cSharePercent <= 30 && potentialVatRefund > 2000) {
             recommendation =
-                "Ein freiwilliger Verzicht auf die Kleinunternehmerregelung (§ 19 Abs. 2 UStG Regelbesteuerung) ist wahrscheinlich vorteilhafter: Deine B2B-Kunden können Vorsteuer ziehen, und du bekommst die Vorsteuer aus deinen Einkäufen erstattet.";
+                "Ein freiwilliger Verzicht auf die Kleinunternehmerregelung (Regelbesteuerung, § 19 UStG) ist wahrscheinlich vorteilhafter: Deine B2B-Kunden können Vorsteuer ziehen, und du bekommst die Vorsteuer aus deinen Einkäufen erstattet.";
             recommendationType = "info";
         } else {
             recommendation =
@@ -93,9 +93,10 @@ export default function KleinunternehmerRechner() {
             >
                 <Info style={{ fontSize: 22, color: "#16a34a", width: 22, height: 22, flexShrink: 0 }} />
                 <div style={{ fontSize: 14, color: "#166534", lineHeight: 1.5 }}>
-                    <strong>Gesetzesreform ab 2025/2026:</strong> Die Grenzen nach § 19 UStG wurden durch das
-                    Wachstumschancengesetz deutlich angehoben auf <strong>25.000 € Vorjahresumsatz</strong> (zuvor 22.000 €)
-                    und <strong>100.000 € laufendes Kalenderjahr</strong> (zuvor 50.000 €).
+                    <strong>Gesetzesreform ab 1. Januar 2025:</strong> Die Grenzen nach § 19 UStG wurden durch das
+                    Jahressteuergesetz 2024 angehoben auf <strong>25.000 € Vorjahresumsatz</strong> (zuvor 22.000 €)
+                    und <strong>100.000 € im laufenden Kalenderjahr</strong> als feste Obergrenze (zuvor Prognose 50.000 €).
+                    Im <strong>Gründungsjahr</strong> gilt eine Grenze von 25.000 €.
                 </div>
             </div>
 
@@ -264,7 +265,7 @@ export default function KleinunternehmerRechner() {
                                 Regelmäßige <strong>Umsatzsteuervoranmeldungen</strong> (monatlich/quartalsweise)
                             </li>
                             <li style={{ color: "#d97706" }}>
-                                5 Jahre Bindung bei freiwilligem Verzicht (§ 19 Abs. 2 UStG)
+                                5 Jahre Bindung bei freiwilligem Verzicht (§ 19 UStG)
                             </li>
                         </ul>
                     </CardContent>

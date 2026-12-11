@@ -20,7 +20,7 @@ export const PLATFORM_GUIDES: HelpGuide[] = [
                     "Öffne Registrieren und erstelle ein Konto mit Name, geschäftlicher E-Mail-Adresse und einem eigenen starken Passwort. Alternativ kannst du dich mit Google registrieren beziehungsweise anmelden, wenn diese Option auf deiner Installation erscheint.",
                     "Nach der Registrierung bist du angemeldet. Rechly sendet eine E-Mail zur Bestätigung deiner Adresse; bis dahin kannst du die Bestätigung aus den Kontoeinstellungen erneut anfordern.",
                     "Für spätere Besuche nutzt du Anmelden und dieselbe Methode wie bei der Registrierung. Spark dir Passwörter nicht im Browser eines fremden Geräts und melde dich auf geteilten Geräten wieder ab.",
-                    "Richte danach unter Einstellungen → Firma deine Firmendaten ein. Ohne vollständige Firmendaten lassen sich manche Dokumente nicht zuverlässig erzeugen.",
+                    "Richte danach unter Einstellungen → Unternehmen deine Firmendaten ein. Ohne vollständige Firmendaten lassen sich manche Dokumente nicht zuverlässig erzeugen.",
                 ],
                 links: [
                     { label: "Kostenlos registrieren", href: "/register" },
@@ -89,7 +89,7 @@ export const PLATFORM_GUIDES: HelpGuide[] = [
                 table: {
                     headers: ["Reiter", "Dort stellst du ein", "Wofür es verwendet wird"],
                     rows: [
-                        ["Firma", "Stammdaten, Logo, Kontakt, Steuern, Bank, Zahlungsbedingungen und Rechnungsnummern", "Ausgabe und Prüfung deiner Dokumente"],
+                        ["Unternehmen", "Stammdaten, Logo, Kontakt, Steuern, Bank, Zahlungsbedingungen und Rechnungsnummern", "Ausgabe und Prüfung deiner Dokumente"],
                         ["Online-Buchung & Termine", "Buchungsseite und Terminregeln, sofern das Modul aktiv ist", "Öffentliche Terminbuchung"],
                         ["Konto", "E-Mail-Status, Abmeldung und Kontolöschung", "Zugang zu deinem Benutzerkonto"],
                     ],

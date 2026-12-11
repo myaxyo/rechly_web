@@ -13,7 +13,7 @@ Rechly ist unter AGPL-3.0 veröffentlicht und strikt auf das deutsche Steuer- un
 - [Quittung online erstellen](https://rechly.de/tools/quittung-erstellen): Quittungsgenerator (§ 368 BGB / § 33 UStDV) mit automatischer Umwandlung des Euro-Betrags in deutsche Zahlwörter
 - [Lieferschein-Generator](https://rechly.de/tools/lieferschein-generator): DIN 5008 Lieferschein mit Empfangsbestätigung & 1-Klick-Übernahme in den Rechnungsgenerator
 - [Stornorechnung & Gutschrift Generator](https://rechly.de/tools/stornorechnung-generator): Rechnungskorrektur (§ 14 UStG) als PDF erstellen
-- [Fahrtkosten- & Kilometergeld-Rechner 2026](https://rechly.de/tools/fahrtkosten-rechner): Dienstreise (0,30 €/km), Pendlerpauschale (0,30 € / 0,38 €) & B2B-Kundenabrechnung mit MwSt.
+- [Fahrtkosten- & Kilometergeld-Rechner 2026](https://rechly.de/tools/fahrtkosten-rechner): Dienstreise (0,30 €/km), Pendlerpauschale (0,38 € ab dem ersten Kilometer) & B2B-Kundenabrechnung mit MwSt.
 - [Stundenzettel-Generator & Arbeitszeitrechner](https://rechly.de/tools/stundenzettel-generator): Zeiterfassung nach § 17 MiLoG mit § 4 ArbZG Pausen-Check, Dezimalstunden, PDF & CSV
 - [Marge-Rechner & IHK-Handelskalkulation](https://rechly.de/tools/marge-rechner): Handelsspanne, Kalkulationsaufschlag und vollständige Vorwärtskalkulation
 - [E-Rechnung Viewer](https://rechly.de/tools/e-rechnung-viewer): XRechnung (UBL/CII) und ZUGFeRD PDF im Browser prüfen und öffnen

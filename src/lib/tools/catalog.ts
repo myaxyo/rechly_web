@@ -429,7 +429,7 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
             {
                 title: "Die reformierten Grenzwerte nach § 19 UStG",
                 content: [
-                    "Durch das Wachstumschancengesetz wurden die Schwellenwerte für die Kleinunternehmerregelung zum 1. Januar 2025 deutlich angehoben. Der Vorjahresumsatz darf nun bis zu 25.000 € betragen (früher 22.000 €), der voraussichtliche Umsatz im laufenden Kalenderjahr bis zu 100.000 € (früher 50.000 €).",
+                    "Durch das Jahressteuergesetz 2024 wurden die Schwellenwerte für die Kleinunternehmerregelung zum 1. Januar 2025 deutlich angehoben. Der Vorjahresumsatz darf nun bis zu 25.000 € betragen (früher 22.000 €), der Umsatz im laufenden Kalenderjahr darf 100.000 € nicht überschreiten (früher Prognose 50.000 €). Im Gründungsjahr gilt eine Grenze von 25.000 €.",
                     "Zudem entfällt für viele Kleinunternehmer die Pflicht zur jährlichen Abgabe einer Umsatzsteuererklärung, sofern das Finanzamt nicht ausdrücklich dazu auffordert.",
                 ],
             },
@@ -491,7 +491,7 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
         eyebrow: "§ 4 ABS. 5 NR. 2 ESTG",
         category: "Finanzen & Steuern",
         description:
-            "Teile Geschäftsessen vorschriftsmäßig in 70% Betriebsausgabe und 30% Privatanteil nach § 4 EStG auf. Mit 100% Vorsteuerabzug, Trinkgeld-Erfassung und druckfertigem BMF-konformen Eigenbeleg.",
+            "Teile Geschäftsessen vorschriftsmäßig in 70 % abzugsfähige und 30 % nicht abzugsfähige Betriebsausgaben nach § 4 Abs. 5 Nr. 2 EStG auf. Mit 100% Vorsteuerabzug, Trinkgeld-Erfassung und druckfertigem BMF-konformen Eigenbeleg.",
         metaTitle: "Bewirtungsbeleg-Rechner – 70/30-Split & Vorlage",
         metaDescription:
             "Bewirtungskosten nach § 4 Abs. 5 Nr. 2 EStG exakt aufteilen: 70% Betriebsausgabe, 30% Eigenanteil und voller Vorsteuerabzug.",
@@ -508,7 +508,7 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
             {
                 title: "Die steuerlichen Spielregeln bei Bewirtungskosten",
                 content: [
-                    "Bewirtungen von Geschäftspartnern aus geschäftlichem Anlass können zu 70 % als Betriebsausgaben geltend gemacht werden (§ 4 Abs. 5 Nr. 2 EStG). Die restlichen 30 % stellen steuerlich nicht abzugsfähigen privaten Aufwand dar.",
+                    "Bewirtungen von Geschäftspartnern aus geschäftlichem Anlass können zu 70 % als Betriebsausgaben geltend gemacht werden (§ 4 Abs. 5 Nr. 2 EStG). Die restlichen 30 % sind nicht abzugsfähige Betriebsausgaben.",
                     "Entscheidender Vorteil: Ist der Unternehmer zum Vorsteuerabzug berechtigt, kann die gesamte auf der Gaststättenrechnung ausgewiesene Vorsteuer zu 100 % geltend gemacht werden!",
                 ],
             },
@@ -516,7 +516,7 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
         faqs: [
             {
                 question: "Muss der Gaststättenbeleg maschinell erstellt sein?",
-                answer: "Ja, seit der Kassenprüfungsverordnung / GoBD müssen Gaststättenrechnungen maschinell mit TSE-Signatur (Technische Sicherheitseinrichtung) ausgedruckt sein. Handgeschriebene Quittungen erkennt das Finanzamt in der Regel nicht an.",
+                answer: "Nutzt die Gaststätte ein elektronisches Kassensystem, muss der Bewirtungsbeleg seit 2023 maschinell erstellt und über die TSE registriert sein (BMF-Schreiben vom 30.06.2021, KassenSichV). Ohne elektronische Kasse genügt weiterhin eine handschriftliche Rechnung.",
             },
         ],
         relatedToolIds: ["verpflegungsmehraufwand-rechner", "kassenbuch-vorlage", "skontorechner"],
@@ -533,7 +533,7 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
             "Ermittle tagesgenau die Arbeitstage und gesetzlichen Feiertage für 2025, 2026 und 2027 in allen 16 Bundesländern. Inklusive monatlicher Aufschlüsselung, CSV-Export und Umsatzpotenzial-Berechnung.",
         metaTitle: "Arbeitstage-Rechner 2026 & 2027 – Feiertage Bundesländer",
         metaDescription:
-            "Kostenloser Arbeitstage-Rechner für 2025, 2026 & 2027: Arbeitstage, Werktage & gesetzliche Feiertage für alle 16 Bundesländer (5- oder 6-Tage-Woche).",
+            "Kostenloser Arbeitstage-Rechner für 2025, 2026 & 2027: Arbeitstage, Werktage & gesetzliche Feiertage für alle 16 Bundesländer (5-Tage-Woche).",
         keywords: [
             "Arbeitstage Rechner 2027",
             "Arbeitstage Bayern 2027",
@@ -683,7 +683,7 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
                     "Inland 2027 (24 Stunden Abwesenheit): 28 € pro vollem Kalendertag",
                     "Inland 2027 (über 8 Stunden sowie An- und Abreisetag): 14 € pauschal",
                     "Kürzung bei gestellten Mahlzeiten: 20 % Frühstück, 40 % Mittagessen, 40 % Abendessen",
-                    "Auslandsdienstreisen: länderspezifische BMF-Pauschalen direkt im Rechner auswählbar",
+                    "Auslandsdienstreisen: länderspezifische BMF-Pauschalen (BMF-Schreiben vom 05.12.2025, gültig ab 2026) direkt im Rechner auswählbar",
                 ],
                 links: [
                     { href: "/tools/bewirtungsbeleg-rechner", label: "Bewirtungsbeleg-Rechner für Geschäftsessen" },
@@ -707,7 +707,7 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
             },
             {
                 question: "Stammen die Sätze im Rechner vom Bundesfinanzministerium (BMF)?",
-                answer: "Ja, der Rechner nutzt die gesetzlichen Inlandspauschalen nach § 9 Abs. 4a EStG sowie die amtlichen BMF-Auslandspauschalen. Rechly ist ein kostenloser, unabhängiger Online-Rechner und kein Portal des Bundesministeriums der Finanzen.",
+                answer: "Ja, der Rechner nutzt die gesetzlichen Inlandspauschalen nach § 9 Abs. 4a EStG sowie die amtlichen BMF-Auslandspauschalen aus dem BMF-Schreiben vom 05.12.2025 (gültig ab 1. Januar 2026; die Sätze für 2027 übernehmen wir, sobald das BMF sie veröffentlicht). Rechly ist ein kostenloser, unabhängiger Online-Rechner und kein Portal des Bundesministeriums der Finanzen.",
             },
         ],
         relatedToolIds: ["bewirtungsbeleg-rechner", "steuerkalender-2027", "arbeitstage-rechner"],
@@ -718,16 +718,16 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
         path: "/tools/kassenbuch-vorlage",
         title: "Kassenbuch & Eigenbeleg Generator: Vorlage ausfüllen und drucken",
         shortTitle: "Kassenbuch & Eigenbeleg",
-        eyebrow: "GOBD & § 160 AO",
+        eyebrow: "GOBD & EIGENBELEG",
         category: "Recht & Vorlagen",
         description:
             "Erstelle einen Eigenbeleg (Ersatzbeleg) für verlorene Kassenbons, Parkgebühren oder Trinkgelder. Drucken oder als PDF speichern. Ob das Finanzamt einen Eigenbeleg anerkennt, hängt vom Einzelfall ab.",
-        metaTitle: "Eigenbeleg-Vorlage kostenlos – § 160 AO",
+        metaTitle: "Eigenbeleg-Vorlage kostenlos – Ersatzbeleg nach GoBD",
         metaDescription:
-            "Kostenloser Eigenbeleg-Generator nach § 160 AO: Erstelle gültige Ersatzbelege bei verlorenen Kassenbons oder Automaten ohne Quittung.",
+            "Kostenloser Eigenbeleg-Generator nach den GoBD: Erstelle gültige Ersatzbelege bei verlorenen Kassenbons oder Automaten ohne Quittung.",
         keywords: [
             "Eigenbeleg Vorlage PDF",
-            "Ersatzbeleg erstellen § 160 AO",
+            "Ersatzbeleg erstellen GoBD",
             "Kassenbon verloren Eigenbeleg",
             "Kassenbuch Vorlage kostenlos",
             "GoBD Kassenbuch Excel PDF",
@@ -736,9 +736,9 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
         icon: "SolutionOutlined",
         guideSections: [
             {
-                title: "Wann das Finanzamt einen Eigenbeleg nach § 160 AO akzeptiert",
+                title: "Wann das Finanzamt einen Eigenbeleg akzeptiert",
                 content: [
-                    "Geht ein Originalbeleg verloren oder stellt ein Münzautomat keine Quittung aus, greift der Grundsatz 'Keine Buchung ohne Beleg'. In diesem Fall gestattet § 160 der Abgabenordnung (AO) die Ausstellung eines Eigenbelegs.",
+                    "Geht ein Originalbeleg verloren oder stellt ein Münzautomat keine Quittung aus, greift der Grundsatz 'Keine Buchung ohne Beleg'. In diesem Fall können Sie nach den Grundsätzen ordnungsmäßiger Buchführung (GoBD) einen Eigenbeleg (Ersatzbeleg) ausstellen.",
                     "Der Eigenbeleg muss Datum, Zahlungsempfänger, Verwendungszweck, gezahlten Betrag, den Grund für das Fehlen des Originalbelegs und die eigenhändige Unterschrift des Steuerpflichtigen enthalten.",
                 ],
             },
@@ -746,7 +746,7 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
         faqs: [
             {
                 question: "Darf ich auf einem Eigenbeleg Vorsteuer abziehen?",
-                answer: "Nein, ein Vorsteuerabzug nach § 15 UStG erfordert zwingend eine ordnungsgemäße Rechnung mit ausgewiesener Steuer. Der Betrag wird jedoch zu 100% als betrieblicher Aufwand (Betriebsausgabe) anerkannt.",
+                answer: "Nein, ein Vorsteuerabzug nach § 15 UStG erfordert zwingend eine ordnungsgemäße Rechnung mit ausgewiesener Steuer. Ob der Betrag als Betriebsausgabe anerkannt wird, entscheidet das Finanzamt im Einzelfall.",
             },
         ],
         relatedToolIds: ["bewirtungsbeleg-rechner", "bautagebuch-vorlage", "verzugszinsen-rechner"],
@@ -818,7 +818,7 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
                 title: "Die wichtigsten Steuertermine für Selbstständige in 2026",
                 content: [
                     "Als Selbstständiger oder Unternehmer in Deutschland unterliegen Sie strengen Fälligkeitsterminen für Steuervorauszahlungen und Anmeldungssteuern.",
-                    "Verpassen Sie eine Frist, setzt das Finanzamt automatisch Säumniszuschläge (§ 240 AO) von 1 % pro angefangenem Monat auf den rückständigen Betrag fest sowie Verspätungszuschläge (§ 152 AO).",
+                    "Zahlen Sie zu spät, fallen automatisch Säumniszuschläge (§ 240 AO) von 1 % pro angefangenem Monat auf den rückständigen Betrag an. Bei verspäteter Abgabe kann das Finanzamt Verspätungszuschläge festsetzen (§ 152 AO); bei Jahressteuererklärungen, die mehr als 14 Monate zu spät kommen, geschieht das automatisch.",
                 ],
                 bullets: [
                     "Einkommensteuer & Körperschaftsteuer Vorauszahlung: 10. März, 10. Juni, 10. September, 10. Dezember (§ 37 Abs. 1 EStG).",
@@ -876,7 +876,7 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
                 title: "Die wichtigsten Steuertermine für Selbstständige in 2027",
                 content: [
                     "Als Selbstständiger oder Unternehmer in Deutschland unterliegen Sie strengen Fälligkeitsterminen für Steuervorauszahlungen und Anmeldungssteuern.",
-                    "Verpassen Sie eine Frist, setzt das Finanzamt automatisch Säumniszuschläge (§ 240 AO) von 1 % pro angefangenem Monat auf den rückständigen Betrag fest sowie Verspätungszuschläge (§ 152 AO).",
+                    "Zahlen Sie zu spät, fallen automatisch Säumniszuschläge (§ 240 AO) von 1 % pro angefangenem Monat auf den rückständigen Betrag an. Bei verspäteter Abgabe kann das Finanzamt Verspätungszuschläge festsetzen (§ 152 AO); bei Jahressteuererklärungen, die mehr als 14 Monate zu spät kommen, geschieht das automatisch.",
                 ],
                 bullets: [
                     "Einkommensteuer & Körperschaftsteuer Vorauszahlung: 10. März, 10. Juni, 10. September, 10. Dezember (§ 37 Abs. 1 EStG).",
@@ -1123,7 +1123,7 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
                 title: "Rechnungen an Kunden im Drittland (USA, UK, Schweiz)",
                 content: [
                     "Bei B2B-Kunden außerhalb der EU (Drittland) liegt der Leistungsort für sonstige Leistungen am Sitz des Leistungsempfängers (§ 3a Abs. 2 UStG). Die Leistung ist in Deutschland nicht steuerbar.",
-                    "Sie weisen keine deutsche Umsatzsteuer aus, müssen jedoch auf der Rechnung angeben, dass es sich um eine im Inland nicht steuerbare Leistung handelt. Eine Meldung in der ZM entfällt.",
+                    "Sie weisen keine deutsche Umsatzsteuer aus. Empfehlenswert ist der Hinweis, dass es sich um eine im Inland nicht steuerbare Leistung handelt. Eine Meldung in der ZM entfällt.",
                 ],
             },
         ],
@@ -1182,7 +1182,7 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
         faqs: [
             {
                 question: "Gilt für die 800 € GWG-Grenze der Netto- oder Bruttobetrag?",
-                answer: "Für vorsteuerabzugsberechtigte Unternehmer gilt stets der Nettobetrag ohne Umsatzsteuer (800,00 €). Kleinunternehmer nach § 19 UStG ohne Vorsteuerabzug müssen den Bruttobetrag heranziehen (800,00 € brutto).",
+                answer: "Maßgeblich ist immer der Nettobetrag (800,00 €), auch für Kleinunternehmer (§ 6 Abs. 2 EStG, R 9b Abs. 2 EStR). Wer keinen Vorsteuerabzug hat, schreibt dann den Bruttobetrag ab.",
             },
         ],
         relatedToolIds: ["euer-rechner", "gewerbesteuer-rechner", "stundensatz-rechner"],
@@ -1196,7 +1196,7 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
         eyebrow: "OPEN BANKING & SEPA ISO 20022",
         category: "Tagesgeschäft & E-Rechnung",
         description:
-            "Erstellen Sie standardkonforme ISO 20022 XML-Dateien für Sammelüberweisungen (pain.001.001.03) und SEPA-Lastschriften (pain.008.001.02) für alle deutschen Banken (Sparkasse, Deutsche Bank, etc.).",
+            "Erstellen Sie standardkonforme ISO 20022 XML-Dateien für Sammelüberweisungen (pain.001.001.03) und SEPA-Lastschriften (pain.008.001.02) (bitte vorab prüfen, welche Formatversion Ihre Bank annimmt).",
         metaTitle: "SEPA XML Generator kostenlos: pain.001 & pain.008 online",
         metaDescription:
             "Kostenloser SEPA-XML-Generator: pain.001 Sammelüberweisungen und pain.008 Lastschriften (ISO 20022) lokal im Browser erstellen und herunterladen.",
@@ -1236,7 +1236,7 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
             },
             {
                 question: "Unterstützen alle deutschen Banken diesen XML-Standard?",
-                answer: "Ja, der Standard pain.001.001.03 und pain.008.001.02 ist von der Deutschen Kreditwirtschaft (DK) für alle deutschen Kreditinstitute verbindlich freigegeben.",
+                answer: "Nicht mehr überall: Die Deutsche Kreditwirtschaft (DK) hat auf die neueren Formate pain.001.001.09 und pain.008.001.08 umgestellt, und viele Banken nehmen die hier erzeugten Formate pain.001.001.03 / pain.008.001.02 nur noch übergangsweise oder gar nicht mehr an. Prüfen Sie vor dem Upload, welche Version Ihre Bank akzeptiert.",
             },
         ],
         relatedToolIds: ["girocode-generator", "e-rechnung-viewer", "mahnung-generator"],
@@ -1273,7 +1273,7 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
                 title: "Rechnung schreiben mit Pflichtangaben nach § 14 UStG und DIN 5008",
                 content: [
                     "Mit dem kostenlosen Rechly Rechnungsgenerator erstellen Sie in wenigen Minuten eine Rechnung mit den Pflichtangaben nach § 14 UStG – direkt im Browser, ohne Registrierung und ohne Wasserzeichen.",
-                    "Der Generator prüft Ihre Eingaben in Echtzeit auf alle gesetzlichen Pflichtangaben gemäß § 14 Abs. 4 UStG und formatiert das Dokument automatisch im professionellen DIN-5008-Brieflayout inklusive klickbarem SEPA-GiroCode QR-Code für schnelles Bezahlen per Banking-App.",
+                    "Der Generator prüft Ihre Eingaben in Echtzeit auf zentrale Pflichtangaben nach § 14 Abs. 4 UStG und formatiert das Dokument automatisch im professionellen DIN-5008-Brieflayout inklusive klickbarem SEPA-GiroCode QR-Code für schnelles Bezahlen per Banking-App.",
                 ],
                 bullets: [
                     "4 Steuer-Modi auf Knopfdruck: Regelbesteuerung (19 % / 7 %), Kleinunternehmer (§ 19 UStG), Reverse Charge (§ 13b UStG Bauleistungen & EU) sowie steuerfreie Leistungen (§ 4 UStG).",
@@ -1618,12 +1618,12 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
         id: "fahrtkosten-rechner",
         slug: "fahrtkosten-rechner",
         path: "/tools/fahrtkosten-rechner",
-        title: "Fahrtkosten- & Kilometergeld-Rechner 2026 (0,30 € / 0,38 €)",
+        title: "Fahrtkosten- & Kilometergeld-Rechner 2026 (0,30 € / 0,38 €/km)",
         shortTitle: "Fahrtkosten-Rechner",
         eyebrow: "DIENSTREISE, PENDLERPAUSCHALE & KUNDENABRECHNUNG",
         category: "Finanzen & Steuern",
         description:
-            "Berechnen Sie Ihre steuerfreie Kilometerpauschale für Dienstreisen (0,30 €/km), die Entfernungspauschale 2026 (0,30 € / 0,38 € ab dem 21. km) oder die umsatzsteuerlich korrekte Weiterberechnung von Fahrtkosten an Kunden.",
+            "Berechnen Sie Ihre steuerfreie Kilometerpauschale für Dienstreisen (0,30 €/km), die Entfernungspauschale 2026 (0,38 € ab dem ersten Kilometer) oder die umsatzsteuerlich korrekte Weiterberechnung von Fahrtkosten an Kunden.",
         metaTitle: "Fahrtkosten- & Kilometerpauschale-Rechner 2026/2027 (0,38 €)",
         metaDescription:
             "Kilometerpauschale & Fahrtkosten 2026/2027 kostenlos berechnen: 0,30 €/km Dienstreise, 0,38 € Pendlerpauschale Simulation & Weiterberechnung auf Rechnungen.",
@@ -1641,10 +1641,10 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
         icon: "CompassOutlined",
         guideSections: [
             {
-                title: "Dienstreise (0,30 €/km) vs. Entfernungspauschale (0,30 € / 0,38 €)",
+                title: "Dienstreise (0,30 €/km) vs. Entfernungspauschale (0,38 €/km)",
                 content: [
                     "Bei Auswärtstätigkeiten (Dienstreisen zu Kunden, Baustellen oder Messen) mit dem privaten PKW dürfen Selbstständige und Arbeitnehmer jeden tatsächlich gefahrenen Kilometer (Hin- und Rückfahrt!) pauschal mit 0,30 € als Betriebsausgabe bzw. Werbungskosten ansetzen.",
-                    "Für die tägliche Fahrt zwischen Wohnung und erster Tätigkeitsstätte gilt dagegen die Entfernungspauschale (Pendlerpauschale): Sie zählt nur für die einfache Strecke (0,30 € für die ersten 20 km, 0,38 € ab dem 21. Kilometer).",
+                    "Für die tägliche Fahrt zwischen Wohnung und erster Tätigkeitsstätte gilt dagegen die Entfernungspauschale (Pendlerpauschale): Sie zählt nur für die einfache Strecke; seit 2026 gelten 0,38 € je Entfernungskilometer ab dem ersten Kilometer (Steueränderungsgesetz 2025).",
                 ],
             },
         ],

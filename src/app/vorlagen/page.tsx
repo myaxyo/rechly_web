@@ -21,7 +21,7 @@ const siteUrl = getSiteUrl();
 export const metadata: Metadata = createPageMetadata({
     title: "18 Rechnungsvorlagen kostenlos (PDF, Muster & Generator)",
     description:
-        "14 kostenlose Rechnungsvorlagen für Handwerker (§ 35a), Bau (§ 13b) und Kleinunternehmer (§ 19): online ausfüllen und als PDF laden.",
+        "18 kostenlose Rechnungsvorlagen für Handwerker (§ 35a), Bau (§ 13b) und Kleinunternehmer (§ 19): online ausfüllen und als PDF laden.",
     path: "/vorlagen",
     category: "Rechnungsvorlagen",
     keywords: [
@@ -46,7 +46,7 @@ export default function VorlagenHubPage() {
                 name: "Kostenlose Rechnungsvorlagen & Muster für alle Branchen | Rechly",
                 url: `${siteUrl}/vorlagen`,
                 description:
-                    "14 geprüfte deutsche Rechnungsvorlagen nach § 14 UStG und DIN 5008 zum kostenlosen Online-Ausfüllen und PDF-/XRechnung-Download.",
+                    "18 geprüfte deutsche Rechnungsvorlagen nach § 14 UStG und DIN 5008 zum kostenlosen Online-Ausfüllen und PDF-/XRechnung-Download.",
                 inLanguage: "de-DE",
                 hasPart: VORLAGEN_CATALOG.map((v) => ({
                     "@type": "DigitalDocument",
@@ -190,7 +190,7 @@ export default function VorlagenHubPage() {
                             Warum Word- und Excel-Vorlagen ab 2025 zum Steuerrisiko werden
                         </h2>
                         <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-                            Seit dem 1. Januar 2025 gilt in Deutschland die gesetzliche E-Rechnungspflicht im B2B-Bereich (Wachstumschancengesetz). Reine Word-, Excel- oder einfache PDF-Dateien gelten nach der Übergangsfrist nicht mehr als ordnungsgemäße E-Rechnung nach EN 16931. Mit Rechly nutzen Sie alle Branchen-Vorlagen sofort inklusive echtem XRechnung 3.0 XML- und ZUGFeRD-Export.
+                            Seit dem 1. Januar 2025 müssen Unternehmen in Deutschland E-Rechnungen empfangen können (Wachstumschancengesetz); die Pflicht zum Ausstellen gilt ab 2027 bei über 800.000 € Vorjahresumsatz und ab 2028 für alle. Reine Word-, Excel- oder einfache PDF-Dateien gelten nach der Übergangsfrist nicht mehr als ordnungsgemäße E-Rechnung nach EN 16931. Mit Rechly nutzen Sie alle Branchen-Vorlagen sofort inklusive echtem XRechnung 3.0 XML- und ZUGFeRD-Export.
                         </p>
                     </div>
                     <div className="flex flex-wrap gap-3">

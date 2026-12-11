@@ -3,7 +3,8 @@
  * Supports:
  * - pain.001.001.03: SEPA Credit Transfer (Sammelüberweisung)
  * - pain.008.001.02: SEPA Direct Debit CORE (Sammellastschrift)
- * Validated for German online banking portals (Sparkasse, Deutsche Bank, Commerzbank, etc.).
+ * Note: German banks have moved to pain.001.001.09 / pain.008.001.08; many
+ * accept these older versions only for a transition period or not at all.
  */
 
 export interface SepaTransaction {

@@ -209,6 +209,7 @@ export default async function VorlageDetailPage({ params }: VorlagePageProps) {
                             <FileText className="w-5 h-5 text-[#2855d9]" />
                             Muster-Vorschau: {vorlage.shortTitle} (DIN 5008)
                         </h2>
+                        <p className="text-xs text-slate-500 sm:order-last sm:basis-full">Alle Beispieldaten (Firmen, Namen, Adressen, Nummern) sind frei erfunden.</p>
                         <Link
                             href={`/tools/rechnungsgenerator?template=${vorlage.slug}`}
                             rel="nofollow"

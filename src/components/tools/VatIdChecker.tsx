@@ -210,8 +210,8 @@ export default function VatIdChecker() {
                                         <ShieldCheck style={{ fontSize: 20, color: "#2855d9", width: 20, height: 20, flexShrink: 0 }} />
                                         <span>
                                             <strong>Aufbewahrungsnachweis für das Finanzamt:</strong> Drucke diesen Beleg aus oder
-                                            speichere ihn als PDF. Gemäß § 14b UStG musst du den Nachweis für steuerfreie
-                                            Auslandslieferungen (§ 6a UStG / § 13b UStG) 10 Jahre archivieren.
+                                            speichere ihn als PDF. Bewahre den Prüfnachweis zusammen mit der zugehörigen
+                                            Rechnung auf (Rechnungen: 8 Jahre, § 14b UStG / § 147 AO).
                                         </span>
                                     </div>
                                 </>

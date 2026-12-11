@@ -502,7 +502,7 @@ export const VORLAGEN_CATALOG: InvoiceTemplateDefinition[] = [
             "Kein Umsatzsteuersatz (keine 19 % oder 7 %) und kein Umsatzsteuerbetrag",
             "Keine Trennung in Netto und Brutto (Endbetrag = Rechnungsbetrag)",
             "Zwingender Hinweis auf § 19 UStG (Grund für den fehlenden Steuerausweis)",
-            "Vollständige Pflichtangaben nach § 14 UStG (Steuernummer, fortlaufende Rechnungsnummer, Leistungsdatum)",
+            "Pflichtangaben nach § 34a UStDV (u. a. Steuernummer, Ausstellungsdatum, Hinweis auf § 19 UStG); fortlaufende Rechnungsnummer empfohlen",
         ],
         guideSections: [
             {
@@ -721,7 +721,7 @@ export const VORLAGEN_CATALOG: InvoiceTemplateDefinition[] = [
         legalChecklist: [
             "Eigentums- und Nutzungsrechtsvorbehalt bis zur vollständigen Zahlung (§ 158 BGB)",
             "Präzise Definition von Nutzungsart (Print/Online), Nutzungsgebiet (z.B. DACH/Weltweit) und Nutzungsdauer",
-            "Steuersatz-Prüfung: Gewerbliche Fotografie nach § 2 Nr. 1 GewStDV meist 19 %, künstlerische Werk-Nutzungsrechte teils 7 %",
+            "Steuersatz-Prüfung (§ 12 UStG): Fotolieferungen meist 19 %, Einräumung urheberrechtlicher Nutzungsrechte teils 7 %",
         ],
         guideSections: [
             {
@@ -958,11 +958,11 @@ export const VORLAGEN_CATALOG: InvoiceTemplateDefinition[] = [
                 },
             ],
             legalNote:
-                "Umsatzsteuerfreie Unterrichtsleistung gemäß § 4 Nr. 21 Buchst. b Doppelbuchst. bb UStG.",
+                "Umsatzsteuerfreie Unterrichtsleistung gemäß § 4 Nr. 21 UStG.",
         },
         legalChecklist: [
             "Angabe der Unterrichtseinheiten (UE à 45 Min.) oder Zeitstunden sowie der Kurstage",
-            "Vorliegen einer Bescheinigung der Bildungseinrichtung nach § 4 Nr. 21 UStG prüfen",
+            "Voraussetzungen der Steuerbefreiung nach § 4 Nr. 21 UStG (seit 2025 neu gefasst) prüfen",
             "Hinweis auf Rentenversicherungspflicht für selbstständige Lehrer/Dozenten (§ 2 Satz 1 Nr. 1 SGB VI) im eigenen Stundensatz kalkulieren!",
         ],
         guideSections: [
@@ -1186,7 +1186,7 @@ export const VORLAGEN_CATALOG: InvoiceTemplateDefinition[] = [
             {
                 title: "Umsatzsteuer und Künstlersozialabgabe (KSK) bei Events",
                 body: [
-                    "Bucht ein Unternehmen regelmäßig Künstler, Musiker, Texter oder Fotografen, muss das beauftragende Unternehmen auf die gezahlten Netto-Honorare (inklusive Nebenkosten wie Reisekosten!) die Künstlersozialabgabe (2026: 5,0 %) an die Künstlersozialkasse abführen.",
+                    "Bucht ein Unternehmen regelmäßig Künstler, Musiker, Texter oder Fotografen, muss das beauftragende Unternehmen auf die gezahlten Netto-Honorare (inklusive Nebenkosten wie Reisekosten!) die Künstlersozialabgabe (2026: 4,9 %) an die Künstlersozialkasse abführen.",
                 ],
             },
         ],

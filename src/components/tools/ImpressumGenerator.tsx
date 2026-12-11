@@ -76,12 +76,8 @@ export default function ImpressumGenerator() {
             );
         }
 
+        // The EU ODR platform was shut down on 20 July 2025, so no OS link.
         lines.push(
-            `EU-Streitschlichtung:`,
-            `Die Europäische Kommission stellt eine Plattform zur Online-Streitbeilegung (OS) bereit:`,
-            `https://ec.europa.eu/consumers/odr/`,
-            `Unsere E-Mail-Adresse finden Sie oben im Impressum.`,
-            ``,
             `Verbraucherstreitbeilegung / Universalschlichtungsstelle:`,
             `Wir sind nicht bereit oder verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.`
         );
@@ -128,10 +124,8 @@ Umsatzsteuer-Identifikationsnummer gem&auml;&szlig; &sect; 27 a Umsatzsteuergese
 ${vatId}</p>`
         : ""
 }
-<p><strong>EU-Streitschlichtung:</strong><br />
-Die Europ&auml;ische Kommission stellt eine Plattform zur Online-Streitbeilegung (OS) bereit: 
-<a href="https://ec.europa.eu/consumers/odr/" target="_blank" rel="noopener noreferrer">https://ec.europa.eu/consumers/odr/</a>.<br />
-Unsere E-Mail-Adresse finden Sie oben im Impressum.</p>`;
+<p><strong>Verbraucherstreitbeilegung / Universalschlichtungsstelle:</strong><br />
+Wir sind nicht bereit oder verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>`;
     }, [
         companyName,
         legalForm,

@@ -222,7 +222,7 @@ export function getTaxDeadlines(year: number, params: {
                 nominalDate: nominal,
                 dueDate: shifted,
                 schonfristDate: calculateSchonfristDate(shifted),
-                description: "Übermittlung der Lohnsteuerbescheinigung und Abführung an das Betriebsstättenfinanzamt.",
+                description: "Übermittlung der Lohnsteuer-Anmeldung und Abführung an das Betriebsstättenfinanzamt.",
                 appliesTo: ["employer"],
                 legalBasis: "§ 41a EStG",
             });
