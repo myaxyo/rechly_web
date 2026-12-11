@@ -94,7 +94,7 @@ export default function ToolsSection() {
                             <CheckCircle2 size={14} /> Keine Kreditkarte
                         </span>
                         <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-                            <CheckCircle2 size={14} /> DSGVO-konform
+                            <CheckCircle2 size={14} /> Lokal im Browser
                         </span>
                     </div>
                 </div>

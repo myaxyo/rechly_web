@@ -140,7 +140,7 @@ export async function GET(req: NextRequest) {
                         ✓ XRechnung & ZUGFeRD
                     </div>
                     <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                        ✓ DSGVO-konform
+                        ✓ Open Source & EU-Hosting
                     </div>
                 </div>
             </div>

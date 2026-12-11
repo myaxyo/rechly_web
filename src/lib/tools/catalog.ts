@@ -491,7 +491,7 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
         eyebrow: "§ 4 ABS. 5 NR. 2 ESTG",
         category: "Finanzen & Steuern",
         description:
-            "Teile Geschäftsessen vorschriftsmäßig in 70 % abzugsfähige und 30 % nicht abzugsfähige Betriebsausgaben nach § 4 Abs. 5 Nr. 2 EStG auf. Mit 100% Vorsteuerabzug, Trinkgeld-Erfassung und druckfertigem BMF-konformen Eigenbeleg.",
+            "Teile Geschäftsessen vorschriftsmäßig in 70 % abzugsfähige und 30 % nicht abzugsfähige Betriebsausgaben nach § 4 Abs. 5 Nr. 2 EStG auf. Mit 100% Vorsteuerabzug, Trinkgeld-Erfassung und druckfertigem Bewirtungsbeleg mit allen Pflichtangaben.",
         metaTitle: "Bewirtungsbeleg-Rechner – 70/30-Split & Vorlage",
         metaDescription:
             "Bewirtungskosten nach § 4 Abs. 5 Nr. 2 EStG exakt aufteilen: 70% Betriebsausgabe, 30% Eigenanteil und voller Vorsteuerabzug.",
@@ -502,7 +502,7 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
             "Bewirtungsbeleg Vorlage PDF",
             "Bewirtung Betriebsausgabe Vorsteuer",
         ],
-        badge: "GoBD konform",
+        badge: "70/30-Aufteilung",
         icon: "CoffeeOutlined",
         guideSections: [
             {

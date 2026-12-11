@@ -572,7 +572,7 @@ export const en = {
         "settings.aiBaseUrlHelp":
             "Default: http://localhost:11434/v1 — also works with LM Studio, vLLM, or custom local AI servers.",
         "settings.aiLocalPrivacyBadge":
-            "100% Local & GDPR-compliant: With Ollama your invoice data stays on your own device/server. No API key required.",
+            "100% local: With Ollama your invoice data stays on your own device/server. No API key required.",
         "settings.aiOllamaHostedTitle": "Local AI is only available in Rechly Desktop",
         "settings.aiOllamaHostedBody":
             "This online instance cannot reach Ollama on your computer — “localhost” here would mean the server, not your device. For local AI please use Rechly Desktop or a local installation. Online, OpenAI, Anthropic, Google Gemini, Mistral, xAI and OpenRouter are available.",
