@@ -50,7 +50,7 @@ const content: Record<"de" | "en", { title: string; sections: Section[]; analyti
                 title: "4. Hosting und Auftragsverarbeiter",
                 paragraphs: [
                     "Die Rechly-Webanwendung sowie die zugehörige Appwrite-Datenbank- und Speicherinstanz laufen auf einem eigenen Server der Hetzner Online GmbH in deren Rechenzentrum in Helsinki (Finnland). Alle Anwendungsdaten (Konten, Kunden, Rechnungen und Belege) bleiben damit in der EU.",
-                    "Transaktionale E-Mails (z. B. Bestätigungs-, Termin- und Passwort-zurücksetzen-E-Mails) versenden wir über Resend (EU-Region). Mit beiden Anbietern bestehen Auftragsverarbeitungsverträge.",
+                    "Transaktionale E-Mails (z. B. Bestätigungs-, Termin- und Passwort-zurücksetzen-E-Mails) versenden wir über Resend (EU-Region, Irland), ohne Öffnungs- oder Klick-Tracking. Mit beiden Anbietern bestehen Auftragsverarbeitungsverträge.",
                 ],
             },
             {
@@ -130,7 +130,7 @@ const content: Record<"de" | "en", { title: string; sections: Section[]; analyti
                 title: "4. Hosting and Processors",
                 paragraphs: [
                     "The Rechly web application and its Appwrite database and storage instance run on our own server operated by Hetzner Online GmbH in its data center in Helsinki (Finland). All application data (accounts, customers, invoices and receipts) therefore stays in the EU.",
-                    "Transactional emails (e.g. verification, appointment and password-reset messages) are sent via Resend (EU region). Data processing agreements are in place with both providers.",
+                    "Transactional emails (e.g. verification, appointment and password-reset messages) are sent via Resend (EU region, Ireland), without open or click tracking. Data processing agreements are in place with both providers.",
                 ],
             },
             {
