@@ -65,7 +65,7 @@ export default function ERechnungSoftwarePage() {
                 {
                     title: "Sicherheit & Datenschutz: Deine Rechnungsdaten gehören dir",
                     body: [
-                        "Gerade bei E-Rechnungen fallen sensible Geschäftsdaten an: Umsätze, Kundenadressen, Zahlungskonditionen und Bankdaten. Rechly ist Open Source und speichert Daten wahlweise auf zertifizierten deutschen Servern (Frankfurt am Main) oder mit Rechly Desktop komplett lokal auf deinem Rechner.",
+                        "Gerade bei E-Rechnungen fallen sensible Geschäftsdaten an: Umsätze, Kundenadressen, Zahlungskonditionen und Bankdaten. Rechly ist Open Source und speichert Daten wahlweise auf einem eigenen Server in der EU (Rechenzentrum in Helsinki, Finnland) oder mit Rechly Desktop komplett lokal auf deinem Rechner.",
                     ],
                 },
             ]}

@@ -8,6 +8,8 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import Navbar from "@/components/landing/Navbar";
 import Footer from "@/components/landing/Footer";
 
+/** Analytics exists only when an instance sets an ID (rechly.de sets none). */
+const analyticsConfigured = Boolean(process.env.NEXT_PUBLIC_GOOGLE_ANALYTICS_ID);
 
 const content = {
     de: {
@@ -19,7 +21,8 @@ const content = {
         analyticsDesc: "Optional: hilft uns, Nutzung und technische Qualität zu verstehen.",
         saveButton: "Einstellungen speichern",
         savedAlert: "Einstellungen gespeichert.",
-        lastUpdated: "Stand: August 2026",
+        noAnalytics: "Rechly verwendet keine Analyse-, Tracking- oder Werbe-Cookies. Es gibt daher nichts, dem du zustimmen müsstest.",
+        lastUpdated: "Stand: Dezember 2026",
     },
     en: {
         title: "Cookie Settings",
@@ -30,7 +33,8 @@ const content = {
         analyticsDesc: "Optional: helps us understand usage and technical quality.",
         saveButton: "Save Settings",
         savedAlert: "Settings saved.",
-        lastUpdated: "Last updated: August 2026",
+        noAnalytics: "Rechly uses no analytics, tracking or advertising cookies, so there is nothing to consent to.",
+        lastUpdated: "Last updated: December 2026",
     },
 };
 
@@ -96,7 +100,7 @@ export default function CookiesPage() {
                         {t.title}
                     </h1>
 
-                    <p style={{ fontSize: 15 }}>{t.intro}</p>
+                    <p style={{ fontSize: 15 }}>{analyticsConfigured ? t.intro : t.noAnalytics}</p>
 
                     <Card
                         style={{
@@ -127,6 +131,8 @@ export default function CookiesPage() {
                         </CardContent>
                     </Card>
 
+                    {analyticsConfigured && (
+                    <>
                     <Card
                         style={{
                             marginBottom: 24,
@@ -170,6 +176,8 @@ export default function CookiesPage() {
                             {t.saveButton}
                         </Button>
                     </div>
+                    </>
+                    )}
 
                     <span className="text-muted-foreground" style={{
                             fontSize: 13,
