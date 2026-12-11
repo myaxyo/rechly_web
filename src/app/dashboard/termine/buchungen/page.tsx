@@ -16,8 +16,10 @@ import {
     Users,
 } from "lucide-react";
 import { toast } from "sonner";
-import dayjs, { type Dayjs } from "dayjs";
+import type { Dayjs } from "dayjs";
 import { useLanguage } from "@/contexts/LanguageContext";
+import WeeklyHoursEditor from "@/components/termine/WeeklyHoursEditor";
+import DateOverridesEditor from "@/components/termine/DateOverridesEditor";
 import { del, get, patch, post } from "@/lib/termine/client";
 import {
     BlockTimeModal,
@@ -116,36 +118,23 @@ interface BlockRow {
 
 interface SettingsSummary {
     slug: string;
+    timezone?: string;
     displayName: string;
     enabled: boolean;
     published: boolean;
 }
 
-const DOW_DE = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
-const DOW_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-
-function parsePeriods(raw: string): Array<{ start: Dayjs | null; end: Dayjs | null }> {
-    try {
-        const v = JSON.parse(raw || "[]");
-        if (!Array.isArray(v)) return [];
-        return v.map((p: { start: string; end: string }) => ({
-            start: dayjs(p.start, "HH:mm"),
-            end: dayjs(p.end, "HH:mm"),
-        }));
-    } catch {
-        return [];
-    }
-}
 
 export default function TermineSchedulingHubPage() {
     const { language } = useLanguage();
     const l = (de: string, en: string) => (language === "de" ? de : en);
-    const dow = language === "de" ? DOW_DE : DOW_EN;
     const locale = language === "de" ? "de-DE" : "en-GB";
     const searchParams = useSearchParams();
 
     const [activeTab, setActiveTab] = useState("bookings");
     const [settings, setSettings] = useState<SettingsSummary | null>(null);
+    // Times are shown in the business time zone, also when the device is elsewhere.
+    const businessTz = settings?.timezone || "Europe/Berlin";
     const [rows, setRows] = useState<AppointmentRow[]>([]);
     const [services, setServices] = useState<ServiceRow[]>([]);
     const [staff, setStaff] = useState<StaffRow[]>([]);
@@ -164,12 +153,6 @@ export default function TermineSchedulingHubPage() {
     const [bookingPage, setBookingPage] = useState(1);
 
     // Availability state
-    const [weekDay, setWeekDay] = useState("1");
-    const [periods, setPeriods] = useState<Array<{ start: Dayjs | null; end: Dayjs | null }>>([
-        { start: dayjs("09:00", "HH:mm"), end: dayjs("18:00", "HH:mm") },
-    ]);
-    const [closed, setClosed] = useState(false);
-    const [overrideDate, setOverrideDate] = useState<Dayjs | null>(null);
     const [blockOpen, setBlockOpen] = useState(false);
 
     // Staff modal state
@@ -232,51 +215,6 @@ export default function TermineSchedulingHubPage() {
             setManualOpen(true);
         }
     }, [searchParams]);
-
-    async function saveWeek() {
-        try {
-            await post("/api/termine/hours", {
-                kind: "week",
-                day: weekDay,
-                closed,
-                periods: closed
-                    ? []
-                    : periods
-                          .filter((p) => p.start && p.end)
-                          .map((p) => ({ start: p.start!.format("HH:mm"), end: p.end!.format("HH:mm") })),
-                breaks: [],
-            });
-            toast.success(l("Arbeitszeiten gespeichert.", "Working hours saved."));
-            await load();
-        } catch (e) {
-            toast.error(e instanceof Error ? e.message : l("Speichern fehlgeschlagen.", "Save failed."));
-        }
-    }
-
-    async function saveOverride() {
-        if (!overrideDate) {
-            toast.warning(l("Bitte ein Datum wählen.", "Please choose a date."));
-            return;
-        }
-        try {
-            await post("/api/termine/hours", {
-                kind: "override",
-                date: overrideDate.format("YYYY-MM-DD"),
-                closed,
-                periods: closed
-                    ? []
-                    : periods
-                          .filter((p) => p.start && p.end)
-                          .map((p) => ({ start: p.start!.format("HH:mm"), end: p.end!.format("HH:mm") })),
-                breaks: [],
-            });
-            toast.success(l("Ausnahme gespeichert.", "Date override saved."));
-            setOverrideDate(null);
-            await load();
-        } catch (e) {
-            toast.error(e instanceof Error ? e.message : l("Speichern fehlgeschlagen.", "Save failed."));
-        }
-    }
 
     function openNewStaff() {
         setEditingStaff(null);
@@ -343,8 +281,6 @@ export default function TermineSchedulingHubPage() {
     const currentBookingPage = Math.min(bookingPage, bookingPageCount);
     const pagedBookings = filteredBookings.slice((currentBookingPage - 1) * 20, currentBookingPage * 20);
 
-    const weekRows = hours.filter((h) => h.kind === "week");
-    const overrideRows = hours.filter((h) => h.kind === "override");
     const staffOptions = staff.filter((s) => s.active).map((s) => ({ id: s.$id, name: s.name }));
     const serviceOptions = services
         .filter((s) => s.active)
@@ -562,6 +498,7 @@ export default function TermineSchedulingHubPage() {
                                                     >
                                                         <TableCell>
                                                             {new Date(r.startUtc).toLocaleString(locale, {
+                                                                timeZone: r.businessTimezone || "Europe/Berlin",
                                                                 day: "2-digit",
                                                                 month: "2-digit",
                                                                 year: "numeric",
@@ -640,177 +577,8 @@ export default function TermineSchedulingHubPage() {
                 </TabsContent>
 
                 <TabsContent value="availability">
-                    <Card className="dashboard-panel">
-                        <CardHeader>
-                            <CardTitle>{l("Regulärer Wochenplan", "Weekly schedule")}</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <div className="mb-4 flex flex-wrap items-center gap-3">
-                                <Select value={weekDay} onValueChange={setWeekDay}>
-                                    <SelectTrigger className="w-[140px]">
-                                        <SelectValue />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {dow.map((label, i) => (
-                                            <SelectItem key={i} value={String(i)}>
-                                                {label}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
-                                <div className="flex items-center gap-2">
-                                    <Switch
-                                        id="week-open"
-                                        checked={!closed}
-                                        onCheckedChange={(v) => setClosed(!v)}
-                                    />
-                                    <Label htmlFor="week-open">{!closed ? l("Geöffnet", "Open") : l("Geschlossen", "Closed")}</Label>
-                                </div>
-                            </div>
-                            {!closed &&
-                                periods.map((p, i) => (
-                                    <div key={i} className="mb-2 flex flex-wrap items-center gap-2">
-                                        <Input
-                                            type="time"
-                                            className="w-32"
-                                            value={p.start ? p.start.format("HH:mm") : ""}
-                                            onChange={(e) => {
-                                                const v = e.target.value ? dayjs(e.target.value, "HH:mm") : null;
-                                                setPeriods(periods.map((x, j) => (j === i ? { ...x, start: v } : x)));
-                                            }}
-                                        />
-                                        <span>–</span>
-                                        <Input
-                                            type="time"
-                                            className="w-32"
-                                            value={p.end ? p.end.format("HH:mm") : ""}
-                                            onChange={(e) => {
-                                                const v = e.target.value ? dayjs(e.target.value, "HH:mm") : null;
-                                                setPeriods(periods.map((x, j) => (j === i ? { ...x, end: v } : x)));
-                                            }}
-                                        />
-                                        <Button
-                                            variant="ghost"
-                                            className="text-destructive hover:text-destructive"
-                                            onClick={() => setPeriods(periods.filter((_, j) => j !== i))}
-                                        >
-                                            {l("Entfernen", "Remove")}
-                                        </Button>
-                                    </div>
-                                ))}
-                            {!closed && (
-                                <div>
-                                    <Button
-                                        variant="outline"
-                                        className="border-dashed"
-                                        onClick={() =>
-                                            setPeriods([
-                                                ...periods,
-                                                { start: dayjs("09:00", "HH:mm"), end: dayjs("18:00", "HH:mm") },
-                                            ])
-                                        }
-                                    >
-                                        {l("Zeitraum hinzufügen", "Add time window")}
-                                    </Button>
-                                </div>
-                            )}
-                            <div className="mt-4">
-                                <Button onClick={() => void saveWeek()}>
-                                    {l("Wochentag speichern", "Save weekday")}
-                                </Button>
-                            </div>
-                            <div className="mt-4">
-                                <Table>
-                                    <TableHeader>
-                                        <TableRow>
-                                            <TableHead>{l("Tag", "Day")}</TableHead>
-                                            <TableHead>{l("Zeiten", "Hours")}</TableHead>
-                                        </TableRow>
-                                    </TableHeader>
-                                    <TableBody>
-                                        {weekRows.length === 0 ? (
-                                            <TableRow>
-                                                <TableCell colSpan={2} className="py-6 text-center text-muted-foreground">
-                                                    {l("Noch keine Wochentage gespeichert.", "No weekly hours configured yet.")}
-                                                </TableCell>
-                                            </TableRow>
-                                        ) : (
-                                            weekRows.map((r) => (
-                                                <TableRow key={r.$id}>
-                                                    <TableCell>{dow[Number(r.day)]}</TableCell>
-                                                    <TableCell>
-                                                        {r.closed ? (
-                                                            <Badge variant="secondary">{l("Geschlossen", "Closed")}</Badge>
-                                                        ) : (
-                                                            parsePeriods(r.periods)
-                                                                .map((p) => `${p.start?.format("HH:mm")}–${p.end?.format("HH:mm")}`)
-                                                                .join(", ")
-                                                        )}
-                                                    </TableCell>
-                                                </TableRow>
-                                            ))
-                                        )}
-                                    </TableBody>
-                                </Table>
-                            </div>
-                        </CardContent>
-                    </Card>
-
-                    <Card className="dashboard-panel mt-[18px]">
-                        <CardHeader>
-                            <CardTitle>{l("Ausnahmen (Feiertage, Sonderöffnungszeiten)", "Date overrides (holidays, special hours)")}</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <div className="mb-4 flex flex-wrap items-center gap-3">
-                                <div className="w-44">
-                                    <DatePicker value={overrideDate} onChange={setOverrideDate} format="DD.MM.YYYY" />
-                                </div>
-                                <div className="flex items-center gap-2">
-                                    <Switch
-                                        id="override-open"
-                                        checked={!closed}
-                                        onCheckedChange={(v) => setClosed(!v)}
-                                    />
-                                    <Label htmlFor="override-open">{!closed ? l("Geöffnet", "Open") : l("Geschlossen", "Closed")}</Label>
-                                </div>
-                                <Button onClick={() => void saveOverride()}>
-                                    {l("Ausnahme speichern", "Save override")}
-                                </Button>
-                            </div>
-                            <Table>
-                                <TableHeader>
-                                    <TableRow>
-                                        <TableHead>{l("Datum", "Date")}</TableHead>
-                                        <TableHead>{l("Zeiten", "Hours")}</TableHead>
-                                    </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                    {overrideRows.length === 0 ? (
-                                        <TableRow>
-                                            <TableCell colSpan={2} className="py-6 text-center text-muted-foreground">
-                                                {l("Keine Ausnahmen.", "No date overrides.")}
-                                            </TableCell>
-                                        </TableRow>
-                                    ) : (
-                                        overrideRows.map((r) => (
-                                            <TableRow key={r.$id}>
-                                                <TableCell>{r.date}</TableCell>
-                                                <TableCell>
-                                                    {r.closed ? (
-                                                        <Badge variant="secondary">{l("Geschlossen", "Closed")}</Badge>
-                                                    ) : (
-                                                        parsePeriods(r.periods)
-                                                            .map((p) => `${p.start?.format("HH:mm")}–${p.end?.format("HH:mm")}`)
-                                                            .join(", ")
-                                                    )}
-                                                </TableCell>
-                                            </TableRow>
-                                        ))
-                                    )}
-                                </TableBody>
-                            </Table>
-                        </CardContent>
-                    </Card>
+                    <WeeklyHoursEditor rows={hours} onSaved={load} />
+                    <DateOverridesEditor rows={hours} onSaved={load} />
 
                     <Card className="dashboard-panel mt-[18px]">
                         <CardHeader>
@@ -843,8 +611,8 @@ export default function TermineSchedulingHubPage() {
                                     ) : (
                                         blocks.map((r) => (
                                             <TableRow key={r.$id}>
-                                                <TableCell>{new Date(r.startUtc).toLocaleString(locale)}</TableCell>
-                                                <TableCell>{new Date(r.endUtc).toLocaleString(locale)}</TableCell>
+                                                <TableCell>{new Date(r.startUtc).toLocaleString(locale, { timeZone: businessTz })}</TableCell>
+                                                <TableCell>{new Date(r.endUtc).toLocaleString(locale, { timeZone: businessTz })}</TableCell>
                                                 <TableCell>
                                                     {staff.find((s) => s.$id === r.staffId)?.name ?? l("Alle", "All")}
                                                 </TableCell>

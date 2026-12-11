@@ -75,9 +75,16 @@ export async function POST(request: NextRequest) {
         const closed = body.closed === true;
         const periods = validPeriods(body.periods ?? [], "Zeiträume");
         const breaks = validPeriods(body.breaks ?? [], "Pausen");
-        if (!closed && periods.length === 0 && kind === "week") {
-            // An empty open day is allowed (treated as closed); keep explicit flag.
-        }
+        // An "open" day without hours was silently unbookable; make it explicit.
+        if (!closed && periods.length === 0)
+            throw new TermineError("Bitte mindestens einen Zeitraum angeben oder den Tag als geschlossen markieren.");
+        const toMin = (wall: string) => wallToMinutes(wall);
+        if (
+            breaks.some(
+                (b) => !periods.some((p) => toMin(b.start) >= toMin(p.start) && toMin(b.end) <= toMin(p.end)),
+            )
+        )
+            throw new TermineError("Pausen müssen innerhalb der Öffnungszeiten liegen.");
         const id = recordId(userId, `hours:${natural}`);
         const fields = {
             userId,
@@ -102,5 +109,27 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ hours: row });
     } catch (error) {
         return fail(error, "Arbeitszeiten konnten nicht gespeichert werden.");
+    }
+}
+
+/** Remove a date override (DELETE ?date=YYYY-MM-DD); the weekly plan applies again. */
+export async function DELETE(request: NextRequest) {
+    try {
+        const { store, userId } = await businessContext();
+        const date = request.nextUrl.searchParams.get("date") ?? "";
+        if (!validDate(date)) return NextResponse.json({ error: "Ungültiges Datum." }, { status: 400 });
+        const id = recordId(userId, `hours:override:${date}`);
+        try {
+            const row = await store.db.getDocument(DB, T.HOURS, id);
+            if ((row as unknown as { userId: string }).userId !== userId)
+                throw new TermineError("Datensatz nicht gefunden.", 404);
+            await store.db.deleteDocument(DB, T.HOURS, id);
+        } catch (error) {
+            if (error instanceof TermineError) throw error;
+            if ((error as { code?: number }).code !== 404) throw error;
+        }
+        return NextResponse.json({ ok: true });
+    } catch (error) {
+        return fail(error, "Ausnahme konnte nicht gelöscht werden.");
     }
 }
