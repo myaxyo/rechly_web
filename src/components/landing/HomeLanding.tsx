@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import {
     ArrowRight,
+    ArrowUpRight,
     CalendarDays,
     Check,
     ChevronDown,
@@ -19,7 +20,7 @@ import {
     Users,
 } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { getRepoUrl } from "@/lib/env";
+import { CHATGPT_APP_URL, getRepoUrl } from "@/lib/env";
 import { homeFaqsDe, homeFaqsEn } from "@/lib/home-faq";
 import s from "./home.module.css";
 import Navbar from "./Navbar";
@@ -87,6 +88,8 @@ export default function HomeLanding() {
             badge: l("Neu", "New"),
             href: "/mcp",
             link: l("MCP entdecken", "Explore MCP"),
+            externalHref: CHATGPT_APP_URL,
+            externalLink: l("In ChatGPT installieren", "Add to ChatGPT"),
         },
     ];
     return (
@@ -129,6 +132,16 @@ export default function HomeLanding() {
                                 "No subscription. No credit card. At your own pace.",
                             )}
                         </p>
+                        <a className={s.chatgptApp} href={CHATGPT_APP_URL} target="_blank" rel="noopener noreferrer">
+                            <span className={s.chatgptIcon} aria-hidden="true">
+                                <Sparkles size={18} />
+                            </span>
+                            <span>
+                                <small>{l("Neu: Rechly in ChatGPT", "New: Rechly in ChatGPT")}</small>
+                                <strong>{l("In ChatGPT installieren", "Add to ChatGPT")}</strong>
+                            </span>
+                            <ArrowUpRight size={18} aria-hidden="true" />
+                        </a>
                     </div>
                     <figure className={s.preview}>
                         <div className={s.appFrame} aria-hidden="true">
@@ -262,11 +275,21 @@ export default function HomeLanding() {
                                 </div>
                                 <h3>{feature.title}</h3>
                                 <p>{feature.text}</p>
-                                {feature.href && (
-                                    <Link prefetch={false} className={s.textLink} href={feature.href}>
-                                        {feature.link}
-                                        <ArrowRight size={15} aria-hidden="true" />
-                                    </Link>
+                                {(feature.href || feature.externalHref) && (
+                                    <div className={s.featureLinks}>
+                                        {feature.href && (
+                                            <Link prefetch={false} className={s.textLink} href={feature.href}>
+                                                {feature.link}
+                                                <ArrowRight size={15} aria-hidden="true" />
+                                            </Link>
+                                        )}
+                                        {feature.externalHref && (
+                                            <a className={s.textLink} href={feature.externalHref} target="_blank" rel="noopener noreferrer">
+                                                {feature.externalLink}
+                                                <ArrowUpRight size={15} aria-hidden="true" />
+                                            </a>
+                                        )}
+                                    </div>
                                 )}
                             </article>
                         ))}

@@ -1,5 +1,6 @@
 import { MCP_PROMPT_GUIDE } from "./mcp-prompt-guide";
 import { PLATFORM_GUIDES } from "./platform-guides";
+import { CHATGPT_APP_URL } from "@/lib/env";
 
 export interface HelpSection {
     id: string;
@@ -202,7 +203,7 @@ export const HELP_GUIDES: HelpGuide[] = [
                     "In ChatGPT gibt es zwei Wege, die zum selben Rechly-Anschluss führen: die Installation des veröffentlichten Rechly-Plugins aus dem Plugin-Verzeichnis, sofern für dein Konto beziehungsweise deinen Workspace verfügbar, oder das manuelle Hinzufügen eines eigenen MCP-Servers. Der manuelle Weg wird in manchen ChatGPT-Versionen als Custom MCP, Custom Connector oder Entwicklermodus bezeichnet; Arbeitsbereichs-Administratoren können diese Funktion einschränken.",
                 ],
                 steps: [
-                    "Suche im ChatGPT-Plugin-Verzeichnis nach „Rechly“ und installiere das Plugin, wenn es für dein Konto angeboten wird. Falls es nicht erscheint, nutze die folgenden Schritte für eine manuelle Verbindung.",
+                    "Öffne die Rechly-App in ChatGPT (Link unten) und installiere sie. Falls sie für dein Konto oder deinen Workspace nicht angeboten wird oder du eine eigene Rechly-Installation nutzt, folge den nächsten Schritten für eine manuelle Verbindung.",
                     "Öffne in ChatGPT die Connector- beziehungsweise Plugin-Einstellungen und wähle die Option, einen eigenen MCP-Server hinzuzufügen.",
                     "Trage als Namen „Rechly“ und als Server-URL https://rechly.de/api/mcp ein. Bei einer eigenen Rechly-Installation ersetzt du rechly.de durch deren öffentliche Domain.",
                     "Wähle OAuth beziehungsweise Anmelden, falls ChatGPT danach fragt. Erfinde keinen API-Schlüssel für diese Verbindung.",
@@ -214,6 +215,7 @@ export const HELP_GUIDES: HelpGuide[] = [
                     "Schreibzugriff wird für das Anlegen von Kunden, Produkten, Entwürfen und Ausgaben sowie für Statusänderungen benötigt.",
                     "Wenn ChatGPT nach einer Aktualisierung alte Werkzeuge anzeigt, trenne die Verbindung in ChatGPT und verbinde sie neu. Trenne sie zusätzlich in Rechly, wenn der alte Zugriff vollständig enden soll.",
                 ],
+                links: [{ label: "Rechly-App in ChatGPT öffnen", href: CHATGPT_APP_URL }],
             },
             {
                 id: "claude",

@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import {
     ArrowRight,
+    ArrowUpRight,
     Bot,
     Check,
     ChevronDown,
@@ -23,7 +24,7 @@ import {
 import Footer from "@/components/landing/Footer";
 import Navbar from "@/components/landing/Navbar";
 import { useLanguage } from "@/contexts/LanguageContext";
-import { getSiteUrl } from "@/lib/env";
+import { CHATGPT_APP_URL, getSiteUrl } from "@/lib/env";
 import { mcpFaqsDe, mcpFaqsEn } from "@/lib/mcp-faq";
 import s from "./mcp.module.css";
 
@@ -109,9 +110,9 @@ const connectGuides: Record<ClientKey, { label: string; title: Pair; intro: Pair
     chatgpt: {
         label: "ChatGPT",
         title: ["ChatGPT verbinden", "Connect ChatGPT"],
-        intro: ["Installiere das veröffentlichte Rechly-Plugin, wenn es in deinem Verzeichnis erscheint, oder füge Rechly als eigenen MCP-Server hinzu. Die Anmeldung erfolgt in beiden Fällen über Rechly im Browser.", "Install the published Rechly plugin when it appears in your directory, or add Rechly as a custom MCP server. Either way, sign-in happens through Rechly in your browser."],
+        intro: ["Am einfachsten installierst du die Rechly-App über „In ChatGPT installieren“ oben auf dieser Seite. Für eine eigene Rechly-Installation fügst du Rechly als eigenen MCP-Server hinzu. Die Anmeldung erfolgt in beiden Fällen über Rechly im Browser.", "The easiest way is the Rechly app via “Add to ChatGPT” at the top of this page. For your own Rechly installation, add Rechly as a custom MCP server. Either way, sign-in happens through Rechly in your browser."],
         steps: [
-            ["Suche im Plugin-Verzeichnis nach „Rechly“ oder öffne die Connector-Einstellungen und wähle die Option für einen eigenen MCP-Server.", "Search the plugin directory for “Rechly” or open connector settings and choose the option for a custom MCP server."],
+            ["Öffne die Rechly-App in ChatGPT und installiere sie. Für eine eigene Installation öffnest du stattdessen die Connector-Einstellungen und wählst die Option für einen eigenen MCP-Server.", "Open the Rechly app in ChatGPT and install it. For your own installation, open connector settings instead and choose the option for a custom MCP server."],
             ["Trage als Name „Rechly“ und als URL die MCP-Adresse aus dieser Seite ein.", "Enter “Rechly” as the name and the MCP address from this page as the URL."],
             ["Wähle Verbinden beziehungsweise OAuth. Erfinde keinen API-Schlüssel für die Standardverbindung.", "Choose Connect or OAuth. Do not invent an API key for the standard connection."],
             ["Melde dich auf rechly.de an, prüfe App und Rechte und bestätige mit Erlauben.", "Sign in at rechly.de, check the app and permissions, then confirm with Allow."],
@@ -233,10 +234,10 @@ export default function McpClient() {
                             )}
                         </p>
                         <div className={s.actions}>
-                            <Link href="/dashboard/settings?tab=connections" className={s.button}>
-                                {tx("Rechly verbinden", "Connect Rechly")} <ArrowRight size={18} aria-hidden="true" />
-                            </Link>
-                            <Link href="#verbinden" className={s.buttonSecondary}>{tx("Anleitung ansehen", "Read the setup guide")}</Link>
+                            <a href={CHATGPT_APP_URL} target="_blank" rel="noopener noreferrer" className={s.button}>
+                                {tx("In ChatGPT installieren", "Add to ChatGPT")} <ArrowUpRight size={18} aria-hidden="true" />
+                            </a>
+                            <Link href="#verbinden" className={s.buttonSecondary}>{tx("Andere KI verbinden", "Connect another AI")}</Link>
                         </div>
                         <div className={s.heroFacts} aria-label={tx("Vorteile", "Benefits")}>
                             <span><Check size={17} />{tx("Anmeldung mit Rechly", "Login with Rechly")}</span>

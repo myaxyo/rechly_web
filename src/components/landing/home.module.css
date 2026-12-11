@@ -152,6 +152,42 @@
     color: var(--muted);
     margin-top: 16px;
 }
+.root .chatgptApp {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 22px;
+    padding: 10px 16px 10px 10px;
+    border-radius: 12px;
+    background: #0f172a;
+    color: #fff;
+    transition: background 0.15s;
+}
+.root .chatgptApp:hover {
+    background: #1e293b;
+}
+.chatgptIcon {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.12);
+}
+.chatgptApp > span:nth-child(2) {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+    text-align: left;
+}
+.root .chatgptApp small {
+    font-size: 11.5px;
+    color: #cbd5e1;
+}
+.root .chatgptApp strong {
+    font-size: 15px;
+    font-weight: 650;
+}
 .preview {
     min-width: 0;
     position: relative;
@@ -465,7 +501,10 @@
     text-decoration: underline;
     text-underline-offset: 4px;
 }
-.feature .textLink {
+.featureLinks {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 20px;
     margin-top: 12px;
 }
 .bookingSection {
