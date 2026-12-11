@@ -104,12 +104,16 @@ export async function getInvoice(db: McpQueryDatabase, userId: string, invoiceRe
         total_vat: doc.totalVat ?? 0,
         total_gross: doc.totalGross ?? 0,
         notes: doc.notes ?? null,
-        items: (itemsRes.documents as Doc[]).map((item) => ({
+        // Line numbers are what update_invoice_draft refers to. Same order
+        // as the PDF: the database's list order (creation order).
+        items: (itemsRes.documents as Doc[]).map((item, index) => ({
+            line: index + 1,
             description: item.description,
             quantity: item.quantity,
             unit: item.unitOfMeasure,
             price: item.price,
             tax_rate_percent: item.taxRatePercent,
+            discount_percent: item.discountPercent ?? 0,
             total: item.total,
         })),
     };
@@ -199,7 +203,15 @@ export async function getStats(db: McpQueryDatabase, userId: string) {
         Query.equal("userId", userId),
         Query.limit(1000),
     ]);
-    const stats = { total: 0, draft: 0, sent: 0, paid: 0, cancelled: 0, paid_amount: 0, unpaid_amount: 0 };
+    const stats = {
+        total: 0,
+        draft: 0,
+        sent: 0,
+        paid: 0,
+        cancelled: 0,
+        paid_amount: 0,
+        unpaid_amount: 0,
+    };
     for (const doc of res.documents as Doc[]) {
         stats.total += 1;
         const gross = Number(doc.totalGross ?? 0);

@@ -22,6 +22,7 @@ import {
     createProductRecord,
     McpWriteError,
     setInvoiceStatus,
+    updateInvoiceDraft,
 } from "./writes";
 
 /**
@@ -328,6 +329,43 @@ export function createMcpServer(databases: Databases, options: { issuer?: string
         const identity = identityFrom(extra);
         requireWrite(identity);
         return runWrite("create_invoice", identity, () => createInvoiceDraft(databases, identity.userId, args));
+    });
+
+    server.registerTool("update_invoice_draft", {
+        title: "Edit draft invoice",
+        description: "Changes a DRAFT invoice: add lines (add_items), change lines (update_items, by the 1-based line number from get_invoice), remove lines (remove_lines), or set issue_date, due_date, notes, payment_terms. Prices are net per unit. Sent, paid or cancelled invoices are locked (GoBD) and are refused. Show the user the change first; the response returns the new totals.",
+        inputSchema: {
+            invoice_id: z.string().min(1).max(64).describe("Invoice id from list_invoices, or the invoice number"),
+            add_items: z.array(z.object({
+                description: z.string().min(1).max(1000),
+                quantity: z.number().positive(),
+                price: z.number().min(0),
+                tax_rate_percent: z.number().min(0).max(100),
+                unit_of_measure: z.string().max(32).optional(),
+                discount_percent: z.number().min(0).max(100).optional(),
+                product_id: z.string().max(64).optional(),
+            })).max(100).optional(),
+            update_items: z.array(z.object({
+                line: z.number().int().min(1),
+                description: z.string().min(1).max(1000).optional(),
+                quantity: z.number().positive().optional(),
+                price: z.number().min(0).optional(),
+                tax_rate_percent: z.number().min(0).max(100).optional(),
+                unit_of_measure: z.string().max(32).optional(),
+                discount_percent: z.number().min(0).max(100).optional(),
+            })).max(100).optional(),
+            remove_lines: z.array(z.number().int().min(1)).max(100).optional(),
+            issue_date: z.string().max(10).optional(),
+            due_date: z.string().max(10).optional(),
+            notes: z.string().max(2000).optional(),
+            payment_terms: z.string().max(500).optional(),
+        },
+        // Not read-only and it replaces existing lines: clients should ask before calling.
+        annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false },
+    }, async (args, extra) => {
+        const identity = identityFrom(extra);
+        requireWrite(identity);
+        return runWrite("update_invoice_draft", identity, () => updateInvoiceDraft(databases, identity.userId, args));
     });
 
     server.registerTool("set_invoice_status", {

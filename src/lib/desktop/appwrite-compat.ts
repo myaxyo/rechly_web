@@ -140,8 +140,9 @@ class DesktopDatabases {
     ) {
         const rows = transactionId ? [...this.transaction(transactionId).rows].filter(([key]) => key.startsWith(collectionId + "\0")).map(([, row]) => row) : this.database
             .prepare(
+                // rowid = insertion order, like Appwrite's default list order.
                 `SELECT document_id AS id, data, created_at, updated_at
-                 FROM documents WHERE collection_id = ?`,
+                 FROM documents WHERE collection_id = ? ORDER BY rowid`,
             )
             .all(collectionId) as StoredRow[];
 
