@@ -10,6 +10,11 @@ const PRODUCTION_CONTACT_EMAIL = "admin@rechly.de";
 export const CHATGPT_APP_URL =
     "https://chatgpt.com/plugins/plugin_asdk_app_6b152793ccb881919c62f28c91f57f35";
 
+/** The ChatGPT app only reaches accounts on rechly.de, not on own installations. */
+export function isHostedRechlyOrigin(origin: string): boolean {
+    return /^https:\/\/(www\.)?rechly\.de$/.test(origin);
+}
+
 function trimTrailingSlashes(value: string): string {
     return value.replace(/\/+$/, "");
 }

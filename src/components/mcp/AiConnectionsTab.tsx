@@ -25,6 +25,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { apiDelete, apiFetch, apiGet, apiPost } from "@/lib/apiClient";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { CHATGPT_APP_URL, isHostedRechlyOrigin } from "@/lib/env";
 
 interface ConnectionItem {
     id: string;
@@ -56,9 +57,9 @@ const SETUP_GUIDES: Record<SetupKey, { label: string; title: Pair; intro: Pair; 
     chatgpt: {
         label: "ChatGPT",
         title: ["ChatGPT verbinden", "Connect ChatGPT"],
-        intro: ["Am einfachsten über das Rechly-Plugin oder einen eigenen MCP-Eintrag. Die Anmeldung bleibt vollständig bei Rechly.", "Easiest via the Rechly plugin or a custom MCP entry. Sign-in stays entirely with Rechly."],
+        intro: ["Am einfachsten über die Rechly-App in ChatGPT; für eine eigene Installation über einen eigenen MCP-Eintrag. Die Anmeldung bleibt vollständig bei Rechly.", "Easiest via the Rechly app in ChatGPT; for your own installation, via a custom MCP entry. Sign-in stays entirely with Rechly."],
         steps: [
-            ["Suche im Plugin-Verzeichnis nach Rechly oder öffne die Connector-Einstellungen und wähle die Option für einen eigenen MCP-Server.", "Search the plugin directory for Rechly, or open connector settings and choose the custom MCP server option."],
+            ["Installiere die Rechly-App in ChatGPT. Für eine eigene Installation öffnest du stattdessen die Connector-Einstellungen und wählst die Option für einen eigenen MCP-Server.", "Install the Rechly app in ChatGPT. For your own installation, open connector settings instead and choose the custom MCP server option."],
             ["Name „Rechly“ und die MCP-Adresse oben eintragen.", "Enter the name “Rechly” and the MCP address above."],
             ["Verbinden wählen. Es öffnet sich die Rechly-Anmeldung im Browser.", "Choose Connect. Rechly sign-in opens in your browser."],
             ["Konto, App-Namen und Rechte prüfen und auf Erlauben klicken.", "Check the account, app name and permissions, then click Allow."],
@@ -353,7 +354,7 @@ export default function AiConnectionsTab() {
                     </Button>
                 </CardHeader>
                 <CardContent className="flex flex-col gap-5">
-                    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                    <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
                         {[
                             { label: tx("Aktive KI-Apps", "Active AI apps"), value: activeApps.length },
                             { label: tx("Aktive Token", "Active tokens"), value: activeTokens.length },
@@ -366,6 +367,23 @@ export default function AiConnectionsTab() {
                             </div>
                         ))}
                     </div>
+
+                    {isHostedRechlyOrigin(origin) && (
+                        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-background p-4">
+                            <div className="min-w-0">
+                                <p className="font-medium">{tx("ChatGPT: Rechly-App installieren", "ChatGPT: install the Rechly app")}</p>
+                                <p className="text-sm text-muted-foreground">
+                                    {tx("Der schnellste Weg für ChatGPT – ohne MCP-Adresse oder Token.", "The quickest way for ChatGPT – no MCP address or token needed.")}
+                                </p>
+                            </div>
+                            <Button asChild>
+                                <a href={CHATGPT_APP_URL} target="_blank" rel="noopener noreferrer">
+                                    {tx("In ChatGPT installieren", "Add to ChatGPT")}
+                                    <ExternalLink />
+                                </a>
+                            </Button>
+                        </div>
+                    )}
 
                     <div>
                         <Label htmlFor="mcp-endpoint">{tx("MCP-Adresse dieser Installation", "MCP address for this installation")}</Label>

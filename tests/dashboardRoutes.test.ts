@@ -28,3 +28,12 @@ test("without MCP the AI page only offers the assistant settings", () => {
 test("tab links point at the AI page", () => {
     assert.equal(aiPageHref("connections"), "/dashboard/ai?tab=connections");
 });
+
+test("the ChatGPT app is offered only on rechly.de itself", async () => {
+    const { isHostedRechlyOrigin } = await import("../src/lib/env");
+    assert.equal(isHostedRechlyOrigin("https://rechly.de"), true);
+    assert.equal(isHostedRechlyOrigin("https://www.rechly.de"), true);
+    assert.equal(isHostedRechlyOrigin("https://rechnungen.example.com"), false);
+    assert.equal(isHostedRechlyOrigin("http://127.0.0.1:3000"), false);
+    assert.equal(isHostedRechlyOrigin("https://rechly.de.evil.example"), false);
+});
