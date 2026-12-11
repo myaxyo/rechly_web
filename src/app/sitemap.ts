@@ -154,15 +154,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }));
 
     const legalRoutes = [
-        {
-            url: "/impressum",
-            lastModified: "2025-12-01",
-            changeFrequency: "yearly" as const,
-            priority: 0.3,
-        },
+        // /impressum is noindex, so it is not listed.
         {
             url: "/datenschutz",
-            lastModified: "2026-08-08",
+            lastModified: "2026-12-11",
             changeFrequency: "yearly" as const,
             priority: 0.3,
         },
