@@ -33,7 +33,7 @@ export default function DashboardPage() {
     const [opsSummary, setOpsSummary] = useState<{
         todayBookings: number;
         pendingBookings: number;
-        nextBooking?: { customerName: string; serviceNameSnapshot: string; startUtc: string };
+        nextBooking?: { customerName: string; serviceNameSnapshot: string; startUtc: string; businessTimezone?: string };
         openTasks: number;
         activeProjects: number;
         unbilledTimeValue: number;
@@ -80,11 +80,12 @@ export default function DashboardPage() {
         // Non-blocking unified platform summary (Termine + Workspace)
         void (async () => {
             try {
-                const todayPrefix = new Date().toISOString().slice(0, 10);
+                // From yesterday (UTC) so the local "today" is fully covered.
+                const fromIso = new Date(Date.now() - 86_400_000).toISOString();
                 const nowIso = new Date().toISOString();
                 const [apptsRes, wsRes, workRes] = await Promise.all([
                     isTermineEnabled()
-                        ? fetch(`/api/termine/appointments?from=${todayPrefix}T00:00:00.000Z`, {
+                        ? fetch(`/api/termine/appointments?from=${fromIso}`, {
                               cache: "no-store",
                           })
                               .then((r) => (r.ok ? r.json() : null))
@@ -107,12 +108,16 @@ export default function DashboardPage() {
                     serviceNameSnapshot: string;
                     startUtc: string;
                     status: string;
+                    businessTimezone?: string;
                 }> = apptsRes?.appointments || [];
+                // "Today" in the business time zone, not the UTC day.
+                const dayIn = (iso: string, tz = "Europe/Berlin") =>
+                    new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(iso));
                 const activeAppts = appts.filter(
                     (a) => a.status === "PENDING" || a.status === "CONFIRMED",
                 );
                 const todayBookings = activeAppts.filter(
-                    (a) => a.startUtc.slice(0, 10) === todayPrefix,
+                    (a) => dayIn(a.startUtc, a.businessTimezone) === dayIn(nowIso, a.businessTimezone),
                 ).length;
                 const pendingBookings = appts.filter((a) => a.status === "PENDING").length;
                 const nextBooking = activeAppts.find((a) => a.startUtc >= nowIso);
@@ -298,7 +303,13 @@ export default function DashboardPage() {
                                             {" · "}{opsSummary.nextBooking.serviceNameSnapshot}{" · "}
                                             {new Date(opsSummary.nextBooking.startUtc).toLocaleString(
                                                 language === "de" ? "de-DE" : "en-GB",
-                                                { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" },
+                                                {
+                                                    timeZone: opsSummary.nextBooking.businessTimezone || "Europe/Berlin",
+                                                    day: "2-digit",
+                                                    month: "2-digit",
+                                                    hour: "2-digit",
+                                                    minute: "2-digit",
+                                                },
                                             )}
                                         </Link>
                                     ) : (

@@ -334,11 +334,11 @@ export function BookingDetailDrawer({
                                 </div>
                                 <div className="flex flex-col gap-1 px-3 py-2">
                                     <dt className="text-muted-foreground">{l("Beginn", "Start")}</dt>
-                                    <dd>{new Date(booking.startUtc).toLocaleString(locale)}</dd>
+                                    <dd>{new Date(booking.startUtc).toLocaleString(locale, { timeZone: booking.businessTimezone || "Europe/Berlin" })}</dd>
                                 </div>
                                 <div className="flex flex-col gap-1 px-3 py-2">
                                     <dt className="text-muted-foreground">{l("Ende", "End")}</dt>
-                                    <dd>{new Date(booking.endUtc).toLocaleString(locale)}</dd>
+                                    <dd>{new Date(booking.endUtc).toLocaleString(locale, { timeZone: booking.businessTimezone || "Europe/Berlin" })}</dd>
                                 </div>
                                 {resolvedStaffName && (
                                     <div className="flex flex-col gap-1 px-3 py-2">
