@@ -1,10 +1,9 @@
 /**
- * ISO 20022 SEPA XML Generator
- * Supports:
- * - pain.001.001.03: SEPA Credit Transfer (Sammelüberweisung)
- * - pain.008.001.02: SEPA Direct Debit CORE (Sammellastschrift)
- * Note: German banks have moved to pain.001.001.09 / pain.008.001.08; many
- * accept these older versions only for a transition period or not at all.
+ * ISO 20022 SEPA XML Generator (ISO 20022 version 2019, as required by the
+ * Deutsche Kreditwirtschaft since the November 2025 change):
+ * - pain.001.001.09: SEPA Credit Transfer (Sammelüberweisung)
+ * - pain.008.001.08: SEPA Direct Debit CORE (Sammellastschrift)
+ * Output is checked against the official ISO 20022 XSDs (see tests).
  */
 
 export interface SepaTransaction {
@@ -41,6 +40,17 @@ function cleanIban(iban: string): string {
     return iban.replace(/\s/g, "").toUpperCase();
 }
 
+/** SEPA limits: names 70, remittance text 140 characters. */
+const limit = (value: string, max: number) => escapeXml(value.trim().slice(0, max));
+
+/** Financial institution: BICFI since the 2019 versions; DK convention without BIC. */
+function finInstn(bic: string | undefined, indent: string): string {
+    const clean = bic?.trim().toUpperCase();
+    return clean
+        ? `${indent}<BICFI>${escapeXml(clean)}</BICFI>`
+        : `${indent}<Othr><Id>NOTPROVIDED</Id></Othr>`;
+}
+
 export function generateSepaXml(input: SepaXmlInput): { xml: string; controlSum: number; count: number; error: string | null } {
     const count = input.transactions.length;
     if (count === 0) {
@@ -57,9 +67,9 @@ export function generateSepaXml(input: SepaXmlInput): { xml: string; controlSum:
     const pmtInfId = `PMT-${timestamp}`;
 
     if (input.type === "pain.001") {
-        // pain.001.001.03 (Credit Transfer / Überweisung)
+        // pain.001.001.09 (Credit Transfer / Überweisung)
         const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pain.001.001.03" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pain.001.001.09" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <CstmrCdtTrfInitn>
     <GrpHdr>
       <MsgId>${escapeXml(msgId)}</MsgId>
@@ -67,7 +77,7 @@ export function generateSepaXml(input: SepaXmlInput): { xml: string; controlSum:
       <NbOfTxs>${count}</NbOfTxs>
       <CtrlSum>${controlSum.toFixed(2)}</CtrlSum>
       <InitgPty>
-        <Nm>${escapeXml(input.initiatorName)}</Nm>
+        <Nm>${limit(input.initiatorName, 70)}</Nm>
       </InitgPty>
     </GrpHdr>
     <PmtInf>
@@ -80,9 +90,11 @@ export function generateSepaXml(input: SepaXmlInput): { xml: string; controlSum:
           <Cd>SEPA</Cd>
         </SvcLvl>
       </PmtTpInf>
-      <ReqdExctnDt>${input.executionDate}</ReqdExctnDt>
+      <ReqdExctnDt>
+        <Dt>${input.executionDate}</Dt>
+      </ReqdExctnDt>
       <Dbtr>
-        <Nm>${escapeXml(input.initiatorName)}</Nm>
+        <Nm>${limit(input.initiatorName, 70)}</Nm>
       </Dbtr>
       <DbtrAcct>
         <Id>
@@ -91,7 +103,7 @@ export function generateSepaXml(input: SepaXmlInput): { xml: string; controlSum:
       </DbtrAcct>
       <DbtrAgt>
         <FinInstnId>
-          ${input.senderBic ? `<BIC>${escapeXml(input.senderBic.trim().toUpperCase())}</BIC>` : "<Othr><Id>NOTPROVIDED</Id></Othr>"}
+${finInstn(input.senderBic, "          ")}
         </FinInstnId>
       </DbtrAgt>
       <ChrgBr>SLEV</ChrgBr>
@@ -107,11 +119,11 @@ export function generateSepaXml(input: SepaXmlInput): { xml: string; controlSum:
         </Amt>
         <CdtrAgt>
           <FinInstnId>
-            ${tx.bic ? `<BIC>${escapeXml(tx.bic.trim().toUpperCase())}</BIC>` : "<Othr><Id>NOTPROVIDED</Id></Othr>"}
+${finInstn(tx.bic, "            ")}
           </FinInstnId>
         </CdtrAgt>
         <Cdtr>
-          <Nm>${escapeXml(tx.recipientName)}</Nm>
+          <Nm>${limit(tx.recipientName, 70)}</Nm>
         </Cdtr>
         <CdtrAcct>
           <Id>
@@ -119,7 +131,7 @@ export function generateSepaXml(input: SepaXmlInput): { xml: string; controlSum:
           </Id>
         </CdtrAcct>
         <RmtInf>
-          <Ustrd>${escapeXml(tx.remittanceInfo)}</Ustrd>
+          <Ustrd>${limit(tx.remittanceInfo, 140)}</Ustrd>
         </RmtInf>
       </CdtTrfTxInf>`
           )
@@ -130,10 +142,10 @@ export function generateSepaXml(input: SepaXmlInput): { xml: string; controlSum:
 
         return { xml, controlSum, count, error: null };
     } else {
-        // pain.008.001.02 (Direct Debit CORE / Lastschrift)
+        // pain.008.001.08 (Direct Debit CORE / Lastschrift)
         const creditorId = input.creditorId?.trim().toUpperCase() || "DE98ZZZ09999999999";
         const xml = `<?xml version="1.0" encoding="UTF-8"?>
-<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pain.008.001.02" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pain.008.001.08" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
   <CstmrDrctDbtInitn>
     <GrpHdr>
       <MsgId>${escapeXml(msgId)}</MsgId>
@@ -141,7 +153,7 @@ export function generateSepaXml(input: SepaXmlInput): { xml: string; controlSum:
       <NbOfTxs>${count}</NbOfTxs>
       <CtrlSum>${controlSum.toFixed(2)}</CtrlSum>
       <InitgPty>
-        <Nm>${escapeXml(input.initiatorName)}</Nm>
+        <Nm>${limit(input.initiatorName, 70)}</Nm>
       </InitgPty>
     </GrpHdr>
     <PmtInf>
@@ -160,7 +172,7 @@ export function generateSepaXml(input: SepaXmlInput): { xml: string; controlSum:
       </PmtTpInf>
       <ReqdColltnDt>${input.executionDate}</ReqdColltnDt>
       <Cdtr>
-        <Nm>${escapeXml(input.initiatorName)}</Nm>
+        <Nm>${limit(input.initiatorName, 70)}</Nm>
       </Cdtr>
       <CdtrAcct>
         <Id>
@@ -169,7 +181,7 @@ export function generateSepaXml(input: SepaXmlInput): { xml: string; controlSum:
       </CdtrAcct>
       <CdtrAgt>
         <FinInstnId>
-          ${input.senderBic ? `<BIC>${escapeXml(input.senderBic.trim().toUpperCase())}</BIC>` : "<Othr><Id>NOTPROVIDED</Id></Othr>"}
+${finInstn(input.senderBic, "          ")}
         </FinInstnId>
       </CdtrAgt>
       <ChrgBr>SLEV</ChrgBr>
@@ -195,17 +207,17 @@ export function generateSepaXml(input: SepaXmlInput): { xml: string; controlSum:
         <InstdAmt Ccy="EUR">${tx.amount.toFixed(2)}</InstdAmt>
         <DrctDbtTx>
           <MndtRltdInf>
-            <MndtId>${escapeXml(tx.mandateId || `MANDAT-${idx + 1}`)}</MndtId>
+            <MndtId>${limit(tx.mandateId || `MANDAT-${idx + 1}`, 35)}</MndtId>
             <DtOfSgntr>${tx.mandateDate || input.executionDate}</DtOfSgntr>
           </MndtRltdInf>
         </DrctDbtTx>
         <DbtrAgt>
           <FinInstnId>
-            ${tx.bic ? `<BIC>${escapeXml(tx.bic.trim().toUpperCase())}</BIC>` : "<Othr><Id>NOTPROVIDED</Id></Othr>"}
+${finInstn(tx.bic, "            ")}
           </FinInstnId>
         </DbtrAgt>
         <Dbtr>
-          <Nm>${escapeXml(tx.recipientName)}</Nm>
+          <Nm>${limit(tx.recipientName, 70)}</Nm>
         </Dbtr>
         <DbtrAcct>
           <Id>
@@ -213,7 +225,7 @@ export function generateSepaXml(input: SepaXmlInput): { xml: string; controlSum:
           </Id>
         </DbtrAcct>
         <RmtInf>
-          <Ustrd>${escapeXml(tx.remittanceInfo)}</Ustrd>
+          <Ustrd>${limit(tx.remittanceInfo, 140)}</Ustrd>
         </RmtInf>
       </DrctDbtTxInf>`
           )

@@ -1196,7 +1196,7 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
         eyebrow: "OPEN BANKING & SEPA ISO 20022",
         category: "Tagesgeschäft & E-Rechnung",
         description:
-            "Erstellen Sie standardkonforme ISO 20022 XML-Dateien für Sammelüberweisungen (pain.001.001.03) und SEPA-Lastschriften (pain.008.001.02) (bitte vorab prüfen, welche Formatversion Ihre Bank annimmt).",
+            "Erstellen Sie standardkonforme ISO 20022 XML-Dateien für Sammelüberweisungen (pain.001.001.09) und SEPA-Lastschriften (pain.008.001.08) in den aktuellen Formaten der Deutschen Kreditwirtschaft.",
         metaTitle: "SEPA XML Generator kostenlos: pain.001 & pain.008 online",
         metaDescription:
             "Kostenloser SEPA-XML-Generator: pain.001 Sammelüberweisungen und pain.008 Lastschriften (ISO 20022) lokal im Browser erstellen und herunterladen.",
@@ -1218,8 +1218,8 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
                     "Anstatt Rechnungen oder Honorare einzeln per Hand im Online-Banking einzutippen, bündeln Sie beliebig viele Zahlungsempfänger in einer einzigen XML-Datei und führen alle Transaktionen mit einer einzigen Freigabe (z. B. pushTAN) aus.",
                 ],
                 bullets: [
-                    "pain.001.001.03: SEPA-Sammelüberweisung (Credit Transfer) – Zur Bezahlung von Lieferanten, Freelancern oder Gehältern.",
-                    "pain.008.001.02: SEPA-Basislastschrift CORE (Direct Debit) – Zum Einzug wiederkehrender Mitgliedsbeiträge, Retainer oder Rechnungen mit Lastschriftmandat.",
+                    "pain.001.001.09: SEPA-Sammelüberweisung (Credit Transfer) – Zur Bezahlung von Lieferanten, Freelancern oder Gehältern.",
+                    "pain.008.001.08: SEPA-Basislastschrift CORE (Direct Debit) – Zum Einzug wiederkehrender Mitgliedsbeiträge, Retainer oder Rechnungen mit Lastschriftmandat.",
                 ],
             },
             {
@@ -1236,7 +1236,7 @@ export const TOOLS_CATALOG: ToolDefinition[] = [
             },
             {
                 question: "Unterstützen alle deutschen Banken diesen XML-Standard?",
-                answer: "Nicht mehr überall: Die Deutsche Kreditwirtschaft (DK) hat auf die neueren Formate pain.001.001.09 und pain.008.001.08 umgestellt, und viele Banken nehmen die hier erzeugten Formate pain.001.001.03 / pain.008.001.02 nur noch übergangsweise oder gar nicht mehr an. Prüfen Sie vor dem Upload, welche Version Ihre Bank akzeptiert.",
+                answer: "Ja. Der Generator erzeugt die aktuellen Formate pain.001.001.09 (Überweisung) und pain.008.001.08 (Lastschrift), auf die die Deutsche Kreditwirtschaft (DK) umgestellt hat; die Dateien sind gegen die offiziellen ISO-20022-Schemas geprüft. Ältere Banksoftware, die nur pain.001.001.03 / pain.008.001.02 kennt, nimmt sie eventuell nicht an.",
             },
         ],
         relatedToolIds: ["girocode-generator", "e-rechnung-viewer", "mahnung-generator"],

@@ -286,7 +286,7 @@ export default function SepaXmlGenerator() {
                 </CardHeader>
                 <CardContent>
                 <div style={{ display: "flex", gap: 16, marginBottom: 12, alignItems: "center" }}>
-                    <Badge>{type === "pain.001" ? "pain.001.001.03" : "pain.008.001.02"}</Badge>
+                    <Badge>{type === "pain.001" ? "pain.001.001.09" : "pain.008.001.08"}</Badge>
                     <span style={{ fontSize: 13, color: "#475569" }}>
                         Anzahl Posten: <strong>{sepaResult.count}</strong>
                     </span>
