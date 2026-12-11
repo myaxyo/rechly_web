@@ -20,6 +20,7 @@ import DashboardInsights from "@/components/dashboard/DashboardInsights";
 import InvoiceStatusBadge from "@/components/dashboard/InvoiceStatusBadge";
 import InvoiceSummaryTiles from "@/components/dashboard/InvoiceSummaryTiles";
 import McpAnnouncement from "@/components/dashboard/McpAnnouncement";
+import TermineAnnouncement from "@/components/dashboard/TermineAnnouncement";
 
 /** Insights need some history before their numbers mean anything. */
 const MIN_INVOICES_FOR_INSIGHTS = 5;
@@ -364,6 +365,7 @@ export default function DashboardPage() {
 
             {analytics && invoices.length >= MIN_INVOICES_FOR_INSIGHTS && <DashboardInsights analytics={analytics} />}
 
+            <TermineAnnouncement />
             <McpAnnouncement />
         </div>
     );

@@ -19,6 +19,7 @@ import { toast } from "sonner";
 import type { Dayjs } from "dayjs";
 import { useLanguage } from "@/contexts/LanguageContext";
 import WeeklyHoursEditor from "@/components/termine/WeeklyHoursEditor";
+import FollowUpBar from "@/components/termine/FollowUpBar";
 import DateOverridesEditor from "@/components/termine/DateOverridesEditor";
 import { del, get, patch, post } from "@/lib/termine/client";
 import {
@@ -383,6 +384,7 @@ export default function TermineSchedulingHubPage() {
                 </TabsList>
 
                 <TabsContent value="bookings">
+                    <FollowUpBar rows={rows} onDone={load} />
                     <div className="mb-4 flex flex-wrap items-center gap-2">
                         <Input
                             type="search"

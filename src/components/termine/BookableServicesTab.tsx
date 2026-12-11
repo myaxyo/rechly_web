@@ -81,6 +81,16 @@ interface ServiceFormState {
     staffIds: string[];
 }
 
+/** Common starting points; price and duration stay editable. */
+const SERVICE_TEMPLATES: Array<{ name: string; durationMinutes: number; priceEur: number; cleanupMinutes?: number }> = [
+    { name: "Kostenloses Erstgespräch", durationMinutes: 30, priceEur: 0 },
+    { name: "Beratung", durationMinutes: 60, priceEur: 90 },
+    { name: "Online-Meeting", durationMinutes: 45, priceEur: 60 },
+    { name: "Haarschnitt", durationMinutes: 45, priceEur: 35, cleanupMinutes: 10 },
+    { name: "Massage", durationMinutes: 60, priceEur: 65, cleanupMinutes: 15 },
+    { name: "Vor-Ort-Termin", durationMinutes: 90, priceEur: 120, cleanupMinutes: 30 },
+];
+
 const EMPTY_FORM: ServiceFormState = {
     productId: "",
     name: "",
@@ -437,6 +447,33 @@ export default function BookableServicesTab({
                         </DialogTitle>
                     </DialogHeader>
                     <div className="flex max-h-[70vh] flex-col gap-4 overflow-y-auto pr-1">
+                        {!editing && !values.name && (
+                            <div className="flex flex-col gap-1.5">
+                                <span className="text-sm font-medium">{l("Schnellstart mit Vorlage", "Start from a template")}</span>
+                                <div className="flex flex-wrap gap-1.5">
+                                    {SERVICE_TEMPLATES.map((tpl) => (
+                                        <Button
+                                            key={tpl.name}
+                                            type="button"
+                                            variant="outline"
+                                            size="sm"
+                                            className="h-7 px-2 text-xs"
+                                            onClick={() =>
+                                                setValues((prev) => ({
+                                                    ...prev,
+                                                    name: tpl.name,
+                                                    durationMinutes: tpl.durationMinutes,
+                                                    priceEur: tpl.priceEur,
+                                                    cleanupMinutes: tpl.cleanupMinutes ?? prev.cleanupMinutes,
+                                                }))
+                                            }
+                                        >
+                                            {tpl.name} · {tpl.durationMinutes} min
+                                        </Button>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
                         <div className="flex flex-col gap-1.5">
                             <Label htmlFor="service-product">
                                 {l(
@@ -531,7 +568,7 @@ export default function BookableServicesTab({
                                 )}
                             </div>
                             <div className="flex flex-col gap-1.5">
-                                <Label htmlFor="service-price">{l("Preis (EUR)", "Price (EUR)")}</Label>
+                                <Label htmlFor="service-price">{l("Preis netto (EUR)", "Net price (EUR)")}</Label>
                                 <DecimalInput
                                     id="service-price"
                                     min={0}
