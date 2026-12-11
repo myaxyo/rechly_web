@@ -23,7 +23,25 @@ export interface CompanyBookingDefaults {
     contactPhone?: string;
     address?: string;
     website?: string;
+    isSmallBusiness?: boolean;
+    isFlatRateFarming?: boolean;
+    /** Imprint data shown on the public booking page (§ 5 DDG). */
+    legal?: CompanyLegalInfo;
 }
+
+export interface CompanyLegalInfo {
+    name: string;
+    legalForm?: string;
+    address?: string;
+    email?: string;
+    phone?: string;
+    vatId?: string;
+    commercialRegisterNumber?: string;
+    registryCourt?: string;
+    managingDirectors?: string;
+}
+
+const text = (value: unknown) => (typeof value === "string" && value.trim() ? value.trim() : undefined);
 
 export async function loadCompanyDefaults(
     db: Databases,
@@ -49,6 +67,21 @@ export async function loadCompanyDefaults(
             contactPhone: typeof doc.phone === "string" && doc.phone.trim() ? doc.phone.trim() : undefined,
             address: addressParts.length ? addressParts.join(", ") : undefined,
             website: typeof doc.website === "string" && doc.website.trim() ? doc.website.trim() : undefined,
+            isSmallBusiness: doc.isSmallBusiness === true,
+            isFlatRateFarming: doc.isFlatRateFarming === true,
+            legal: text(doc.name)
+                ? {
+                      name: text(doc.name)!,
+                      legalForm: text(doc.legalForm),
+                      address: addressParts.length ? addressParts.join(", ") : undefined,
+                      email: text(doc.email),
+                      phone: text(doc.phone),
+                      vatId: text(doc.vatId),
+                      commercialRegisterNumber: text(doc.commercialRegisterNumber),
+                      registryCourt: text(doc.registryCourt),
+                      managingDirectors: text(doc.managingDirectors),
+                  }
+                : undefined,
         };
     } catch {
         return {};

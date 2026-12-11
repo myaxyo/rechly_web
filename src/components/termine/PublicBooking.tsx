@@ -1,6 +1,8 @@
 "use client";
 import { useMemo, useRef, useState } from "react";
 import { ArrowLeft, CheckCircle2, Clock, Info, Loader2, Search, XCircle } from "lucide-react";
+import { formatNoticePeriod } from "@/lib/termine/format";
+import type { CompanyLegalInfo } from "@/lib/termine/settings-defaults";
 import { toast } from "sonner";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -50,11 +52,14 @@ export interface PublicBusiness {
     contactPhone?: string;
     address?: string;
     website?: string;
+    pricesIncludeVat?: boolean;
+    legal?: CompanyLegalInfo;
 }
-const price = (service: PublicService) =>
+/** Final price for consumers; § 19 UStG small businesses charge no VAT. */
+const price = (service: PublicService, business: PublicBusiness) =>
     new Intl.NumberFormat("de-DE", { style: "currency", currency: service.currency }).format(
         (service.priceCents || 0) / 100,
-    );
+    ) + (business.pricesIncludeVat ? " inkl. MwSt." : "");
 const ANY_STAFF = "__any__";
 export default function PublicBooking({
     business,
@@ -68,6 +73,7 @@ export default function PublicBooking({
     const [step, setStep] = useState(0),
         [serviceId, setServiceId] = useState(""),
         [staffId, setStaffId] = useState(""),
+        honeypotRef = useRef<HTMLInputElement>(null),
         [query, setQuery] = useState(""),
         [slot, setSlot] = useState<BookingSlot | null>(null);
     const [error, setError] = useState(""),
@@ -145,9 +151,11 @@ export default function PublicBooking({
                 body: JSON.stringify({
                     ...values,
                     serviceId: service.id,
-                    staffId: slot.staffId,
+                    // Only a person the customer chose; otherwise the server spreads bookings.
+                    staffId: staffId || undefined,
                     startUtc: slot.startUtc,
                     idempotencyKey: attempt.current.key,
+                    website: honeypotRef.current?.value || undefined,
                 }),
             });
             const data = await response.json();
@@ -174,7 +182,7 @@ export default function PublicBooking({
             <h2>{service.name}</h2>
             <p>
                 {service.durationMinutes} Minuten
-                {business.showPrices && service.priceCents !== undefined ? " · " + price(service) : ""}
+                {business.showPrices && service.priceCents !== undefined ? " · " + price(service, business) : ""}
             </p>
             {slot && (
                 <p>
@@ -197,11 +205,11 @@ export default function PublicBooking({
                 <p>
                     Online stornieren{" "}
                     {business.cancelNoticeMinutes
-                        ? `bis ${business.cancelNoticeMinutes} Minuten vorher`
+                        ? `bis ${formatNoticePeriod(business.cancelNoticeMinutes)} vorher`
                         : "bis zum Terminbeginn"}
                     . Umbuchen{" "}
                     {business.rescheduleNoticeMinutes
-                        ? `bis ${business.rescheduleNoticeMinutes} Minuten vorher`
+                        ? `bis ${formatNoticePeriod(business.rescheduleNoticeMinutes)} vorher`
                         : "bis zum Terminbeginn"}
                     .
                 </p>
@@ -346,7 +354,7 @@ export default function PublicBooking({
                                                     <span className="buchen-service-meta">
                                                         {s.durationMinutes} Minuten
                                                         {business.showPrices && s.priceCents !== undefined
-                                                            ? " · " + price(s)
+                                                            ? " · " + price(s, business)
                                                             : ""}
                                                         <span aria-hidden="true"> →</span>
                                                     </span>
@@ -460,6 +468,11 @@ export default function PublicBooking({
                                                     disabled={submitting}
                                                     className="flex flex-col gap-4 border-0 p-0"
                                                 >
+                                                    {/* Left empty by people; filled in by form bots. */}
+                                                    <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
+                                                        <label htmlFor="website">Website</label>
+                                                        <input ref={honeypotRef} id="website" name="website" type="text" tabIndex={-1} autoComplete="off" />
+                                                    </div>
                                                     <div className="flex flex-col gap-2">
                                                         <Label htmlFor="customerName">Name</Label>
                                                         <Input
@@ -563,6 +576,28 @@ export default function PublicBooking({
                     <a href={business.website} target="_blank" rel="noreferrer">
                         Website
                     </a>
+                )}
+                {business.legal && (
+                    <details className="buchen-imprint">
+                        <summary>Impressum</summary>
+                        <address>
+                            {business.legal.legalForm && !business.legal.name.includes(business.legal.legalForm)
+                                ? `${business.legal.name} ${business.legal.legalForm}`
+                                : business.legal.name}
+                            {business.legal.address && <><br />{business.legal.address}</>}
+                            {business.legal.managingDirectors && <><br />Vertreten durch: {business.legal.managingDirectors}</>}
+                            {business.legal.phone && <><br />Telefon: {business.legal.phone}</>}
+                            {business.legal.email && <><br />E-Mail: {business.legal.email}</>}
+                            {business.legal.commercialRegisterNumber && (
+                                <>
+                                    <br />
+                                    {business.legal.registryCourt ? `${business.legal.registryCourt}, ` : ""}
+                                    {business.legal.commercialRegisterNumber}
+                                </>
+                            )}
+                            {business.legal.vatId && <><br />USt-IdNr.: {business.legal.vatId}</>}
+                        </address>
+                    </details>
                 )}
                 <a href="/datenschutz" target="_blank" rel="noreferrer">
                     Datenschutz

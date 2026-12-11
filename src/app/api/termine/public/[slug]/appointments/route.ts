@@ -14,11 +14,21 @@ export async function POST(request: Request, { params }: { params: Promise<{ slu
             PUBLIC_LIMITS.bookingCreate.max,
             PUBLIC_LIMITS.bookingCreate.windowMs,
         );
-        if (!rl.ok)
+        const hourly = rl.ok
+            ? rateLimit(
+                  "book-hour:" + clientIp(request),
+                  PUBLIC_LIMITS.bookingCreateHourly.max,
+                  PUBLIC_LIMITS.bookingCreateHourly.windowMs,
+              )
+            : rl;
+        if (!rl.ok || !hourly.ok)
             return NextResponse.json(
-                { error: "Zu viele Buchungsversuche. Bitte kurz warten." },
-                { status: 429, headers: { "Retry-After": String(rl.retryAfterSec) } },
+                { error: "Zu viele Buchungsversuche. Bitte später erneut versuchen." },
+                { status: 429, headers: { "Retry-After": String((rl.ok ? hourly : rl).retryAfterSec) } },
             );
+        // Honeypot: the hidden "website" field is only filled in by bots.
+        if (typeof body.website === "string" && body.website.trim())
+            throw new TermineError("Buchung fehlgeschlagen. Bitte erneut versuchen.");
         if (typeof body.serviceId !== "string" || typeof body.startUtc !== "string")
             throw new TermineError("Bitte Leistung und Uhrzeit auswählen.");
         const { slug } = await params,

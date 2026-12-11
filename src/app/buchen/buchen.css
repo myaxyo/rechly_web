@@ -263,3 +263,17 @@
         grid-template-columns: 1fr;
     }
 }
+.buchen-imprint summary {
+    color: #64748b;
+    cursor: pointer;
+}
+.buchen-imprint[open] {
+    flex-basis: 100%;
+    order: 10;
+}
+.buchen-imprint address {
+    margin-top: 6px;
+    font-style: normal;
+    line-height: 1.6;
+    color: #475569;
+}

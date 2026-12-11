@@ -29,5 +29,6 @@ export { clientIp } from "@/lib/server/security";
 export const PUBLIC_LIMITS = {
     availability: { max: 60, windowMs: 60_000 },
     bookingCreate: { max: 10, windowMs: 60_000 },
+    bookingCreateHourly: { max: 30, windowMs: 3_600_000 },
     manage: { max: 30, windowMs: 60_000 },
 } as const;
