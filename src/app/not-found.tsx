@@ -22,7 +22,8 @@ export default function NotFound() {
                     display: "flex",
                     alignItems: "center",
                     justifyContent: "center",
-                    padding: "48px 24px",
+                    // The navbar is fixed and 72px tall: keep the content below it.
+                    padding: "120px 24px 48px",
                 }}
             >
                 <div style={{ maxWidth: 520, textAlign: "center" }}>
