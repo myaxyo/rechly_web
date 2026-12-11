@@ -22,8 +22,24 @@ test("header search and account boxes shrink instead of overflowing", () => {
     // the search label flexes, and the account e-mail is width-capped
     // with truncation instead of pushing actions off the edge.
     assert.match(shell, /sticky top-0 z-30 flex h-14 items-center/);
-    assert.match(shell, /truncate text-base font-semibold/);
+    assert.match(shell, /<h1 className="min-w-0 truncate font-semibold/);
     assert.match(shell, /hidden max-w-44 truncate/);
+});
+
+test("opening a header menu keeps the header sticky and in place", () => {
+    // Regression: Radix menus lock scrolling with `body { overflow: hidden }`.
+    // With an overflow rule on <html>, that turned <body> into its own scroll
+    // box: the sticky header scrolled away and the layout shifted sideways.
+    const css = readFileSync("src/app/globals.css", "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    const htmlRule = css.match(/(?:^|\})\s*html\s*\{([^}]*)\}/)?.[1] ?? "";
+    assert.ok(htmlRule.includes("scroll-behavior"), "html rule not found");
+    assert.doesNotMatch(htmlRule, /overflow/);
+});
+
+test("feedback contact stays visible outside the account menu", () => {
+    assert.match(shell, /FEEDBACK_MAILTO = "mailto:admin@rechly\.de/);
+    // Header button and sidebar footer link.
+    assert.equal(shell.match(/href=\{FEEDBACK_MAILTO\}/g)?.length, 2);
 });
 
 test("dashboard brand uses the real logo image, not a letter placeholder", () => {
