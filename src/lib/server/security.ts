@@ -198,7 +198,7 @@ export function localAiEndpointsAllowed(): boolean {
 
 /** Shown when a hosted (non-local) instance is asked to use local Ollama. */
 export const LOCAL_AI_HOSTED_MESSAGE =
-    "Local Ollama is only available in Rechly Desktop and local installations — a hosted server cannot reach Ollama on your computer. On this instance, choose a cloud provider (OpenAI, Anthropic, or OpenRouter) instead.";
+    "Local Ollama is only available in Rechly Desktop and local installations — a hosted server cannot reach Ollama on your computer. On this instance, choose a cloud provider (OpenAI, Anthropic, Google Gemini, Mistral, xAI or OpenRouter) instead.";
 
 /**
  * Whether the given AI provider may run on this instance. "ollama" always

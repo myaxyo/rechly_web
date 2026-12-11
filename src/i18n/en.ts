@@ -561,6 +561,11 @@ export const en = {
             "{used} of {limit} requests used, {remaining} remaining.",
         "settings.aiProviderOpenAI": "OpenAI",
         "settings.aiProviderAnthropic": "Anthropic",
+        "settings.aiProviderGemini": "Google Gemini",
+        "settings.aiProviderMistral": "Mistral AI (EU)",
+        "settings.aiProviderXai": "xAI Grok",
+        "settings.aiModelSuggestions": "Current models:",
+        "settings.aiModelNotSuggested": "This model is not in the list of current models. If requests fail, pick a model from the list.",
         "settings.aiProviderOpenRouter": "OpenRouter",
         "settings.aiProviderOllama": "Ollama (Local / GDPR-compliant)",
         "settings.aiBaseUrl": "Local Server URL (Ollama / OpenAI-compatible)",
@@ -570,7 +575,7 @@ export const en = {
             "100% Local & GDPR-compliant: With Ollama your invoice data stays on your own device/server. No API key required.",
         "settings.aiOllamaHostedTitle": "Local AI is only available in Rechly Desktop",
         "settings.aiOllamaHostedBody":
-            "This online instance cannot reach Ollama on your computer — “localhost” here would mean the server, not your device. For local AI please use Rechly Desktop or a local installation. Online, OpenAI, Anthropic, and OpenRouter are available.",
+            "This online instance cannot reach Ollama on your computer — “localhost” here would mean the server, not your device. For local AI please use Rechly Desktop or a local installation. Online, OpenAI, Anthropic, Google Gemini, Mistral, xAI and OpenRouter are available.",
         "invoiceCreate.aiQuickTitle": "AI Quick Fill (Text-to-Invoice)",
         "invoiceCreate.aiQuickDesc":
             "Describe your invoice in one sentence — client, line items, prices, and due date are detected automatically.",

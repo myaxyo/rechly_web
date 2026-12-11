@@ -554,7 +554,7 @@ export const PLATFORM_GUIDES: HelpGuide[] = [
                 id: "anbieter-einrichten",
                 title: "2. Anbieter und Modell einrichten",
                 steps: [
-                    "Öffne KI & MCP → KI in Rechly. Wähle Ollama, OpenAI, Anthropic oder OpenRouter und trage das gewünschte Modell ein beziehungsweise wähle eine angebotene Voreinstellung.",
+                    "Öffne KI & MCP → KI in Rechly. Wähle einen Anbieter (OpenAI, Anthropic, Google Gemini, Mistral, xAI Grok, OpenRouter oder lokal Ollama) und ein Modell. Unter dem Modellfeld stehen die aktuellen Modelle des Anbieters, das günstigste zuerst; du kannst auch einen anderen Modellnamen eintragen.",
                     "Hinterlege bei Cloud-Anbietern deinen API-Schlüssel. Er wird serverseitig verschlüsselt gespeichert, wenn die Installation entsprechend konfiguriert ist. Verrate ihn nicht im Chat, in Tickets oder Screenshots.",
                     "Passe die Basis-URL nur an, wenn du einen abweichenden kompatiblen Endpoint oder einen eigenen Ollama-Server nutzt. Für Ollama ist in der Regel kein Schlüssel erforderlich.",
                     "Formuliere die Systemanweisung knapp und sachlich. Sie soll Ton und Zweck vorgeben, aber keine Geschäftsregeln vortäuschen, die Rechly nicht prüft.",
@@ -588,7 +588,7 @@ export const PLATFORM_GUIDES: HelpGuide[] = [
                 id: "kosten-datenschutz",
                 title: "5. Kosten und Datenfluss steuern",
                 bullets: [
-                    "Bei OpenAI, Anthropic oder OpenRouter werden die Inhalte der jeweiligen Anfrage an den Anbieter gesendet. Prüfe dessen Vertrags-, Speicher- und Trainingsbedingungen.",
+                    "Bei Cloud-Anbietern (OpenAI, Anthropic, Google, Mistral, xAI, OpenRouter) werden die Inhalte der jeweiligen Anfrage an den Anbieter gesendet. Prüfe dessen Vertrags-, Speicher- und Trainingsbedingungen. Mistral AI hat seinen Sitz in der EU; bei den anderen Anbietern können Daten außerhalb der EU verarbeitet werden.",
                     "Ollama kann lokal beziehungsweise im eigenen Netz arbeiten. Dann hängen Datenschutz, Leistung und Verfügbarkeit von deiner eigenen Hardware und Absicherung ab.",
                     "Jeder Test und jede Formulierung kann API-Kosten erzeugen. Halte Systemanweisung und Eingaben knapp und beobachte die Nutzung im Anbieterkonto.",
                     "Gib keine Passwörter, MCP-Token, vollständigen Bankdaten oder unnötigen Personendaten in freie KI-Felder ein.",

@@ -20,35 +20,101 @@ export const DEFAULT_OLLAMA_BASE_URL =
 const VALID_PROVIDERS: AIProvider[] = [
     "openai",
     "anthropic",
+    "gemini",
+    "mistral",
+    "xai",
     "openrouter",
     "ollama",
 ];
 const ENCRYPTION_ALGORITHM = "aes-256-gcm";
 const DEFAULT_DAILY_AI_REQUEST_LIMIT = 100;
+
+/**
+ * Suggested models per provider, cheapest first: the first entry is the
+ * default after switching providers. Users can still type any model name.
+ * Last reviewed against the providers' model pages in December 2026.
+ */
 export const AI_MODEL_PRESETS: Record<AIProvider, string[]> = {
-    openai: ["gpt-4o-mini", "gpt-4.1-mini", "gpt-4.1", "o4-mini"],
+    openai: ["gpt-6-luna", "gpt-6.1-terra", "gpt-6.2-sol", "gpt-6.2-astra"],
     anthropic: [
-        "claude-3-5-haiku-latest",
-        "claude-3-5-sonnet-latest",
-        "claude-3-7-sonnet-latest",
+        "claude-haiku-5-5",
+        "claude-sonnet-5-5",
+        "claude-opus-5-5",
+        "claude-fable-5-2",
     ],
+    gemini: [
+        "gemini-3.5-flash-lite",
+        "gemini-3.8-flash",
+        "gemini-4-hydrogen",
+        "gemini-4-neon",
+        "gemini-4-carbon",
+    ],
+    mistral: ["mistral-small-latest", "mistral-large-latest", "ministral-8b-latest"],
+    xai: ["grok-4.3", "grok-4.7"],
     openrouter: [
         "openrouter/auto",
-        "openai/gpt-4o-mini",
-        "anthropic/claude-3.5-sonnet",
-        "google/gemini-2.0-flash-001",
+        "openai/gpt-6-luna",
+        "anthropic/claude-haiku-5.5",
+        "google/gemini-3.5-flash-lite",
+        "mistralai/mistral-small-2603",
+        "anthropic/claude-sonnet-5.5",
     ],
     ollama: [
         "jonprompter/Rechly-DE-3B",
         "rechly-de-3b",
-        "qwen2.5:3b",
-        "qwen2.5:7b",
-        "llama3.2:3b",
-        "gemma3:4b",
-        "mistral:7b",
-        "deepseek-r1:7b",
+        "qwen3.5:4b",
+        "qwen3.5:9b",
+        "gemma4:e4b",
+        "gemma4:12b",
+        "ministral-3:8b",
+        "gpt-oss:20b",
     ],
 };
+
+/** Vision model used for receipt scanning with Ollama when none is set. */
+export const DEFAULT_OLLAMA_VISION_MODEL = "qwen3-vl:8b";
+
+/** Fixed OpenAI-compatible endpoints of the cloud providers. */
+const OPENAI_COMPATIBLE_BASE_URLS: Partial<Record<AIProvider, string>> = {
+    openai: "https://api.openai.com/v1",
+    gemini: "https://generativelanguage.googleapis.com/v1beta/openai",
+    mistral: "https://api.mistral.ai/v1",
+    xai: "https://api.x.ai/v1",
+    openrouter: "https://openrouter.ai/api/v1",
+};
+
+/**
+ * Base URL for an OpenAI-compatible `/chat/completions` call, or null for
+ * Anthropic, which uses its own Messages API.
+ */
+export function openAICompatibleBaseUrl(
+    provider: AIProvider,
+    ollamaBaseUrl?: string,
+): string | null {
+    if (provider === "anthropic") return null;
+    if (provider === "ollama") return normalizeOllamaBaseUrl(ollamaBaseUrl);
+    return OPENAI_COMPATIBLE_BASE_URLS[provider] ?? null;
+}
+
+/**
+ * Request fields that differ between providers. OpenAI's current models
+ * reject a custom temperature and expect `max_completion_tokens`; Gemini 3+
+ * is tuned for its default temperature. A fixed low temperature is only
+ * sent where it is known to be accepted and helps short business texts.
+ */
+export function chatCompletionOptions(
+    provider: AIProvider,
+    maxTokens?: number,
+): Record<string, number> {
+    const options: Record<string, number> = {};
+    if (provider === "ollama" || provider === "mistral") {
+        options.temperature = 0.3;
+    }
+    if (maxTokens !== undefined) {
+        options[provider === "openai" ? "max_completion_tokens" : "max_tokens"] = maxTokens;
+    }
+    return options;
+}
 
 export type StoredAISettings = {
     provider: AIProvider;
@@ -318,7 +384,7 @@ async function runOpenAICompatibleChat(
         },
         body: JSON.stringify({
             model: settings.model,
-            temperature: 0.3,
+            ...chatCompletionOptions(settings.provider),
             messages: [
                 ...(settings.system_prompt
                     ? [{ role: "system", content: settings.system_prompt }]
@@ -368,7 +434,8 @@ async function runAnthropicChat(
         },
         body: JSON.stringify({
             model: settings.model,
-            max_tokens: 800,
+            // Room for adaptive thinking on current Claude models.
+            max_tokens: 2000,
             system: settings.system_prompt,
             messages: [{ role: "user", content: prompt }],
         }),
@@ -412,27 +479,15 @@ export async function generateAIText(
 
     if (settings.provider === "anthropic") {
         content = await runAnthropicChat(settings, prompt);
-    } else if (settings.provider === "openrouter") {
-        content = await runOpenAICompatibleChat(
-            settings,
-            prompt,
-            "https://openrouter.ai/api/v1",
-        );
-    } else if (settings.provider === "ollama") {
-        if (!isLocalProviderAllowed(settings.provider)) {
+    } else {
+        if (settings.provider === "ollama" && !isLocalProviderAllowed(settings.provider)) {
             throw new Error(LOCAL_AI_HOSTED_MESSAGE);
         }
-        content = await runOpenAICompatibleChat(
-            settings,
-            prompt,
-            normalizeOllamaBaseUrl(settings.base_url),
-        );
-    } else {
-        content = await runOpenAICompatibleChat(
-            settings,
-            prompt,
-            "https://api.openai.com/v1",
-        );
+        const baseUrl = openAICompatibleBaseUrl(settings.provider, settings.base_url);
+        if (!baseUrl) {
+            throw new Error("Unsupported AI provider");
+        }
+        content = await runOpenAICompatibleChat(settings, prompt, baseUrl);
     }
 
     return {

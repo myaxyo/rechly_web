@@ -260,7 +260,14 @@ export interface DashboardAnalytics {
     generatedAt: string;
 }
 
-export type AIProvider = "openai" | "anthropic" | "openrouter" | "ollama";
+export type AIProvider =
+    | "openai"
+    | "anthropic"
+    | "gemini"
+    | "mistral"
+    | "xai"
+    | "openrouter"
+    | "ollama";
 
 export interface AISettings {
     provider: AIProvider;

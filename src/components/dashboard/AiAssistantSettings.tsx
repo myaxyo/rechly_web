@@ -18,6 +18,16 @@ import {
     Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 
+/** Typical key prefix per provider, so the field hints at the right key. */
+const API_KEY_PLACEHOLDERS: Partial<Record<AIProvider, string>> = {
+    openai: "sk-...",
+    anthropic: "sk-ant-...",
+    gemini: "AIza...",
+    xai: "xai-...",
+    openrouter: "sk-or-...",
+    ollama: "Optional...",
+};
+
 interface AiValues {
     provider: AIProvider;
     model: string;
@@ -61,12 +71,15 @@ export default function AiAssistantSettings() {
     const [aiModelPresets, setAiModelPresets] = useState<Record<AIProvider, string[]>>({
         openai: [],
         anthropic: [],
+        gemini: [],
+        mistral: [],
+        xai: [],
         openrouter: [],
         ollama: [],
     });
     const [aiValues, setAiValues] = useState<AiValues>({
         provider: "openai",
-        model: "gpt-4o-mini",
+        model: "",
         base_url: "http://localhost:11434/v1",
         api_key: "",
         system_prompt: "You are Rechly AI. Help the user write invoice-related text clearly and concisely.",
@@ -164,9 +177,16 @@ export default function AiAssistantSettings() {
         { value: "ollama", label: t("settings.aiProviderOllama"), disabled: !aiLocalAllowed },
         { value: "openai", label: t("settings.aiProviderOpenAI") },
         { value: "anthropic", label: t("settings.aiProviderAnthropic") },
+        { value: "gemini", label: t("settings.aiProviderGemini") },
+        { value: "mistral", label: t("settings.aiProviderMistral") },
+        { value: "xai", label: t("settings.aiProviderXai") },
         { value: "openrouter", label: t("settings.aiProviderOpenRouter") },
     ];
     const modelOptions = aiModelPresets[selectedProvider] || [];
+    const trimmedModel = aiValues.model.trim();
+    // A saved model that is no longer suggested may have been retired by the provider.
+    const modelNotSuggested =
+        !aiLoading && modelOptions.length > 0 && trimmedModel !== "" && !modelOptions.includes(trimmedModel);
 
     return (
         <div className="flex max-w-3xl flex-col gap-4">
@@ -271,6 +291,27 @@ export default function AiAssistantSettings() {
                                         <option key={model} value={model} />
                                     ))}
                                 </datalist>
+                                {modelOptions.length > 0 && (
+                                    <div className="flex flex-wrap items-center gap-1.5">
+                                        <span className="text-xs text-muted-foreground">{t("settings.aiModelSuggestions")}</span>
+                                        {modelOptions.map((model) => (
+                                            <Button
+                                                key={model}
+                                                type="button"
+                                                size="sm"
+                                                variant={model === trimmedModel ? "secondary" : "outline"}
+                                                className="h-7 px-2 font-mono text-xs"
+                                                aria-pressed={model === trimmedModel}
+                                                onClick={() => setAi({ model })}
+                                            >
+                                                {model}
+                                            </Button>
+                                        ))}
+                                    </div>
+                                )}
+                                {modelNotSuggested && (
+                                    <p className="text-xs text-amber-700 dark:text-amber-400">{t("settings.aiModelNotSuggested")}</p>
+                                )}
                             </>
                         </Field>
 
@@ -285,7 +326,7 @@ export default function AiAssistantSettings() {
                             hint={selectedProvider === "ollama" ? "Optional für lokale Server (Standard: nicht benötigt)" : t("settings.aiApiKeyHelp")}>
                             <Input id="ai-key" type="password" value={aiValues.api_key ?? ""}
                                 onChange={(e) => setAi({ api_key: e.target.value })}
-                                placeholder={selectedProvider === "ollama" ? "Optional..." : "sk-..."} />
+                                placeholder={API_KEY_PLACEHOLDERS[selectedProvider] ?? ""} />
                         </Field>
 
                         <p className={aiKeyConfigured ? "text-sm text-emerald-600" : "text-sm text-muted-foreground"}>

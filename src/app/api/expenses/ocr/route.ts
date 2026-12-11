@@ -1,8 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createSessionClient } from "@/lib/appwrite-server";
 import {
+    AI_MODEL_PRESETS,
     AI_PREFS_KEY,
-    DEFAULT_OLLAMA_BASE_URL,
+    chatCompletionOptions,
+    DEFAULT_OLLAMA_VISION_MODEL,
+    openAICompatibleBaseUrl,
     resolveAISettings,
     sanitizeStoredAISettings,
 } from "@/lib/server/ai";
@@ -106,7 +109,7 @@ If any field is unclear, use null. Return only valid JSON.`;
 
         if (userSettings?.provider === "anthropic" || (!userSettings && process.env.ANTHROPIC_API_KEY && !process.env.OPENAI_API_KEY)) {
             const anthropicKey = userSettings?.api_key || process.env.ANTHROPIC_API_KEY!;
-            const anthropicModel = userSettings?.model || "claude-3-haiku-20240307";
+            const anthropicModel = userSettings?.model || AI_MODEL_PRESETS.anthropic[0];
 
             const res = await fetch("https://api.anthropic.com/v1/messages", {
                 method: "POST",
@@ -117,7 +120,8 @@ If any field is unclear, use null. Return only valid JSON.`;
                 },
                 body: JSON.stringify({
                     model: anthropicModel,
-                    max_tokens: 300,
+                    // Leaves room for adaptive thinking before the JSON answer.
+                    max_tokens: 1500,
                     messages: [
                         {
                             role: "user",
@@ -156,21 +160,14 @@ If any field is unclear, use null. Return only valid JSON.`;
                 }
             }
         } else {
-            // OpenAI, OpenRouter, Ollama, or default OpenAI env var
-            let baseUrl = "https://api.openai.com/v1";
+            // Every other provider speaks the OpenAI-compatible API; without
+            // own settings the server's OPENAI_API_KEY is used.
+            const provider = userSettings?.provider ?? "openai";
+            const baseUrl = openAICompatibleBaseUrl(provider, userSettings?.base_url) ?? "https://api.openai.com/v1";
             const effectiveKey = apiKey || "ollama";
-            let model = "gpt-4o-mini";
-
-            if (userSettings?.provider === "ollama") {
-                baseUrl = (userSettings.base_url || DEFAULT_OLLAMA_BASE_URL).replace(/\/+$/, "");
-                if (!baseUrl.endsWith("/v1")) baseUrl = `${baseUrl}/v1`;
-                model = userSettings.model || "qwen2.5-vl:7b";
-            } else if (userSettings?.provider === "openrouter") {
-                baseUrl = "https://openrouter.ai/api/v1";
-                model = userSettings.model || "openai/gpt-4o-mini";
-            } else if (userSettings?.provider === "openai") {
-                model = userSettings.model || "gpt-4o-mini";
-            }
+            const model =
+                userSettings?.model ||
+                (provider === "ollama" ? DEFAULT_OLLAMA_VISION_MODEL : AI_MODEL_PRESETS[provider][0]);
 
             const verdict = validateOutboundAiUrl(baseUrl);
             if (!verdict.ok) {
@@ -202,7 +199,8 @@ If any field is unclear, use null. Return only valid JSON.`;
                             ],
                         },
                     ],
-                    max_tokens: 300,
+                    // Reasoning models count their thinking against this limit.
+                    ...chatCompletionOptions(provider, 1500),
                 }),
                 signal: AbortSignal.timeout(60_000),
             });

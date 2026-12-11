@@ -568,6 +568,11 @@ export const de = {
             "{used} von {limit} Anfragen genutzt, {remaining} verbleibend.",
         "settings.aiProviderOpenAI": "OpenAI",
         "settings.aiProviderAnthropic": "Anthropic",
+        "settings.aiProviderGemini": "Google Gemini",
+        "settings.aiProviderMistral": "Mistral AI (EU)",
+        "settings.aiProviderXai": "xAI Grok",
+        "settings.aiModelSuggestions": "Aktuelle Modelle:",
+        "settings.aiModelNotSuggested": "Dieses Modell steht nicht in der Liste aktueller Modelle. Falls Anfragen fehlschlagen, ein Modell aus der Liste wählen.",
         "settings.aiProviderOpenRouter": "OpenRouter",
         "settings.aiProviderOllama": "Ollama (Lokal / DSGVO-konform)",
         "settings.aiBaseUrl": "Lokale Server-URL (Ollama / OpenAI-kompatibel)",
@@ -577,7 +582,7 @@ export const de = {
             "100% Lokal & DSGVO-konform: Mit Ollama bleiben Ihre Rechnungsdaten auf Ihrem eigenen Gerät/Server. Kein API-Schlüssel erforderlich.",
         "settings.aiOllamaHostedTitle": "Lokale KI ist nur in Rechly Desktop verfügbar",
         "settings.aiOllamaHostedBody":
-            "Diese Online-Instanz kann Ollama auf Ihrem Computer nicht erreichen — „localhost“ wäre hier der Server, nicht Ihr Gerät. Für lokale KI nutzen Sie bitte Rechly Desktop oder eine lokale Installation. Online stehen OpenAI, Anthropic und OpenRouter zur Verfügung.",
+            "Diese Online-Instanz kann Ollama auf Ihrem Computer nicht erreichen — „localhost“ wäre hier der Server, nicht Ihr Gerät. Für lokale KI nutzen Sie bitte Rechly Desktop oder eine lokale Installation. Online stehen OpenAI, Anthropic, Google Gemini, Mistral, xAI und OpenRouter zur Verfügung.",
         "invoiceCreate.aiQuickTitle": "KI-Schnellerfassung (Text-zu-Rechnung)",
         "invoiceCreate.aiQuickDesc":
             "Beschreiben Sie Ihre Rechnung in einem Satz — Kunde, Positionen, Preise und Zahlungsziel werden automatisch erkannt.",
