@@ -995,6 +995,18 @@ export const de = {
         "offerDetail.backToOffers": "Zurück zu Angeboten",
         "offerDetail.offerInfo": "Angebotsdaten",
         "offerDetail.positions": "Positionen",
+        "offerDetail.preview": "Vorschau",
+        "offerDetail.downloadPdf": "PDF herunterladen",
+        "offerDetail.sendEmail": "Per E-Mail senden",
+        "offerDetail.openInTab": "In neuem Tab öffnen",
+        "offerDetail.pdfError": "Das Angebots-PDF konnte nicht erstellt werden.",
+        "offerDetail.emailSubject": "Angebot",
+        "offerDetail.emailGreeting": "Guten Tag,",
+        "offerDetail.emailBody": "anbei erhalten Sie unser Angebot {number}.",
+        "offerDetail.emailValidUntil": "Das Angebot ist gültig bis {date}.",
+        "offerDetail.emailClosing": "Mit freundlichen Grüßen",
+        "offerDetail.emailAttachHint": "PDF wurde heruntergeladen. Bitte im E-Mail-Programm anhängen.",
+        "offerDetail.noEmail": "Für diesen Kunden ist keine E-Mail-Adresse hinterlegt. Das PDF wurde heruntergeladen.",
 
         // Offer create page
         "offerCreate.title": "Angebot erstellen",

@@ -983,6 +983,18 @@ export const en = {
         "offerDetail.backToOffers": "Back to Offers",
         "offerDetail.offerInfo": "Offer Details",
         "offerDetail.positions": "Line Items",
+        "offerDetail.preview": "Preview",
+        "offerDetail.downloadPdf": "Download PDF",
+        "offerDetail.sendEmail": "Send by email",
+        "offerDetail.openInTab": "Open in new tab",
+        "offerDetail.pdfError": "The offer PDF could not be created.",
+        "offerDetail.emailSubject": "Offer",
+        "offerDetail.emailGreeting": "Hello,",
+        "offerDetail.emailBody": "please find attached our offer {number}.",
+        "offerDetail.emailValidUntil": "The offer is valid until {date}.",
+        "offerDetail.emailClosing": "Kind regards",
+        "offerDetail.emailAttachHint": "PDF downloaded. Please attach it in your email program.",
+        "offerDetail.noEmail": "No email address is saved for this client. The PDF was downloaded.",
 
         // Offer create page
         "offerCreate.title": "Create Offer",
