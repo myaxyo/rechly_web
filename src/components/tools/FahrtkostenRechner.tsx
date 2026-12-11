@@ -28,10 +28,9 @@ export function FahrtkostenRechner() {
         const days = Math.max(1, parseInt(daysCount, 10) || 1);
 
         if (mode === "pendlerpauschale") {
-            // § 9 Abs. 1 S. 3 Nr. 4 EStG: 0,30 € first 20 km (one-way), 0,38 € from 21st km
-            const first20 = Math.min(20, kmOneWay);
-            const above20 = Math.max(0, kmOneWay - 20);
-            const dailyAllowance = first20 * 0.3 + above20 * 0.38;
+            // § 9 Abs. 1 S. 3 Nr. 4 EStG: since 2026 0,38 € per km (one-way) from the first km
+            // (Steueränderungsgesetz 2025).
+            const dailyAllowance = kmOneWay * 0.38;
             const totalAllowance = dailyAllowance * days;
             return {
                 effectiveKmPerDay: kmOneWay,
@@ -39,7 +38,7 @@ export function FahrtkostenRechner() {
                 netAmount: totalAllowance,
                 vatAmount: 0,
                 grossAmount: totalAllowance,
-                breakdownText: `${first20} km × 0,30 € + ${above20} km × 0,38 € = ${formatEUR(dailyAllowance)} / Arbeitstag × ${days} Tage`,
+                breakdownText: `${kmOneWay} km × 0,38 € = ${formatEUR(dailyAllowance)} / Arbeitstag × ${days} Tage`,
             };
         }
 
@@ -104,7 +103,7 @@ export function FahrtkostenRechner() {
                                     : "text-slate-600 hover:text-slate-900"
                             }`}
                         >
-                            Pendlerpauschale (0,30 / 0,38 €)
+                            Pendlerpauschale (0,38 €)
                         </button>
                         <button
                             type="button"

@@ -109,7 +109,8 @@ export function validateLeitwegId(input: string): LeitwegIdValidationResult {
     if (coarse && checksum.length === 2) {
         const payloadWithoutChecksum = coarse + fine;
         const remainder = computeMod97(payloadWithoutChecksum + "00");
-        const expected = (98 - remainder) % 97 || 97;
+        // ISO 7064 MOD 97-10: 98 - remainder, i.e. 02 to 98 (98 when the remainder is 0).
+        const expected = 98 - remainder;
         calculatedChecksum = expected.toString().padStart(2, "0");
 
         if (checksum !== calculatedChecksum) {

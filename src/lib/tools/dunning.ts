@@ -65,9 +65,13 @@ export function calculateDunning(input: DunningInput): DunningCalculation {
     // Statutory lump sum: 40 € under § 288 Abs. 5 BGB for B2B only in Level 2 or 3
     const statutoryLumpSum = (input.isB2B && input.dunningLevel >= 2) ? 40.0 : 0.0;
 
-    // Custom dunning fee (Mahngebühr)
+    // Custom dunning fee (Mahngebühr). For B2B the 40 € lump sum is
+    // credited against collection costs (§ 288 Abs. 5 S. 3 BGB), so no
+    // extra fee by default; an explicit custom fee is still respected.
     let mahngebuehr = 0;
-    if (input.dunningLevel === 2) {
+    if (input.isB2B && input.dunningLevel >= 2) {
+        mahngebuehr = input.customMahngebuehr ?? 0;
+    } else if (input.dunningLevel === 2) {
         mahngebuehr = input.customMahngebuehr ?? 2.50;
     } else if (input.dunningLevel === 3) {
         mahngebuehr = input.customMahngebuehr ?? 5.00;

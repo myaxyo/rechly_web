@@ -14,10 +14,12 @@ export interface BasiszinssatzPeriod {
 
 // Historical and current Bundesbank base rates (§ 247 BGB)
 export const BUNDESBANK_BASE_RATES: BasiszinssatzPeriod[] = [
-    { from: "2026-07-01", to: "2026-12-31", rate: 2.15 },
-    { from: "2026-01-01", to: "2026-06-30", rate: 2.37 },
-    { from: "2025-07-01", to: "2025-12-31", rate: 2.72 },
-    { from: "2025-01-01", to: "2025-06-30", rate: 3.12 },
+    // Newest first. The newest period stays open until the next value is
+    // published (1 January / 1 July); see calculateVerzugszinsen.
+    { from: "2026-07-01", to: "2026-12-31", rate: 1.52 },
+    { from: "2026-01-01", to: "2026-06-30", rate: 1.27 },
+    { from: "2025-07-01", to: "2025-12-31", rate: 1.27 },
+    { from: "2025-01-01", to: "2025-06-30", rate: 2.27 },
     { from: "2024-07-01", to: "2024-12-31", rate: 3.37 },
     { from: "2024-01-01", to: "2024-06-30", rate: 3.62 },
     { from: "2023-07-01", to: "2023-12-31", rate: 3.12 },
@@ -75,18 +77,23 @@ export function calculateVerzugszinsen(
     let totalInterest = 0;
     let totalDays = 0;
 
-    // Split across Bundesbank base rate half-year intervals
-    // German commercial standard: act/360 or act/365 (BGB § 288 uses 365 or exact calendar days)
-    for (const period of BUNDESBANK_BASE_RATES) {
-        const pStart = new Date(period.from);
-        const pEnd = new Date(period.to + "T23:59:59");
+    // Split across Bundesbank base rate half-year intervals; days are
+    // counted as whole calendar days (both ends inclusive), in UTC so
+    // half-year boundaries and time zones never add or drop a day.
+    const dayIndex = (iso: string) => Math.floor(Date.parse(iso.slice(0, 10) + "T00:00:00Z") / 86_400_000);
+    const firstDay = dayIndex(dueDate) + 1;
+    const lastDay = dayIndex(calcDate);
+    BUNDESBANK_BASE_RATES.forEach((period, index) => {
+        const pStart = dayIndex(period.from);
+        // The newest period applies until the next rate is published.
+        const open = index === 0;
+        const pEnd = open ? Number.POSITIVE_INFINITY : dayIndex(period.to);
 
-        const overlapStart = effectiveStart > pStart ? effectiveStart : pStart;
-        const overlapEnd = end < pEnd ? end : pEnd;
+        const overlapStart = Math.max(firstDay, pStart);
+        const overlapEnd = Math.min(lastDay, pEnd);
 
         if (overlapStart <= overlapEnd) {
-            const diffTime = overlapEnd.getTime() - overlapStart.getTime();
-            const days = Math.round(diffTime / (1000 * 60 * 60 * 24)) + 1;
+            const days = overlapEnd - overlapStart + 1;
 
             if (days > 0) {
                 const applicableRate = period.rate + margin;
@@ -97,7 +104,9 @@ export function calculateVerzugszinsen(
                 totalDays += days;
 
                 breakdown.push({
-                    periodLabel: `${period.from} bis ${period.to}`,
+                    periodLabel: open && lastDay > dayIndex(period.to)
+                        ? `ab ${period.from} (letzter veröffentlichter Satz)`
+                        : `${period.from} bis ${period.to}`,
                     baseRate: period.rate,
                     applicableRate: Math.round(applicableRate * 100) / 100,
                     days,
@@ -105,7 +114,7 @@ export function calculateVerzugszinsen(
                 });
             }
         }
-    }
+    });
 
     const lumpSum = isB2B ? 40.0 : 0.0;
     const roundedInterest = Math.round(totalInterest * 100) / 100;

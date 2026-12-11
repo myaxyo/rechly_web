@@ -11,7 +11,7 @@ export type ServiceType = "digital_consulting" | "construction" | "goods";
 export interface ReverseChargeEvaluation {
     isTaxableInGermany: boolean;
     vatRatePercent: number;
-    vatMechanism: "standard" | "reverse_charge_eu" | "reverse_charge_domestic" | "drittland_non_taxable" | "oss";
+    vatMechanism: "standard" | "reverse_charge_eu" | "reverse_charge_domestic" | "drittland_non_taxable" | "oss" | "intra_eu_supply" | "export";
     mandatoryInvoiceNoteDe: string;
     mandatoryInvoiceNoteEn: string;
     requiredVatIdDebtor: boolean;
@@ -39,7 +39,7 @@ export function evaluateReverseCharge(params: {
             requiredVatIdDebtor: false,
             reportingZmRequired: false,
             elsterKennziffer: "Kz 60",
-            explanation: "Erbringen Sie Bauleistungen an ein anderes Bauunternehmen im Inland, geht die Steuerschuldnerschaft nach § 13b UStG auf den Auftraggeber über (Freistellungsbescheinigung nach § 48b EStG prüfen).",
+            explanation: "Erbringen Sie Bauleistungen an ein anderes Bauunternehmen im Inland, geht die Steuerschuldnerschaft nach § 13b UStG auf den Auftraggeber über (Nachweis: Bescheinigung USt 1 TG des Auftraggebers, § 13b Abs. 5 UStG).",
         };
     }
 
@@ -55,6 +55,34 @@ export function evaluateReverseCharge(params: {
             reportingZmRequired: false,
             elsterKennziffer: "Kz 81",
             explanation: "Reguläre Leistungserbringung im Inland. Es gilt der deutsche Regelsteuersatz von 19 % (bzw. ermäßigt 7 %).",
+        };
+    }
+
+    // Goods leaving Germany: tax-free supplies, not § 3a services.
+    if (serviceType === "goods" && recipientLocation === "eu" && recipientType === "b2b") {
+        return {
+            isTaxableInGermany: true,
+            vatRatePercent: 0,
+            vatMechanism: "intra_eu_supply",
+            mandatoryInvoiceNoteDe: "Steuerfreie innergemeinschaftliche Lieferung gemäß § 4 Nr. 1 Buchst. b i. V. m. § 6a UStG.",
+            mandatoryInvoiceNoteEn: "VAT-exempt intra-Community supply of goods (Art. 138 EU VAT Directive 2006/112/EC; § 4 No. 1b, § 6a German VAT Act).",
+            requiredVatIdDebtor: true,
+            reportingZmRequired: true,
+            elsterKennziffer: "Kz 41 (USt-VA) + ZM",
+            explanation: `Warenlieferung an einen Unternehmer im EU-Ausland (${countryName || "EU"}). Die Lieferung ist in Deutschland steuerbar, aber steuerfrei, wenn die Ware nachweislich in das andere EU-Land gelangt (Gelangensbestätigung o. ä.). Auf der Rechnung stehen Ihre und die USt-IdNr. des Kunden; der Umsatz gehört in die Zusammenfassende Meldung (ZM).`,
+        };
+    }
+    if (serviceType === "goods" && recipientLocation === "third_country") {
+        return {
+            isTaxableInGermany: true,
+            vatRatePercent: 0,
+            vatMechanism: "export",
+            mandatoryInvoiceNoteDe: "Steuerfreie Ausfuhrlieferung gemäß § 4 Nr. 1 Buchst. a i. V. m. § 6 UStG.",
+            mandatoryInvoiceNoteEn: "VAT-exempt export delivery (§ 4 No. 1a, § 6 German VAT Act).",
+            requiredVatIdDebtor: false,
+            reportingZmRequired: false,
+            elsterKennziffer: "Kz 43",
+            explanation: `Warenlieferung in ein Drittland (${countryName || "Drittland"}). Die Ausfuhr ist steuerfrei, wenn sie durch einen Ausfuhrnachweis (z. B. elektronischer Ausgangsvermerk des Zolls) belegt ist. Eine Zusammenfassende Meldung (ZM) ist nicht erforderlich.`,
         };
     }
 
@@ -83,7 +111,9 @@ export function evaluateReverseCharge(params: {
                 requiredVatIdDebtor: false,
                 reportingZmRequired: false,
                 elsterKennziffer: "Kz 81 bzw. OSS-Portal",
-                explanation: "An Endverbraucher in der EU können Sie bis zur EU-weiten Schwelle von 10.000 €/Jahr mit deutscher USt (19 %) abrechnen. Darüber greift das One-Stop-Shop (OSS)-Verfahren mit dem lokalen Steuersatz des Ziellandes.",
+                explanation: serviceType === "goods"
+                    ? "Warenlieferungen an Endverbraucher in der EU (Fernverkauf): bis zur EU-weiten Schwelle von 10.000 €/Jahr deutsche USt (19 %), darüber Steuersatz des Ziellandes über das One-Stop-Shop-Verfahren (OSS)."
+                    : "Elektronische Dienstleistungen (z. B. Software, Downloads, Streaming) an EU-Endverbraucher: bis zur EU-weiten Schwelle von 10.000 €/Jahr deutsche USt, darüber Steuersatz des Ziellandes über OSS. Beratungs- und Planungsleistungen an EU-Privatkunden unterliegen dagegen immer der deutschen USt (§ 3a Abs. 1 UStG).",
             };
         }
     }

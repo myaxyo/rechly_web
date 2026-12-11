@@ -82,6 +82,7 @@ export function getGermanHolidays(year: number): Holiday[] {
         { name: "Pfingstmontag", date: formatDate(addDays(easter, 50)), states: ["ALL"] },
         { name: "Fronleichnam", date: formatDate(addDays(easter, 60)), states: ["BW", "BY", "HE", "NW", "RP", "SL"] },
         { name: "Mariä Himmelfahrt", date: `${year}-08-15`, states: ["SL", "BY"] },
+        { name: "Weltkindertag", date: `${year}-09-20`, states: ["TH"] },
         { name: "Tag der Deutschen Einheit", date: `${year}-10-03`, states: ["ALL"] },
         { name: "Reformationstag", date: `${year}-10-31`, states: ["BB", "HB", "HH", "MV", "NI", "SN", "ST", "SH", "TH"] },
         { name: "Allerheiligen", date: `${year}-11-01`, states: ["BW", "BY", "NW", "RP", "SL"] },

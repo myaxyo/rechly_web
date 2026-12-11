@@ -15,19 +15,19 @@ export const TOP_MUNICIPALITIES: MunicipalityHebesatz[] = [
     { city: "Hamburg", hebesatz: 470, state: "HH" },
     { city: "Köln", hebesatz: 475, state: "NW" },
     { city: "Düsseldorf", hebesatz: 440, state: "NW" },
-    { city: "Stuttgart", hebesatz: 420, state: "BW" },
+    { city: "Stuttgart", hebesatz: 430, state: "BW" },
     { city: "Leipzig", hebesatz: 460, state: "SN" },
     { city: "Dresden", hebesatz: 450, state: "SN" },
-    { city: "Nürnberg", hebesatz: 447, state: "BY" },
+    { city: "Nürnberg", hebesatz: 467, state: "BY" },
     { city: "Bremen", hebesatz: 460, state: "HB" },
     { city: "Hannover", hebesatz: 480, state: "NI" },
     { city: "Dortmund", hebesatz: 485, state: "NW" },
-    { city: "Essen", hebesatz: 480, state: "NW" },
-    { city: "Duisburg", hebesatz: 520, state: "NW" },
-    { city: "Bonn", hebesatz: 490, state: "NW" },
-    { city: "Wiesbaden", hebesatz: 450, state: "HE" },
+    { city: "Essen", hebesatz: 479, state: "NW" },
+    { city: "Duisburg", hebesatz: 495, state: "NW" },
+    { city: "Bonn", hebesatz: 537, state: "NW" },
+    { city: "Wiesbaden", hebesatz: 460, state: "HE" },
     { city: "Mannheim", hebesatz: 430, state: "BW" },
-    { city: "Augsburg", hebesatz: 435, state: "BY" },
+    { city: "Augsburg", hebesatz: 470, state: "BY" },
     { city: "Münster", hebesatz: 460, state: "NW" },
     { city: "Monheim am Rhein (Niedrighebesatz)", hebesatz: 250, state: "NW" },
     { city: "Grünwald (Niedrighebesatz)", hebesatz: 240, state: "BY" },
@@ -98,7 +98,7 @@ export function calculateGewerbesteuer(
         }
     } else {
         notes.push("GmbH / UG unterliegen ab dem ersten Euro Gewinn der Gewerbesteuer (kein Freibetrag).");
-        notes.push("Die Gewerbesteuer ist für Kapitalgesellschaften kein Betriebsausgabenabzug mehr (§ 4 Abs. 5b EStG).");
+        notes.push("Die Gewerbesteuer ist keine Betriebsausgabe (§ 4 Abs. 5b EStG; gilt für alle Unternehmen).");
     }
 
     return {
@@ -122,18 +122,27 @@ export interface CountryPerDiem {
     partialDay: number; // arrival/departure or >8h
 }
 
+/**
+ * Foreign rates from the BMF-Schreiben of 5 December 2025 (valid from
+ * 1 January 2026; § 9 Abs. 4a EStG). Update when the next letter is out.
+ */
+export const PER_DIEM_SOURCE = "BMF-Schreiben vom 05.12.2025, gültig ab 1. Januar 2026";
+
 export const POPULAR_PER_DIEMS: CountryPerDiem[] = [
     { country: "Deutschland", fullDay: 28, partialDay: 14 },
-    { country: "Österreich", fullDay: 40, partialDay: 27 },
-    { country: "Schweiz (Zürich)", fullDay: 64, partialDay: 43 },
-    { country: "Schweiz (Rest)", fullDay: 58, partialDay: 39 },
+    { country: "Österreich", fullDay: 50, partialDay: 33 },
+    { country: "Schweiz (Bern)", fullDay: 82, partialDay: 55 },
+    { country: "Schweiz (übrige Orte, z. B. Zürich, Genf)", fullDay: 70, partialDay: 47 },
     { country: "Frankreich (Paris)", fullDay: 58, partialDay: 39 },
-    { country: "Frankreich (Rest)", fullDay: 45, partialDay: 30 },
-    { country: "Niederlande", fullDay: 52, partialDay: 35 },
-    { country: "Italien (Mailand / Rom)", fullDay: 46, partialDay: 31 },
-    { country: "Spanien (Madrid / Barcelona)", fullDay: 42, partialDay: 28 },
-    { country: "Großbritannien (London)", fullDay: 62, partialDay: 41 },
-    { country: "USA (New York)", fullDay: 69, partialDay: 46 },
-    { country: "USA (San Francisco)", fullDay: 67, partialDay: 45 },
-    { country: "Polen", fullDay: 37, partialDay: 25 },
+    { country: "Frankreich (übrige Orte)", fullDay: 53, partialDay: 36 },
+    { country: "Niederlande", fullDay: 58, partialDay: 39 },
+    { country: "Italien (Rom)", fullDay: 48, partialDay: 32 },
+    { country: "Italien (Mailand und übrige Orte)", fullDay: 42, partialDay: 28 },
+    { country: "Spanien (Madrid)", fullDay: 42, partialDay: 28 },
+    { country: "Spanien (Barcelona und übrige Orte)", fullDay: 34, partialDay: 23 },
+    { country: "Großbritannien (London)", fullDay: 66, partialDay: 44 },
+    { country: "USA (New York City)", fullDay: 66, partialDay: 44 },
+    { country: "USA (San Francisco)", fullDay: 59, partialDay: 40 },
+    { country: "Polen (Warschau)", fullDay: 40, partialDay: 27 },
+    { country: "Polen (übrige Orte)", fullDay: 34, partialDay: 23 },
 ];

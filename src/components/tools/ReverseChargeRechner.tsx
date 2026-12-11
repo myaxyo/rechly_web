@@ -152,9 +152,11 @@ export default function ReverseChargeRechner() {
                                 className={evaluation.vatRatePercent === 0 ? "bg-green-600 text-white hover:bg-green-600" : "bg-blue-600 text-white hover:bg-blue-600"}
                                 style={{ fontSize: 13, padding: "4px 10px", fontWeight: 700 }}
                             >
-                                {evaluation.vatRatePercent === 0
-                                    ? "REVERSE CHARGE / NETTO (0 % USt)"
-                                    : "REGULÄRE UMSATZSTEUER (19 %)"}
+                                {evaluation.vatMechanism === "intra_eu_supply" || evaluation.vatMechanism === "export"
+                                    ? "STEUERFREI (0 % USt)"
+                                    : evaluation.vatRatePercent === 0
+                                      ? "REVERSE CHARGE / NETTO (0 % USt)"
+                                      : "REGULÄRE UMSATZSTEUER (19 %)"}
                             </Badge>
                             <h2 style={{ fontSize: 20, fontWeight: 700, color: "#0f172a", margin: "12px 0 6px" }}>
                                 {evaluation.vatRatePercent === 0
@@ -198,7 +200,7 @@ export default function ReverseChargeRechner() {
                             <AlertDescription>
                                 <div>
                                     Im EU-B2B-Verkehr müssen Sie die ausländische Umsatzsteuer-Identifikationsnummer Ihres
-                                    Kunden vor der Rechnungsstellung zwingend im VIES-System prüfen und den Nachweis 10 Jahre aufbewahren.
+                                    Kunden vor der Rechnungsstellung zwingend im VIES-System prüfen und den Prüfnachweis zusammen mit der Rechnung aufbewahren (Rechnungen: 8 Jahre, § 14b UStG / § 147 AO).
                                     <div style={{ marginTop: 8 }}>
                                         <Link href="/tools/ust-idnr-pruefen" style={{ fontWeight: 600, color: "#2855d9" }}>
                                             Jetzt USt-IdNr. kostenlos im Rechly VIES-Prüfer verifizieren →
