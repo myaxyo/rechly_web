@@ -23,6 +23,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { useLanguage } from "@/contexts/LanguageContext";
+import { formatNoticePeriod } from "@/lib/termine/format";
+import { isHostedRechlyOrigin } from "@/lib/env";
 import { get, patch, post } from "@/lib/termine/client";
 import { normalizeSlug } from "@/lib/termine/slug";
 import BookingHealth from "./BookingHealth";
@@ -59,6 +61,48 @@ interface CompanyDefaults {
 }
 
 type SettingsFormState = Partial<BookingSettings>;
+
+/** Choose a notice period from common values, shown as hours or days. */
+function PeriodSelect({
+    id,
+    label,
+    hint,
+    value,
+    options,
+    zeroLabel,
+    onChange,
+}: {
+    id: string;
+    label: string;
+    hint?: string;
+    value?: number;
+    options: number[];
+    zeroLabel: string;
+    onChange: (value: number) => void;
+}) {
+    const { language } = useLanguage();
+    const lang = language === "de" ? "de" : "en";
+    // A custom value saved earlier stays selectable.
+    const all = value !== undefined && !options.includes(value) ? [...options, value].sort((a, b) => a - b) : options;
+    return (
+        <div className="flex flex-col gap-1.5">
+            <Label htmlFor={id}>{label}</Label>
+            <Select value={value !== undefined ? String(value) : undefined} onValueChange={(v) => onChange(Number(v))}>
+                <SelectTrigger id={id} className="w-full">
+                    <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                    {all.map((minutes) => (
+                        <SelectItem key={minutes} value={String(minutes)}>
+                            {minutes === 0 ? zeroLabel : formatNoticePeriod(minutes, lang)}
+                        </SelectItem>
+                    ))}
+                </SelectContent>
+            </Select>
+            {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+        </div>
+    );
+}
 
 export default function OnlineBookingSettingsTab() {
     const { language } = useLanguage();
@@ -154,7 +198,10 @@ export default function OnlineBookingSettingsTab() {
             toast.success(
                 settings
                     ? l("Buchungs-URL aktualisiert.", "Booking URL updated.")
-                    : l("Online-Buchung aktiviert!", "Online booking activated!"),
+                    : l(
+                          "Online-Buchung eingerichtet. Jetzt Leistung und Öffnungszeiten anlegen, dann veröffentlichen.",
+                          "Online booking set up. Add a service and opening hours, then publish.",
+                      ),
             );
             await load();
         } catch (e) {
@@ -288,8 +335,13 @@ export default function OnlineBookingSettingsTab() {
                                 </Button>
                             </div>
                             <p className="text-xs text-muted-foreground">
-                                {l("Vorschau:", "Preview:")} <code>{publicPath}</code>{" "}
-                                {l("sowie", "and")} <code>{slugInput || "ihr-name"}.rechly.de</code>
+                                {l("Vorschau:", "Preview:")} <code>{publicPath}</code>
+                                {isHostedRechlyOrigin(origin) && (
+                                    <>
+                                        {" "}
+                                        {l("sowie", "and")} <code>{slugInput || "ihr-name"}.rechly.de</code>
+                                    </>
+                                )}
                             </p>
                             {slugCheck.available === true && (
                                 <div>
@@ -359,7 +411,7 @@ export default function OnlineBookingSettingsTab() {
                     </div>
                 </div>
 
-                <BookingHealth />
+                <BookingHealth onPublished={load} />
                 <Card className="mb-4 py-4">
                     <CardContent>
                         <div className="grid items-center gap-3 md:grid-cols-[1fr_auto]">
@@ -499,19 +551,17 @@ export default function OnlineBookingSettingsTab() {
                     </div>
 
                     <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+                        <PeriodSelect
+                            id="settings-min-notice"
+                            label={l("Mindestvorlauf", "Minimum notice")}
+                            hint={l("So früh vor Beginn ist eine Online-Buchung noch möglich.", "How close to the start customers can still book online.")}
+                            value={values.minNoticeMinutes}
+                            options={[0, 30, 60, 120, 240, 720, 1440, 2880]}
+                            zeroLabel={l("Keiner", "None")}
+                            onChange={(v) => setField("minNoticeMinutes", v)}
+                        />
                         <div className="flex flex-col gap-1.5">
-                            <Label htmlFor="settings-min-notice">{l("Vorlauf (Min.)", "Lead time (min)")}</Label>
-                            <Input
-                                id="settings-min-notice"
-                                type="number"
-                                min={0}
-                                max={43200}
-                                value={numberValue(values.minNoticeMinutes)}
-                                onChange={(e) => setField("minNoticeMinutes", parseNumber(e.target.value))}
-                            />
-                        </div>
-                        <div className="flex flex-col gap-1.5">
-                            <Label htmlFor="settings-horizon">{l("Horizont (Tage)", "Max horizon (days)")}</Label>
+                            <Label htmlFor="settings-horizon">{l("Buchbar im Voraus (Tage)", "Bookable ahead (days)")}</Label>
                             <Input
                                 id="settings-horizon"
                                 type="number"
@@ -521,28 +571,24 @@ export default function OnlineBookingSettingsTab() {
                                 onChange={(e) => setField("maxHorizonDays", parseNumber(e.target.value))}
                             />
                         </div>
-                        <div className="flex flex-col gap-1.5">
-                            <Label htmlFor="settings-cancel">{l("Stornofrist (Min.)", "Cancel notice (min)")}</Label>
-                            <Input
-                                id="settings-cancel"
-                                type="number"
-                                min={0}
-                                max={43200}
-                                value={numberValue(values.cancelNoticeMinutes)}
-                                onChange={(e) => setField("cancelNoticeMinutes", parseNumber(e.target.value))}
-                            />
-                        </div>
-                        <div className="flex flex-col gap-1.5">
-                            <Label htmlFor="settings-reschedule">{l("Umbuchung (Min.)", "Reschedule notice (min)")}</Label>
-                            <Input
-                                id="settings-reschedule"
-                                type="number"
-                                min={0}
-                                max={43200}
-                                value={numberValue(values.rescheduleNoticeMinutes)}
-                                onChange={(e) => setField("rescheduleNoticeMinutes", parseNumber(e.target.value))}
-                            />
-                        </div>
+                        <PeriodSelect
+                            id="settings-cancel"
+                            label={l("Online stornierbar bis", "Cancel online until")}
+                            hint={l("vor Terminbeginn", "before the start")}
+                            value={values.cancelNoticeMinutes}
+                            options={[0, 60, 120, 360, 720, 1440, 2880, 4320, 10080]}
+                            zeroLabel={l("Terminbeginn", "The start")}
+                            onChange={(v) => setField("cancelNoticeMinutes", v)}
+                        />
+                        <PeriodSelect
+                            id="settings-reschedule"
+                            label={l("Online verschiebbar bis", "Reschedule online until")}
+                            hint={l("vor Terminbeginn", "before the start")}
+                            value={values.rescheduleNoticeMinutes}
+                            options={[0, 60, 120, 360, 720, 1440, 2880, 4320, 10080]}
+                            zeroLabel={l("Terminbeginn", "The start")}
+                            onChange={(v) => setField("rescheduleNoticeMinutes", v)}
+                        />
                     </div>
 
                     <div className="flex flex-wrap gap-6">

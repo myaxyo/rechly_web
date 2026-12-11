@@ -21,7 +21,7 @@ export async function GET() {
             count("failed"),
             loadSettings(store),
             store.list<Row & { active: boolean; publicVisible: boolean }>(T.SERVICES),
-            store.list<Row & { closed: boolean; periods: string }>(T.HOURS),
+            store.list<Row & { kind: string; closed: boolean; periods: string }>(T.HOURS),
         ]);
         return NextResponse.json(
             {
@@ -31,7 +31,10 @@ export async function GET() {
                 failed,
                 published: !!(settings?.enabled && settings?.published),
                 hasServices: services.some((s) => s.active && s.publicVisible),
-                hasHours: hours.some((h) => !h.closed && JSON.parse(String(h.periods || "[]")).length > 0),
+                // Only the weekly plan makes a page bookable; a single special day does not.
+                hasHours: hours.some(
+                    (h) => h.kind === "week" && !h.closed && JSON.parse(String(h.periods || "[]")).length > 0,
+                ),
             },
             { headers: { "Cache-Control": "no-store" } },
         );

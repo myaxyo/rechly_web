@@ -48,6 +48,12 @@ import type {
 export default function ProductsPage() {
     const { t, language } = useLanguage();
     const [activeTab, setActiveTab] = useState("products");
+    // Links such as /dashboard/products?tab=services open the bookable services.
+    useEffect(() => {
+        if (new URLSearchParams(window.location.search).get("tab") === "services" && isTermineEnabled()) {
+            setActiveTab("services");
+        }
+    }, []);
     const [bookableServices, setBookableServices] = useState<BookableServiceRow[]>([]);
     const [prefillProduct, setPrefillProduct] = useState<Product | null>(null);
     const [searchText, setSearchText] = useState("");

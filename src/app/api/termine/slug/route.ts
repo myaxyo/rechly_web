@@ -122,6 +122,8 @@ export async function POST(request: NextRequest) {
                     slug,
                     displayName,
                     ...DEFAULTS,
+                    // Activating switches the module on; the page goes live via "Veröffentlichen".
+                    enabled: true,
                     ...(companyDefaults.contactEmail ? { contactEmail: companyDefaults.contactEmail } : {}),
                     ...(companyDefaults.contactPhone ? { contactPhone: companyDefaults.contactPhone } : {}),
                     ...(companyDefaults.address ? { address: companyDefaults.address } : {}),
