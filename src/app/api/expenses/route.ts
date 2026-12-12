@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { Query, ID, Permission, Role } from "node-appwrite";
+import { Query } from "node-appwrite";
 import {
     createSessionClient,
     createAdminClient,
@@ -7,6 +7,7 @@ import {
     COLLECTIONS,
 } from "@/lib/appwrite-server";
 import { isCollectionNotFound } from "@/lib/appwrite-errors";
+import { createExpense } from "@/lib/server/expenseWrite";
 
 export async function GET() {
     try {
@@ -77,45 +78,12 @@ export async function POST(request: NextRequest) {
             );
         }
 
-        const { databases } = await createAdminClient();
+        const backend = await createAdminClient();
         const user = await account.get();
         const body = await request.json();
 
-        const amountNet = Number(body.amount_net) || 0;
-        const vatRatePercent = Number(body.vat_rate_percent) ?? 19;
-        const vatAmount =
-            Number(body.vat_amount) ?? (amountNet * vatRatePercent) / 100;
-        const amountGross = Number(body.amount_gross) ?? amountNet + vatAmount;
-
-        const expenseId = ID.unique();
-        const permissions = [
-            Permission.read(Role.user(user.$id)),
-            Permission.update(Role.user(user.$id)),
-            Permission.delete(Role.user(user.$id)),
-        ];
-
-        await databases.createDocument(
-            DATABASE_ID,
-            COLLECTIONS.EXPENSES,
-            expenseId,
-            {
-                userId: user.$id,
-                date: body.date,
-                vendorName: body.vendor_name,
-                description: body.description || null,
-                amountNet,
-                vatAmount,
-                amountGross,
-                vatRatePercent,
-                category: body.category || "other",
-                paymentMethod: body.payment_method || "bank_transfer",
-                receiptFileId: body.receipt_file_id || null,
-                status: "pending",
-            },
-            permissions,
-        );
-
-        return NextResponse.json({ id: expenseId });
+        const result = await createExpense(backend, user.$id, body);
+        return NextResponse.json(result.body, { status: result.status });
     } catch (error) {
         console.error("Error creating expense:", error);
         return NextResponse.json(

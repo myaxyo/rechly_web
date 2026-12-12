@@ -4,8 +4,8 @@ import {
     createAdminClient,
     DATABASE_ID,
     COLLECTIONS,
-    STORAGE,
 } from "@/lib/appwrite-server";
+import { deleteExpense, updateExpense } from "@/lib/server/expenseWrite";
 
 export async function GET(
     _request: NextRequest,
@@ -74,47 +74,12 @@ export async function PUT(
             );
         }
 
-        const { databases } = await createAdminClient();
+        const backend = await createAdminClient();
         const user = await account.get();
         const body = await request.json();
 
-        const doc = await databases.getDocument(
-            DATABASE_ID,
-            COLLECTIONS.EXPENSES,
-            id,
-        );
-        if (doc.userId !== user.$id) {
-            return NextResponse.json({ error: "Not found" }, { status: 404 });
-        }
-
-        const updates: Record<string, unknown> = {};
-        if (body.date !== undefined) updates.date = body.date;
-        if (body.vendor_name !== undefined)
-            updates.vendorName = body.vendor_name;
-        if (body.description !== undefined)
-            updates.description = body.description;
-        if (body.amount_net !== undefined)
-            updates.amountNet = Number(body.amount_net);
-        if (body.vat_amount !== undefined)
-            updates.vatAmount = Number(body.vat_amount);
-        if (body.amount_gross !== undefined)
-            updates.amountGross = Number(body.amount_gross);
-        if (body.vat_rate_percent !== undefined)
-            updates.vatRatePercent = Number(body.vat_rate_percent);
-        if (body.category !== undefined) updates.category = body.category;
-        if (body.payment_method !== undefined)
-            updates.paymentMethod = body.payment_method;
-        if (body.receipt_file_id !== undefined)
-            updates.receiptFileId = body.receipt_file_id;
-        if (body.status !== undefined) updates.status = body.status;
-
-        await databases.updateDocument(
-            DATABASE_ID,
-            COLLECTIONS.EXPENSES,
-            id,
-            updates,
-        );
-        return NextResponse.json({ ok: true });
+        const result = await updateExpense(backend, user.$id, id, body);
+        return NextResponse.json(result.body, { status: result.status });
     } catch {
         return NextResponse.json(
             { error: "Failed to update" },
@@ -140,29 +105,11 @@ export async function DELETE(
             );
         }
 
-        const { databases, storage } = await createAdminClient();
+        const backend = await createAdminClient();
         const user = await account.get();
 
-        const doc = await databases.getDocument(
-            DATABASE_ID,
-            COLLECTIONS.EXPENSES,
-            id,
-        );
-        if (doc.userId !== user.$id) {
-            return NextResponse.json({ error: "Not found" }, { status: 404 });
-        }
-
-        // Delete receipt from storage if present
-        if (doc.receiptFileId) {
-            try {
-                await storage.deleteFile(STORAGE.RECEIPTS, doc.receiptFileId);
-            } catch {
-                // File may already be deleted
-            }
-        }
-
-        await databases.deleteDocument(DATABASE_ID, COLLECTIONS.EXPENSES, id);
-        return NextResponse.json({ ok: true });
+        const result = await deleteExpense(backend, user.$id, id);
+        return NextResponse.json(result.body, { status: result.status });
     } catch {
         return NextResponse.json(
             { error: "Failed to delete" },
