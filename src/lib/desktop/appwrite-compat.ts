@@ -2,7 +2,6 @@ import { DatabaseSync } from "node:sqlite";
 import { mkdirSync } from "node:fs";
 import { mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
 import { randomUUID } from "node:crypto";
 
 type StoredRow = {
@@ -487,10 +486,6 @@ class DesktopStorage {
         await mkdir(path.dirname(destination), { recursive: true });
         await writeFile(destination, Buffer.from(await file.arrayBuffer()));
         return { $id: fileId, name: file.name, sizeOriginal: file.size };
-    }
-
-    getFileView(bucketId: string, fileId: string) {
-        return pathToFileURL(this.location(bucketId, fileId));
     }
 
     /** File metadata. The desktop app has one user, who owns every stored file. */

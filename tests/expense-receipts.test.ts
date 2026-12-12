@@ -6,7 +6,7 @@ import { join } from "node:path";
 import {
     createExpense,
     deleteExpense,
-    getExpenseReceiptLink,
+    getExpenseReceipt,
     updateExpense,
     uploadExpenseReceipt,
     type ExpenseBackend,
@@ -15,7 +15,7 @@ import {
 process.env.RECHLY_DATA_DIR = mkdtempSync(join(tmpdir(), "rechly-receipts-"));
 
 type StoredDocument = Record<string, unknown> & { $id: string };
-type StoredFile = { $id: string; name: string; sizeOriginal: number; $permissions: string[] };
+type StoredFile = { $id: string; name: string; sizeOriginal: number; $permissions: string[]; bytes: Uint8Array };
 
 /** In-memory stand-in for the Appwrite admin client: it sees every tenant's data. */
 function appwrite() {
@@ -23,8 +23,14 @@ function appwrite() {
     const files = new Map<string, StoredFile>();
     const storageCalls: string[] = [];
     let storageDown = false;
+    let downloadError: Error | null = null;
     const missing = (type: string) => Object.assign(new Error("not found"), { code: 404, type });
     const outage = () => Object.assign(new Error("storage unavailable"), { code: 503 });
+    const content = (id: string): ArrayBuffer => {
+        const file = files.get(id);
+        if (!file) throw missing("storage_file_not_found");
+        return file.bytes.slice().buffer;
+    };
 
     const backend = {
         databases: {
@@ -52,7 +58,7 @@ function appwrite() {
         storage: {
             async createFile(_bucket: string, id: string, file: File, permissions: string[] = []) {
                 storageCalls.push(`create ${id}`);
-                const stored = { $id: id, name: file.name, sizeOriginal: file.size, $permissions: permissions };
+                const stored = { $id: id, name: file.name, sizeOriginal: file.size, $permissions: permissions, bytes: new Uint8Array(await file.arrayBuffer()) };
                 files.set(id, stored);
                 return stored;
             },
@@ -63,9 +69,16 @@ function appwrite() {
                 if (!file) throw missing("storage_file_not_found");
                 return file;
             },
-            getFileView(_bucket: string, id: string) {
+            // As in node-appwrite 21: both calls fetch the file with the admin key and resolve
+            // to its bytes. Neither returns a URL.
+            async getFileView(_bucket: string, id: string) {
                 storageCalls.push(`view ${id}`);
-                return new URL(`https://storage.invalid/receipts/${id}/view`);
+                return content(id);
+            },
+            async getFileDownload(_bucket: string, id: string) {
+                storageCalls.push(`download ${id}`);
+                if (downloadError) throw downloadError;
+                return content(id);
             },
             async deleteFile(_bucket: string, id: string) {
                 storageCalls.push(`delete ${id}`);
@@ -82,20 +95,32 @@ function appwrite() {
         setStorageDown(value: boolean) {
             storageDown = value;
         },
+        /** The next downloads fail with `code`; the ownership check keeps working. */
+        failDownloads(code: number) {
+            downloadError = Object.assign(new Error("download failed"), { code });
+        },
     };
 }
 
 const expenseBody = { date: "2026-12-01", vendor_name: "Bürobedarf GmbH", amount_net: 100, vat_amount: 19, amount_gross: 119, vat_rate_percent: 19 };
-const pdf = () => new File([new Uint8Array([0x25, 0x50, 0x44, 0x46])], "beleg.pdf", { type: "application/pdf" });
+const PDF_BYTES = [0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x37, 0x0a];
+const pdf = () => new File([new Uint8Array(PDF_BYTES)], "beleg.pdf", { type: "application/pdf" });
 
 /** An expense of `userId` with a receipt uploaded through the regular upload path. */
-async function expenseWithReceipt(backend: ExpenseBackend, userId: string) {
+async function expenseWithReceipt(backend: ExpenseBackend, userId: string, file: File = pdf()) {
     const created = await createExpense(backend, userId, expenseBody);
     assert.equal(created.status, 200);
     const expenseId = created.body.id as string;
-    const uploaded = await uploadExpenseReceipt(backend, userId, expenseId, pdf());
+    const uploaded = await uploadExpenseReceipt(backend, userId, expenseId, file);
     assert.equal(uploaded.status, 200);
     return { expenseId, fileId: uploaded.body.fileId as string };
+}
+
+/** The file a receipt request answered with; fails when it answered with JSON instead. */
+function served(result: Awaited<ReturnType<typeof getExpenseReceipt>>) {
+    assert.equal(result.status, 200);
+    assert.ok("file" in result, `expected file bytes, got ${JSON.stringify(result)}`);
+    return { bytes: [...new Uint8Array(result.file.data)], headers: new Headers(result.file.headers) };
 }
 
 test("creating an expense with another user's receipt file id is rejected", async () => {
@@ -171,30 +196,33 @@ test("deleting an expense that carries a path-shaped file id deletes the expense
     assert.deepEqual(fixture.storageCalls, []);
 });
 
-test("the receipt link of an expense that carries another user's file id is not served", async () => {
+test("the receipt of an expense that carries another user's file id is not served", async () => {
     const fixture = appwrite();
     const foreign = await expenseWithReceipt(fixture.backend, "user-b");
     fixture.documents.set("legacy", { $id: "legacy", userId: "user-a", receiptFileId: foreign.fileId });
 
-    const result = await getExpenseReceiptLink(fixture.backend, "user-a", "legacy");
+    const result = await getExpenseReceipt(fixture.backend, "user-a", "legacy");
 
     assert.equal(result.status, 404);
+    assert.ok(!("file" in result));
+    assert.ok(!fixture.storageCalls.includes(`download ${foreign.fileId}`));
     assert.ok(!fixture.storageCalls.includes(`view ${foreign.fileId}`));
 });
 
-test("another user's expense is not found for update, delete, upload or receipt link", async () => {
+test("another user's expense is not found for update, delete, upload or receipt download", async () => {
     const fixture = appwrite();
     const foreign = await expenseWithReceipt(fixture.backend, "user-b");
 
     assert.equal((await updateExpense(fixture.backend, "user-a", foreign.expenseId, { vendor_name: "x" })).status, 404);
     assert.equal((await deleteExpense(fixture.backend, "user-a", foreign.expenseId)).status, 404);
     assert.equal((await uploadExpenseReceipt(fixture.backend, "user-a", foreign.expenseId, pdf())).status, 404);
-    assert.equal((await getExpenseReceiptLink(fixture.backend, "user-a", foreign.expenseId)).status, 404);
+    assert.equal((await getExpenseReceipt(fixture.backend, "user-a", foreign.expenseId)).status, 404);
     assert.equal(fixture.documents.get(foreign.expenseId)!.vendorName, expenseBody.vendor_name);
     assert.equal(fixture.files.has(foreign.fileId), true);
+    assert.ok(!fixture.storageCalls.includes(`download ${foreign.fileId}`));
 });
 
-test("a user's own uploaded receipt can be attached, linked and is deleted with the expense", async () => {
+test("a user's own uploaded receipt can be attached, downloaded and is deleted with the expense", async () => {
     const fixture = appwrite();
     const own = await expenseWithReceipt(fixture.backend, "user-a");
 
@@ -206,10 +234,10 @@ test("a user's own uploaded receipt can be attached, linked and is deleted with 
     assert.equal((await updateExpense(fixture.backend, "user-a", third.body.id as string, { receipt_file_id: own.fileId })).status, 200);
     assert.equal(fixture.documents.get(third.body.id as string)!.receiptFileId, own.fileId);
 
-    // Download link.
-    const link = await getExpenseReceiptLink(fixture.backend, "user-a", own.expenseId);
-    assert.equal(link.status, 200);
-    assert.match(String(link.body.url), new RegExp(own.fileId));
+    // Download: the stored bytes, never a storage URL.
+    const receipt = served(await getExpenseReceipt(fixture.backend, "user-a", own.expenseId));
+    assert.deepEqual(receipt.bytes, PDF_BYTES);
+    assert.ok(!fixture.storageCalls.includes(`view ${own.fileId}`));
 
     // Delete removes the file and the expense.
     const deleted = await deleteExpense(fixture.backend, "user-a", own.expenseId);
@@ -274,7 +302,82 @@ test("receipt uploads keep their type and size limits and grant the file to the 
     assert.deepEqual(fixture.files.get(uploaded.body.fileId as string)!.$permissions, ['read("user:user-a")', 'delete("user:user-a")']);
 });
 
-test("desktop mode: the single local user passes the ownership check for attach, link and delete", async () => {
+test("a receipt download is an attachment with the file's type, its length and no caching", async () => {
+    const fixture = appwrite();
+    const own = await expenseWithReceipt(fixture.backend, "user-a");
+
+    const receipt = served(await getExpenseReceipt(fixture.backend, "user-a", own.expenseId));
+
+    assert.equal(receipt.headers.get("content-type"), "application/pdf");
+    assert.equal(receipt.headers.get("content-disposition"), `attachment; filename="receipt-${own.expenseId}.pdf"; filename*=UTF-8''receipt-${own.expenseId}.pdf`);
+    assert.equal(receipt.headers.get("content-length"), String(PDF_BYTES.length));
+    assert.equal(receipt.headers.get("x-content-type-options"), "nosniff");
+    assert.equal(receipt.headers.get("cache-control"), "private, no-store");
+});
+
+test("the receipt's type is read from its bytes; anything else is served as an opaque download", async () => {
+    const ascii = (text: string) => [...text].map((char) => char.charCodeAt(0));
+    const cases: Array<{ bytes: number[]; type: string; extension: string }> = [
+        { bytes: [0xff, 0xd8, 0xff, 0xe0, 0, 0x10], type: "image/jpeg", extension: "jpg" },
+        { bytes: [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0], type: "image/png", extension: "png" },
+        { bytes: [...ascii("RIFF"), 4, 0, 0, 0, ...ascii("WEBPVP8 ")], type: "image/webp", extension: "webp" },
+        { bytes: [0, 0, 0, 0x18, ...ascii("ftypheic"), 0, 0, 0, 0, ...ascii("mif1heic")], type: "image/heic", extension: "heic" },
+        { bytes: [0, 0, 0, 0x18, ...ascii("ftypmif1"), 0, 0, 0, 0, ...ascii("mif1heic")], type: "image/heic", extension: "heic" },
+        // Uploaded with a declared image type: the declaration is not what gets served.
+        { bytes: ascii("<!doctype html><script>alert(1)</script>"), type: "application/octet-stream", extension: "bin" },
+        { bytes: ascii("RIFF\x04\x00\x00\x00WAVEfmt "), type: "application/octet-stream", extension: "bin" },
+        { bytes: [0, 0, 0, 0x18, ...ascii("ftypisom"), 0, 0, 0, 0, ...ascii("isommp41")], type: "application/octet-stream", extension: "bin" },
+        { bytes: [0x25, 0x50], type: "application/octet-stream", extension: "bin" },
+    ];
+    const fixture = appwrite();
+
+    for (const { bytes, type, extension } of cases) {
+        const own = await expenseWithReceipt(fixture.backend, "user-a", new File([new Uint8Array(bytes)], "upload.png", { type: "image/png" }));
+        const receipt = served(await getExpenseReceipt(fixture.backend, "user-a", own.expenseId));
+        assert.deepEqual(receipt.bytes, bytes);
+        assert.equal(receipt.headers.get("content-type"), type, JSON.stringify(bytes));
+        assert.match(receipt.headers.get("content-disposition")!, new RegExp(`^attachment; filename="receipt-${own.expenseId}\\.${extension}";`));
+    }
+});
+
+test("an unknown expense, and an expense without a receipt, answer 404 without a download", async () => {
+    const fixture = appwrite();
+    const created = await createExpense(fixture.backend, "user-a", expenseBody);
+    fixture.storageCalls.length = 0;
+
+    const unknown = await getExpenseReceipt(fixture.backend, "user-a", "no-such-expense");
+    const bare = await getExpenseReceipt(fixture.backend, "user-a", created.body.id as string);
+
+    assert.deepEqual(unknown, { status: 404, body: { error: "Not found" } });
+    assert.deepEqual(bare, { status: 404, body: { error: "No receipt" } });
+    assert.deepEqual(fixture.storageCalls, []);
+});
+
+test("a receipt file that is gone answers 404", async () => {
+    const fixture = appwrite();
+    const own = await expenseWithReceipt(fixture.backend, "user-a");
+
+    // Removed after the ownership check found it.
+    fixture.failDownloads(404);
+    assert.deepEqual(await getExpenseReceipt(fixture.backend, "user-a", own.expenseId), { status: 404, body: { error: "No receipt" } });
+
+    // Removed before the request.
+    fixture.files.delete(own.fileId);
+    assert.deepEqual(await getExpenseReceipt(fixture.backend, "user-a", own.expenseId), { status: 404, body: { error: "No receipt" } });
+});
+
+test("a failed receipt download fails the request; it is not reported as a missing receipt", async () => {
+    const fixture = appwrite();
+    const own = await expenseWithReceipt(fixture.backend, "user-a");
+
+    fixture.failDownloads(503);
+    await assert.rejects(getExpenseReceipt(fixture.backend, "user-a", own.expenseId), { code: 503 });
+
+    fixture.setStorageDown(true);
+    await assert.rejects(getExpenseReceipt(fixture.backend, "user-a", own.expenseId), { code: 503 });
+});
+
+test("desktop mode: the single local user passes the ownership check for attach, download and delete", async () => {
     const { getDesktopClients } = await import("../src/lib/desktop/appwrite-compat");
     const clients = getDesktopClients();
     const backend = clients as unknown as ExpenseBackend;
@@ -289,9 +392,13 @@ test("desktop mode: the single local user passes the ownership check for attach,
     const third = await createExpense(backend, userId, expenseBody);
     assert.equal((await updateExpense(backend, userId, third.body.id as string, { receipt_file_id: own.fileId })).status, 200);
 
-    const link = await getExpenseReceiptLink(backend, userId, own.expenseId);
-    assert.equal(link.status, 200);
-    assert.match(String(link.body.url), new RegExp(`^file:.*${own.fileId}$`));
+    // The same answer as on hosted Appwrite: the bytes and their headers, no file: URL.
+    const receipt = served(await getExpenseReceipt(backend, userId, own.expenseId));
+    assert.deepEqual(receipt.bytes, PDF_BYTES);
+    assert.equal(receipt.headers.get("content-type"), "application/pdf");
+    assert.equal(receipt.headers.get("content-disposition"), `attachment; filename="receipt-${own.expenseId}.pdf"; filename*=UTF-8''receipt-${own.expenseId}.pdf`);
+    assert.equal((await getExpenseReceipt(backend, userId, third.body.id as string)).status, 200);
+    assert.equal((await getExpenseReceipt(backend, userId, "no-such-expense")).status, 404);
 
     assert.equal((await createExpense(backend, userId, { ...expenseBody, receipt_file_id: "never-uploaded" })).status, 400);
     assert.equal((await createExpense(backend, userId, { ...expenseBody, receipt_file_id: "../rechly.db" })).status, 400);
