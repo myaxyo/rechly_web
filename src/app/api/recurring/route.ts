@@ -11,6 +11,7 @@ import {
     calculateInvoiceTotals,
     calculateLineItemTotals,
 } from "@/lib/currencyUtils";
+import { findOwnedClient } from "@/lib/server/clientOwnership";
 
 export async function GET() {
     try {
@@ -158,6 +159,11 @@ export async function POST(request: NextRequest) {
             Permission.update(Role.user(user.$id)),
             Permission.delete(Role.user(user.$id)),
         ];
+
+        // A client of another account reads as not found, as for invoices (resolveInvoiceSource).
+        if (!(await findOwnedClient(databases, user.$id, body.client_id))) {
+            return NextResponse.json({ error: "Not found" }, { status: 404 });
+        }
 
         await databases.createDocument(
             DATABASE_ID,

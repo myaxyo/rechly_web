@@ -1,4 +1,5 @@
 import { InvoiceWriteError, priceModeSchemaError } from "@/lib/server/invoiceWrite";
+import { findOwnedClient } from "@/lib/server/clientOwnership";
 import { NextRequest, NextResponse } from "next/server";
 import { INVALID_VAT_RATE_MESSAGE, isValidVatRate } from "@/lib/vatDefaults";
 import { Query, ID, Permission, Role } from "node-appwrite";
@@ -139,6 +140,11 @@ export async function POST(request: NextRequest) {
             Permission.update(Role.user(user.$id)),
             Permission.delete(Role.user(user.$id)),
         ];
+
+        // A client of another account reads as not found, as for invoices (resolveInvoiceSource).
+        if (!(await findOwnedClient(databases, user.$id, body.client_id))) {
+            return NextResponse.json({ error: "Not found" }, { status: 404 });
+        }
 
         try {
             await databases.createDocument(

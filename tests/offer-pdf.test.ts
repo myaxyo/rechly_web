@@ -186,6 +186,8 @@ describe("GET /api/offers/[id]/pdf (B1)", () => {
         offers: [
             { $id: "off-a", userId: "user-a", clientId: "cli-a", offerNumber: "AN-1", issueDate: "2026-12-01", validUntil: "2026-12-31", subtotal: 100, totalVat: 19, totalGross: 119, status: "sent" },
             { $id: "off-b", userId: "user-b", clientId: "cli-b", offerNumber: "AN-9", issueDate: "2026-12-01", subtotal: 1, totalVat: 0, totalGross: 1 },
+            { $id: "off-a-foreign", userId: "user-a", clientId: "cli-b", offerNumber: "AN-2", issueDate: "2026-12-01", subtotal: 1, totalVat: 0, totalGross: 1 },
+            { $id: "off-a-gone", userId: "user-a", clientId: "cli-gone", offerNumber: "AN-3", issueDate: "2026-12-01", subtotal: 1, totalVat: 0, totalGross: 1 },
         ],
         offer_items: [
             { $id: "it-1", offerId: "off-a", description: "Beratung", quantity: 1, unitOfMeasure: "Stück", price: 100, taxRatePercent: 19, subtotal: 100, taxAmount: 19, total: 119 },
@@ -234,6 +236,17 @@ describe("GET /api/offers/[id]/pdf (B1)", () => {
         const res = await handleOfferPdfRequest(url("off-b"), "off-b", depsFor("user-a"));
         assert.equal(res.status, 404);
         assert.equal(res.headers.get("Content-Type")?.includes("application/pdf"), false);
+    });
+
+    it("treats another user's client on an own offer like a missing client", async () => {
+        const { handleOfferPdfRequest } = await import("../src/lib/server/offerPdf");
+        const foreign = await handleOfferPdfRequest(url("off-a-foreign"), "off-a-foreign", depsFor("user-a"));
+        const gone = await handleOfferPdfRequest(url("off-a-gone"), "off-a-gone", depsFor("user-a"));
+        assert.equal(foreign.status, 422);
+        assert.equal(gone.status, 422);
+        const body = await foreign.text();
+        assert.equal(body, await gone.text());
+        assert.ok(!body.includes("Kunde B"));
     });
 
     it("returns 404 for unknown offers and 401 without a session", async () => {
