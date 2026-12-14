@@ -234,7 +234,7 @@ export default function DashboardPage() {
                         <CardHeader>
                             <CardTitle className="text-base">{t("dashboard.recentInvoices")}</CardTitle>
                             <CardAction>
-                                <Button asChild variant="link" className="h-auto p-0">
+                                <Button asChild variant="link" className="h-auto p-0 leading-none">
                                     <Link href="/dashboard/invoices">{t("dashboard.showAll")} <ArrowRight /></Link>
                                 </Button>
                             </CardAction>
@@ -243,6 +243,8 @@ export default function DashboardPage() {
                             <ul className="flex flex-col divide-y divide-border">
                                 {recentInvoices.map((invoice) => {
                                     const overdue = daysOverdue(invoice, today);
+                                    const overdueLabel = (days: number) =>
+                                        (days === 1 ? t("invoices.dayOverdue") : t("invoices.daysOverdue")).replace("{0}", String(days));
                                     return (
                                         <li key={invoice.id}>
                                             <Link
@@ -256,15 +258,21 @@ export default function DashboardPage() {
                                                     <span className="block truncate text-xs text-muted-foreground">
                                                         {invoice.invoice_number} · {formatDateGerman(invoice.issue_date)}
                                                         {overdue > 0 && (
-                                                            <span className="font-medium text-destructive">
+                                                            <span className="font-medium text-destructive max-sm:hidden">
                                                                 {" · "}
-                                                                {(overdue === 1 ? t("invoices.dayOverdue") : t("invoices.daysOverdue")).replace("{0}", String(overdue))}
+                                                                {overdueLabel(overdue)}
                                                             </span>
                                                         )}
                                                     </span>
+                                                    {/* Phones: own line, so the hint is not cut off */}
+                                                    {overdue > 0 && (
+                                                        <span className="block text-xs font-medium text-destructive sm:hidden">{overdueLabel(overdue)}</span>
+                                                    )}
                                                 </span>
-                                                <InvoiceStatusBadge invoice={invoice} className="max-sm:hidden" />
-                                                <span className="shrink-0 text-sm font-semibold tabular-nums">{money(invoice.total_gross)}</span>
+                                                <span className="flex shrink-0 flex-col items-end gap-1 sm:flex-row-reverse sm:items-center sm:gap-3">
+                                                    <span className="text-sm font-semibold tabular-nums">{money(invoice.total_gross)}</span>
+                                                    <InvoiceStatusBadge invoice={invoice} />
+                                                </span>
                                             </Link>
                                         </li>
                                     );
@@ -284,7 +292,7 @@ export default function DashboardPage() {
                                         {t("dashboard.appointments")}
                                     </CardTitle>
                                     <CardAction>
-                                        <Button asChild variant="link" className="h-auto p-0">
+                                        <Button asChild variant="link" className="h-auto p-0 leading-none">
                                             <Link href="/dashboard/calendar" aria-label={t("dashboard.openCalendar")}><ArrowRight /></Link>
                                         </Button>
                                     </CardAction>
@@ -331,7 +339,7 @@ export default function DashboardPage() {
                                         {t("dashboard.projects")}
                                     </CardTitle>
                                     <CardAction>
-                                        <Button asChild variant="link" className="h-auto p-0">
+                                        <Button asChild variant="link" className="h-auto p-0 leading-none">
                                             <Link href="/dashboard/workspace" aria-label={t("dashboard.openProjects")}><ArrowRight /></Link>
                                         </Button>
                                     </CardAction>

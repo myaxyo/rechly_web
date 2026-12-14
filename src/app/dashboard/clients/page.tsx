@@ -413,7 +413,7 @@ export default function ClientsPage() {
                         aria-label={t("clients.search")}
                     />
                 </div>
-                <div className="flex flex-wrap gap-2 sm:ml-auto">
+                <div className="flex flex-wrap gap-2 max-sm:*:flex-1 sm:ml-auto">
                     <Button type="button" variant="outline" asChild>
                         <Link href="/dashboard/migration">
                             <ArrowLeftRight />
@@ -428,7 +428,7 @@ export default function ClientsPage() {
             </div>
 
             {/* Table */}
-            <Card>
+            <Card className="gap-0 py-0">
                 <div className="overflow-x-auto">
                     <Table>
                         {filteredSorted.length > 0 && (
@@ -440,7 +440,7 @@ export default function ClientsPage() {
                                     <TableHead className="hidden lg:table-cell">{t("clients.email")}</TableHead>
                                     <TableHead className="hidden xl:table-cell">{t("clients.phone")}</TableHead>
                                     <TableHead className="hidden md:table-cell">{l("Aktivitäten", "Activity")}</TableHead>
-                                    <TableHead>{t("clients.actions")}</TableHead>
+                                    <TableHead className="w-0"><span className="sr-only">{t("clients.actions")}</span></TableHead>
                                 </TableRow>
                             </TableHeader>
                         )}
@@ -475,7 +475,15 @@ export default function ClientsPage() {
                                     const prjCount = getProjectsForClient(record.id).length;
                                     return (
                                         <TableRow key={record.id} className="cursor-pointer" onClick={() => setDetailClientId(record.id || null)}>
-                                            <TableCell className="font-medium">{record.name}</TableCell>
+                                            <TableCell className="min-w-[10rem] whitespace-normal">
+                                                <span className="block font-medium break-words">{record.name}</span>
+                                                {/* Columns hidden on small screens show up here as a second line */}
+                                                {(record.contact_person || record.city) && (
+                                                    <span className="mt-0.5 block text-xs text-muted-foreground md:hidden">
+                                                        {[record.contact_person, record.city].filter(Boolean).join(" · ")}
+                                                    </span>
+                                                )}
+                                            </TableCell>
                                             <TableCell className="hidden md:table-cell">{record.contact_person || "—"}</TableCell>
                                             <TableCell className="hidden sm:table-cell">{record.city || "—"}</TableCell>
                                             <TableCell className="hidden lg:table-cell">{record.email || "—"}</TableCell>
@@ -498,10 +506,10 @@ export default function ClientsPage() {
                                                 </div>
                                             </TableCell>
                                             <TableCell onClick={(e) => e.stopPropagation()}>
-                                                <div className="flex items-center gap-0.5">
+                                                <div className="flex items-center justify-end gap-0.5">
                                                     <Tooltip>
                                                         <TooltipTrigger asChild>
-                                                            <Button type="button" variant="ghost" size="icon" asChild>
+                                                            <Button type="button" variant="ghost" size="icon" className="hidden sm:inline-flex" asChild>
                                                                 <Link href={`/dashboard/termine/buchungen?clientId=${record.id}`} aria-label={l("Termin für Kunden buchen", "Book appointment for client")}>
                                                                     <CalendarDays />
                                                                 </Link>
@@ -509,16 +517,26 @@ export default function ClientsPage() {
                                                         </TooltipTrigger>
                                                         <TooltipContent>{l("Termin für Kunden buchen", "Book appointment for client")}</TooltipContent>
                                                     </Tooltip>
-                                                    <Button
-                                                        type="button"
-                                                        variant="ghost"
-                                                        size="icon"
-                                                        disabled={getOverdueInvoicesForClient(record.id).length === 0}
-                                                        onClick={() => void handleDraftOverdueReply(record)}
-                                                        aria-label={t("clients.aiDraftTitle")}
-                                                    >
-                                                        {draftingClientId === record.id ? <Loader2 className="animate-spin" /> : <Bot />}
-                                                    </Button>
+                                                    {getOverdueInvoicesForClient(record.id).length > 0 ? (
+                                                        <Tooltip>
+                                                            <TooltipTrigger asChild>
+                                                                <Button
+                                                                    type="button"
+                                                                    variant="ghost"
+                                                                    size="icon"
+                                                                    className="hidden sm:inline-flex"
+                                                                    onClick={() => void handleDraftOverdueReply(record)}
+                                                                    aria-label={t("clients.aiDraftTitle")}
+                                                                >
+                                                                    {draftingClientId === record.id ? <Loader2 className="animate-spin" /> : <Bot />}
+                                                                </Button>
+                                                            </TooltipTrigger>
+                                                            <TooltipContent>{t("clients.aiDraftTitle")}</TooltipContent>
+                                                        </Tooltip>
+                                                    ) : (
+                                                        // Keeps the other icons in the same column on every row
+                                                        <span aria-hidden className="hidden size-9 shrink-0 sm:inline-block" />
+                                                    )}
                                                     <Button type="button" variant="ghost" size="icon" onClick={() => openEditModal(record)} aria-label={t("clients.editTitle")}>
                                                         <Pencil />
                                                     </Button>
@@ -622,7 +640,7 @@ export default function ClientsPage() {
                             <Input id="client-address2" value={values.address_line2 ?? ""} onChange={(e) => set({ address_line2: e.target.value })} placeholder={t("clients.addressExtra")} />
                         </div>
 
-                        <div className="grid gap-4 sm:grid-cols-[1fr_2fr]">
+                        <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-3 sm:grid-cols-[1fr_2fr] sm:gap-4">
                             <div className="flex flex-col gap-1.5">
                                 <Label htmlFor="client-postal">{t("clients.postalCode")}</Label>
                                 <Input id="client-postal" value={values.postal_code} onChange={(e) => set({ postal_code: e.target.value })} placeholder={t("clients.postalCode")} aria-invalid={!!errors.postal_code} />
@@ -638,7 +656,7 @@ export default function ClientsPage() {
                         <div className="flex flex-col gap-1.5">
                             <Label>{t("clients.country")}</Label>
                             <Select value={values.country} onValueChange={(v) => set({ country: v })}>
-                                <SelectTrigger aria-label={t("clients.country")}><SelectValue placeholder={t("clients.country")} /></SelectTrigger>
+                                <SelectTrigger className="w-full" aria-label={t("clients.country")}><SelectValue placeholder={t("clients.country")} /></SelectTrigger>
                                 <SelectContent>
                                     {euCountryOptions(language, values.country).map((o) => (
                                         <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>

@@ -725,7 +725,7 @@ export default function InvoiceDetailPage() {
                             </div>
 
                             {girocodeUrl && (
-                                <div className="rounded-lg border border-border bg-muted/40 p-4 text-center">
+                                <div className="rounded-lg border border-border bg-muted/40 p-4 text-center max-sm:w-full">
                                     {/* eslint-disable-next-line @next/next/no-img-element */}
                                     <img src={girocodeUrl} alt="SEPA GiroCode" className="mx-auto mb-2 block size-[140px]" />
                                     <p className="mx-auto mb-2.5 block max-w-[180px] text-[11px] text-muted-foreground">

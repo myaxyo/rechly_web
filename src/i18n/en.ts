@@ -322,7 +322,7 @@ export const en = {
 
         // Clients page
         "clients.title": "Clients",
-        "clients.search": "Search...",
+        "clients.search": "Search name, email or city …",
         "clients.new": "New Client",
         "clients.name": "Name",
         "clients.contactPerson": "Contact Person",
@@ -376,7 +376,7 @@ export const en = {
 
         // Products page
         "products.title": "Products & Services",
-        "products.search": "Search...",
+        "products.search": "Search name or description …",
         "products.new": "New Product",
         "products.name": "Name",
         "products.description": "Description",
@@ -947,7 +947,7 @@ export const en = {
 
         // Offers page
         "offers.title": "Offers",
-        "offers.search": "Search...",
+        "offers.search": "Search number or client …",
         "offers.new": "New Offer",
         "offers.number": "Offer No.",
         "offers.client": "Client",
@@ -1483,7 +1483,7 @@ export const en = {
 
         // Expenses page
         "expenses.title": "Expenses",
-        "expenses.search": "Search...",
+        "expenses.search": "Search vendor or description …",
         "expenses.importEInvoice": "Import e-invoice",
         "expenses.eInvoiceParsed": "E-invoice recognized — please review and save.",
         "expenses.eInvoiceNoXml": "No embedded e-invoice found in this PDF. Please upload the XML file directly.",

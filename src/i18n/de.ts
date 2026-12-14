@@ -325,7 +325,7 @@ export const de = {
 
         // Clients page
         "clients.title": "Kunden",
-        "clients.search": "Suchen...",
+        "clients.search": "Name, E-Mail oder Ort suchen …",
         "clients.new": "Neuer Kunde",
         "clients.name": "Name",
         "clients.contactPerson": "Kontaktperson",
@@ -381,7 +381,7 @@ export const de = {
 
         // Products page
         "products.title": "Produkte & Dienstleistungen",
-        "products.search": "Suchen...",
+        "products.search": "Name oder Beschreibung suchen …",
         "products.new": "Neues Produkt",
         "products.name": "Name",
         "products.description": "Beschreibung",
@@ -958,7 +958,7 @@ export const de = {
 
         // Offers page
         "offers.title": "Angebote",
-        "offers.search": "Suchen...",
+        "offers.search": "Nummer oder Kunde suchen …",
         "offers.new": "Neues Angebot",
         "offers.number": "Angebots-Nr.",
         "offers.client": "Kunde",
@@ -1498,7 +1498,7 @@ export const de = {
 
         // Expenses page
         "expenses.title": "Ausgaben",
-        "expenses.search": "Suchen...",
+        "expenses.search": "Lieferant oder Beschreibung suchen …",
         "expenses.importEInvoice": "E-Rechnung importieren",
         "expenses.eInvoiceParsed": "E-Rechnung erkannt – bitte prüfen und speichern.",
         "expenses.eInvoiceNoXml": "In diesem PDF wurde keine eingebettete E-Rechnung gefunden. Bitte laden Sie die XML-Datei direkt hoch.",
