@@ -1,3 +1,4 @@
+import { documentSettingsFromDoc } from "@/lib/documentStyle";
 import { NextResponse } from "next/server";
 import { Query } from "node-appwrite";
 import {
@@ -101,6 +102,7 @@ export async function GET() {
                   is_small_business: companyDoc.isSmallBusiness ?? false,
                   is_flat_rate_farming: companyDoc.isFlatRateFarming ?? false,
                   payment_terms_default: companyDoc.paymentTermsDefault,
+                  ...documentSettingsFromDoc(companyDoc),
               }
             : null;
 

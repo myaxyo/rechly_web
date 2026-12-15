@@ -14,7 +14,7 @@ import {
 import dayjs from "dayjs";
 import { invoiceIdentifierDefaults } from "@/lib/server/invoiceIdentifiers";
 import { berlinIsoDate } from "@/lib/localDate";
-import { takeNextInvoiceNumber } from "@/lib/server/invoiceWrite";
+import { defaultPaymentTerms, takeNextInvoiceNumber } from "@/lib/server/invoiceWrite";
 
 function getNextDueDate(currentDate: string, interval: string): string {
     const d = dayjs(currentDate);
@@ -85,6 +85,7 @@ export async function POST(
         // Same sequence as invoices written by hand, so numbers stay sequential and unique.
         const invoiceNumber = await takeNextInvoiceNumber(databases, user.$id, today);
         const invoiceId = ID.unique();
+        const { paymentTerms, dueDate } = await defaultPaymentTerms(databases, user.$id, today, templateDoc.paymentTerms);
 
         const permissions = [
             Permission.read(Role.user(user.$id)),
@@ -102,10 +103,10 @@ export async function POST(
                 clientId: templateDoc.clientId,
                 invoiceNumber,
                 issueDate: today,
-                dueDate: dayjs(today).add(14, "day").format("YYYY-MM-DD"),
+                dueDate,
                 status: "draft",
                 notes: templateDoc.notes || null,
-                paymentTerms: templateDoc.paymentTerms || null,
+                paymentTerms,
                 subtotal: totals.netAfterDiscount,
                 totalVat: totals.totalVAT,
                 totalGross: totals.totalGross,

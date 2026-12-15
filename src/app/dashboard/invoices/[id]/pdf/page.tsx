@@ -31,6 +31,7 @@ import { getCompanyInfo } from "@/lib/companyService";
 import { displayUnitPrice, documentLineTotal, formatCurrency, normalizePriceMode, formatQuantity } from "@/lib/currencyUtils";
 import { formatDateGerman } from "@/lib/dateUtils";
 import { formatServicePeriod, hasItemServicePeriod } from "@/lib/invoiceForm";
+import { resolveAccentColor, resolveDocumentTexts } from "@/lib/documentStyle";
 import { isPdfSafeLogo } from "@/lib/companyLogo";
 import { downloadInvoiceWithFeedback } from "@/components/dashboard/eInvoiceDownloadModal";
 import type { EInvoiceFormat } from "@/lib/eRechnung/downloadClient";
@@ -55,6 +56,11 @@ const styles = StyleSheet.create({
         fontSize: 16,
         fontWeight: "bold",
         marginBottom: 4,
+    },
+    documentText: {
+        fontSize: 10,
+        lineHeight: 1.4,
+        marginBottom: 14,
     },
     invoiceTitle: {
         fontSize: 24,
@@ -277,6 +283,10 @@ const InvoicePDF = ({
     const deliveryLine = formatDeliveryLocation(
         invoice.e_invoice?.delivery || company?.e_invoice?.delivery,
     );
+    const accent = resolveAccentColor(company);
+    const documentTexts = resolveDocumentTexts(company, invoice.correction_type ? "correction" : "invoice");
+    // The invoice's own terms win over the company default (same as the e-invoice PDF).
+    const paymentTermsText = invoice.payment_terms?.trim() || company?.payment_terms_default || "";
 
     return (
         <Document>
@@ -297,7 +307,7 @@ const InvoicePDF = ({
                         </Text>
                     </View>
                     <View>
-                        <Text style={styles.invoiceTitle}>{t("invoicePdf.invoiceTitle")}</Text>
+                        <Text style={[styles.invoiceTitle, { color: accent }]}>{t("invoicePdf.invoiceTitle")}</Text>
                         <Text style={styles.invoiceNumber}>
                             {invoice.invoice_number}
                         </Text>
@@ -406,6 +416,11 @@ const InvoicePDF = ({
                     </View>
                 </View>
 
+                {/* Optional intro text from the settings */}
+                {documentTexts.intro ? (
+                    <Text style={styles.documentText}>{documentTexts.intro}</Text>
+                ) : null}
+
                 {/* Table */}
                 <View style={styles.table}>
                     {/* Header */}
@@ -481,11 +496,11 @@ const InvoicePDF = ({
                             {formatCurrency(invoice.total_vat)}
                         </Text>
                     </View>
-                    <View style={styles.totalFinal}>
+                    <View style={[styles.totalFinal, { borderTopColor: accent }]}>
                         <Text style={styles.totalFinalLabel}>
                             {t("invoicePdf.grandTotal")}
                         </Text>
-                        <Text style={styles.totalFinalValue}>
+                        <Text style={[styles.totalFinalValue, { color: accent }]}>
                             {formatCurrency(invoice.total_gross)}
                         </Text>
                     </View>
@@ -522,11 +537,11 @@ const InvoicePDF = ({
                 )}
 
                 {/* Payment Terms */}
-                {company?.payment_terms_default && (
+                {paymentTermsText ? (
                     <View style={styles.paymentTerms}>
-                        <Text>{company.payment_terms_default}</Text>
+                        <Text>{paymentTermsText}</Text>
                     </View>
-                )}
+                ) : null}
 
                 {/* Girocode: scan-to-pay QR (EPC069-12) */}
                 {girocodeUrl && (
@@ -557,6 +572,11 @@ const InvoicePDF = ({
                         </View>
                     </View>
                 )}
+
+                {/* Optional closing text from the settings */}
+                {documentTexts.closing ? (
+                    <Text style={[styles.documentText, { marginTop: 14, marginBottom: 0 }]}>{documentTexts.closing}</Text>
+                ) : null}
 
                 {/* Footer */}
                 <View style={styles.footer}>

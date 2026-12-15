@@ -9,6 +9,7 @@ import path from "node:path";
 import type { InvoiceWithDetails, OfferWithDetails, UserCompany } from "@/types";
 import { isPdfSafeLogo } from "@/lib/companyLogo";
 import { formatServicePeriod, hasItemServicePeriod } from "@/lib/invoiceForm";
+import { resolveAccentColor, resolveDocumentTexts } from "@/lib/documentStyle";
 import { parseEInvoiceData } from "./identifiers";
 import { calculateLineItemTotals, normalizePriceMode, formatQuantity } from "@/lib/currencyUtils";
 import {
@@ -174,7 +175,11 @@ async function renderLetterheadPdf(
         const client = invoice.client!;
         const pageWidth = doc.page.width - PAGE_MARGIN_X * 2;
         const rightEdge = PAGE_MARGIN_X + pageWidth;
-        const C = ZUGFERD_BRAND_COLORS;
+        const C = { ...ZUGFERD_BRAND_COLORS, primary: resolveAccentColor(company) };
+        const documentTexts = resolveDocumentTexts(
+            company,
+            offer ? "offer" : invoice.correction_type ? "correction" : "invoice",
+        );
 
         const drawFooter = () => {
             doc.fillColor(C.borderMedium)
@@ -447,6 +452,15 @@ async function renderLetterheadPdf(
                 { width: pageWidth - 16 },
             );
             cursorY += boxHeight + 12;
+        }
+
+        // Optional intro text from the settings ("Sehr geehrte Damen und Herren, …")
+        if (documentTexts.intro) {
+            doc.font("Invoice-Regular").fontSize(9.5);
+            const introHeight = doc.heightOfString(documentTexts.intro, { width: pageWidth });
+            if (cursorY + introHeight + 14 > CONTENT_BOTTOM_Y) cursorY = startNewPage();
+            doc.fillColor(C.text).text(documentTexts.intro, PAGE_MARGIN_X, cursorY, { width: pageWidth });
+            cursorY += introHeight + 14;
         }
 
         // ── Line Items Table ────────────────────────────────────────────────
@@ -793,6 +807,16 @@ async function renderLetterheadPdf(
             sectionY += blockHeight;
         } else if (bankSummary) {
             appendSection("Bankverbindung:", bankSummary);
+        }
+
+        // Optional closing text from the settings ("Vielen Dank für Ihren Auftrag.")
+        if (documentTexts.closing) {
+            sectionY += 4;
+            doc.font("Invoice-Regular").fontSize(9.5);
+            const closingHeight = doc.heightOfString(documentTexts.closing, { width: pageWidth });
+            ensureSpace(closingHeight + 8);
+            doc.fillColor(C.text).text(documentTexts.closing, PAGE_MARGIN_X, sectionY, { width: pageWidth });
+            sectionY += closingHeight + 8;
         }
 
         if (!xmlBuffer) {

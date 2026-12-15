@@ -12,7 +12,8 @@ import { parseGTIN, readEInvoiceData, snapshotIdentifiers, type EInvoiceData } f
 import { calculateInvoiceTotals, calculateLineItemTotals, normalizePriceMode, type PriceMode } from "@/lib/currencyUtils";
 import { allDocuments } from "@/lib/server/pagination";
 import { isAppwriteId } from "@/lib/server/appwriteId";
-import { berlinIsoDate } from "@/lib/localDate";
+import { addIsoDays, berlinIsoDate, paymentDaysFromTerms } from "@/lib/localDate";
+import { companyPaymentDays } from "@/lib/documentStyle";
 
 /**
  * Shared validation and persistence helpers for creating invoices
@@ -515,4 +516,29 @@ export async function nextPrefixedNumber(
         if (!(await numberExists(databases, userId, candidate))) return candidate;
     }
     throw Object.assign(new Error("Keine freie Nummer gefunden."), { code: 409 });
+}
+
+/**
+ * Payment terms and due date for an invoice the server creates by itself
+ * (from an offer or a recurring template). The document's own terms win;
+ * otherwise the company default text is used. The days come from those terms,
+ * then from the company's payment term setting, then 14 days.
+ */
+export async function defaultPaymentTerms(
+    databases: Pick<Databases, "listDocuments">,
+    userId: string,
+    issueDate: string,
+    ownTerms: unknown,
+): Promise<{ paymentTerms: string | null; dueDate: string }> {
+    const companyDocs = await databases.listDocuments(DATABASE_ID, COLLECTIONS.COMPANY_INFO, [
+        Query.equal("userId", userId),
+        Query.limit(1),
+    ]);
+    const company = companyDocs.documents[0] as Record<string, unknown> | undefined;
+    const own = typeof ownTerms === "string" ? ownTerms.trim() : "";
+    const companyTerms = typeof company?.paymentTermsDefault === "string" ? company.paymentTermsDefault.trim() : "";
+    const days =
+        (own ? paymentDaysFromTerms(own) : null) ??
+        companyPaymentDays({ payment_days: company?.paymentDays as number | undefined, payment_terms_default: companyTerms });
+    return { paymentTerms: own || companyTerms || null, dueDate: addIsoDays(issueDate, days) };
 }

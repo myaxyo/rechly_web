@@ -8,8 +8,8 @@ import {
     DATABASE_ID,
     COLLECTIONS,
 } from "@/lib/appwrite-server";
-import { berlinIsoDate, addIsoDays, DEFAULT_PAYMENT_DAYS, paymentDaysFromTerms } from "@/lib/localDate";
-import { takeNextInvoiceNumber } from "@/lib/server/invoiceWrite";
+import { berlinIsoDate } from "@/lib/localDate";
+import { defaultPaymentTerms, takeNextInvoiceNumber } from "@/lib/server/invoiceWrite";
 
 export async function POST(
     _req: NextRequest,
@@ -70,16 +70,7 @@ export async function POST(
 
         // Payment terms: the offer's own, else the company default (like a new
         // invoice in the wizard). The due date follows the days named there.
-        const companyDocs = await databases.listDocuments(DATABASE_ID, COLLECTIONS.COMPANY_INFO, [
-            Query.equal("userId", user.$id),
-            Query.limit(1),
-        ]);
-        const defaultTerms = companyDocs.documents[0]?.paymentTermsDefault;
-        const paymentTerms: string | null =
-            (typeof offerDoc.paymentTerms === "string" && offerDoc.paymentTerms.trim()) ||
-            (typeof defaultTerms === "string" && defaultTerms.trim()) ||
-            null;
-        const paymentDays = paymentDaysFromTerms(paymentTerms) ?? DEFAULT_PAYMENT_DAYS;
+        const { paymentTerms, dueDate } = await defaultPaymentTerms(databases, user.$id, issueDate, offerDoc.paymentTerms);
 
         // Create invoice document
         const invoiceData: Record<string, unknown> = {
@@ -88,7 +79,7 @@ export async function POST(
             clientId: offerDoc.clientId,
             invoiceNumber,
             issueDate,
-            dueDate: addIsoDays(issueDate, paymentDays),
+            dueDate,
             subtotal: offerDoc.subtotal,
             totalVat: offerDoc.totalVat,
             totalGross: offerDoc.totalGross,
