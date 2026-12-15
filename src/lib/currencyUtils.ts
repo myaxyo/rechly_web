@@ -204,6 +204,28 @@ export const calculateLineItemTotals = (
 };
 
 /**
+ * Line total as printed on a document: net when the prices are net, gross
+ * when they are gross, so the column matches the unit price next to it and
+ * the net lines add up to the Nettobetrag.
+ */
+export const documentLineTotal = (
+    item: {
+        quantity?: number | null;
+        price?: number | null;
+        tax_rate_percent?: number | null;
+        discount_percent?: number | null;
+    },
+    mode: unknown = "net"
+): number =>
+    calculateLineItemTotals(
+        Number(item.quantity ?? 0) || 0,
+        Number(item.price ?? 0) || 0,
+        Number(item.tax_rate_percent ?? 0) || 0,
+        Number(item.discount_percent ?? 0) || 0,
+        normalizePriceMode(mode)
+    ).displayTotal;
+
+/**
  * Calculate invoice totals from line items
  */
 export interface InvoiceTotals {

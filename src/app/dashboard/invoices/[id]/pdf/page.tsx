@@ -28,9 +28,9 @@ import QRCode from "qrcode";
 import { buildGirocodePayload } from "@/lib/girocode";
 import { getInvoiceById } from "@/lib/invoiceService";
 import { getCompanyInfo } from "@/lib/companyService";
-import { displayUnitPrice, formatCurrency, normalizePriceMode, formatQuantity } from "@/lib/currencyUtils";
+import { displayUnitPrice, documentLineTotal, formatCurrency, normalizePriceMode, formatQuantity } from "@/lib/currencyUtils";
 import { formatDateGerman } from "@/lib/dateUtils";
-import { formatServicePeriod } from "@/lib/invoiceForm";
+import { formatServicePeriod, hasItemServicePeriod } from "@/lib/invoiceForm";
 import { isPdfSafeLogo } from "@/lib/companyLogo";
 import { downloadInvoiceWithFeedback } from "@/components/dashboard/eInvoiceDownloadModal";
 import type { EInvoiceFormat } from "@/lib/eRechnung/downloadClient";
@@ -383,6 +383,15 @@ const InvoicePDF = ({
                             </Text>
                         </View>
                     )}
+                    {!formatServicePeriod(
+                        invoice.delivery_date_start,
+                        invoice.delivery_date_end ?? invoice.delivery_date,
+                    ) && !hasItemServicePeriod(invoice.items) && invoice.issue_date && (
+                        <View style={styles.infoItem}>
+                            <Text style={styles.infoLabel}>{t("invoicePdf.serviceDate")}</Text>
+                            <Text style={styles.infoValue}>{formatDateGerman(invoice.issue_date)}</Text>
+                        </View>
+                    )}
                     {invoice.purchase_order_ref?.trim() && (
                         <View style={styles.infoItem}>
                             <Text style={styles.infoLabel}>{t("invoicePdf.purchaseOrderRef")}</Text>
@@ -419,7 +428,7 @@ const InvoicePDF = ({
                             {t("invoicePdf.vat")}
                         </Text>
                         <Text style={[styles.colTotal, styles.headerText]}>
-                            {invoice.price_mode === "gross" ? t("invoicePdf.totalGross") : t("invoicePdf.total")}
+                            {invoice.price_mode === "gross" ? t("invoicePdf.totalGross") : t("invoicePdf.totalNet")}
                         </Text>
                     </View>
 
@@ -451,7 +460,7 @@ const InvoicePDF = ({
                                     {item.tax_rate_percent}%
                                 </Text>
                                 <Text style={styles.colTotal}>
-                                    {formatCurrency(item.total)}
+                                    {formatCurrency(documentLineTotal(item, invoice.price_mode))}
                                 </Text>
                             </View>
                         )

@@ -1275,7 +1275,7 @@ export default function InvoiceCreatePage() {
                                                             <VatRateSelect id={fieldId("vat")} triggerClassName="w-full" value={record.tax_rate_percent} onChange={(rate) => updateLineItem(record.key, "tax_rate_percent", rate)} />
                                                         </div>
                                                         <div className="col-span-2 flex items-baseline justify-between gap-2 md:col-span-1 md:flex-col md:items-end md:justify-start md:gap-1.5">
-                                                            <span className="text-xs text-muted-foreground">{priceMode === "gross" ? t("invoiceCreate.lineTotalGross") : t("invoiceCreate.lineTotal")}</span>
+                                                            <span className="text-xs text-muted-foreground">{priceMode === "gross" ? t("invoiceCreate.lineTotalGross") : t("invoiceCreate.lineTotalNet")}</span>
                                                             <span className="font-semibold tabular-nums md:flex md:h-9 md:items-center">{formatCurrency(priceMode === "gross"
                                                                 ? calculateLineItemTotals(record.quantity, record.price, record.tax_rate_percent, 0, "gross").displayTotal
                                                                 : record.quantity * record.price, language)}</span>

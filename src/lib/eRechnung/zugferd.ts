@@ -8,7 +8,7 @@ import PDFDocument from "pdfkit";
 import path from "node:path";
 import type { InvoiceWithDetails, OfferWithDetails, UserCompany } from "@/types";
 import { isPdfSafeLogo } from "@/lib/companyLogo";
-import { formatServicePeriod } from "@/lib/invoiceForm";
+import { formatServicePeriod, hasItemServicePeriod } from "@/lib/invoiceForm";
 import { parseEInvoiceData } from "./identifiers";
 import { calculateLineItemTotals, normalizePriceMode, formatQuantity } from "@/lib/currencyUtils";
 import {
@@ -413,7 +413,14 @@ async function renderLetterheadPdf(
             invoice.delivery_date_end,
             invoice.delivery_date,
         );
-        if (servicePeriod) addDetail("Leistungszeitraum:", servicePeriod);
+        if (servicePeriod) {
+            addDetail("Leistungszeitraum:", servicePeriod);
+        } else if (!offer && !hasItemServicePeriod(invoice.items)) {
+            // § 14 Abs. 4 Nr. 6 UStG needs the date of supply. With nothing
+            // entered it is the invoice date, which is also what the XML
+            // (BT-72) says, so print it instead of leaving it out.
+            addDetail("Leistungsdatum:", formatDate(invoice.issue_date));
+        }
         if (invoice.purchase_order_ref?.trim()) {
             addDetail("Bestellnummer:", invoice.purchase_order_ref.trim());
         }
@@ -476,7 +483,7 @@ async function renderLetterheadPdf(
                 width: col.vat.width,
                 align: "right",
             });
-            doc.text(priceMode === "gross" ? "Gesamt brutto" : "Gesamt", col.total.x, textY, {
+            doc.text(priceMode === "gross" ? "Gesamt brutto" : "Gesamt netto", col.total.x, textY, {
                 width: col.total.width,
                 align: "right",
             });
@@ -512,7 +519,9 @@ async function renderLetterheadPdf(
             ]
                 .filter(Boolean)
                 .join("\n");
-            const lineGross = calc.total;
+            // Line total in the same mode as the unit price: net prices give a
+            // net line total (adds up to the Nettobetrag), gross prices a gross one.
+            const lineTotal = calc.displayTotal;
 
             doc.font("Invoice-Regular").fontSize(9);
             const descHeight = doc.heightOfString(description, {
@@ -545,7 +554,7 @@ async function renderLetterheadPdf(
                 align: "right",
             });
             doc.text(
-                `€ ${formatGermanAmount(lineGross)}`,
+                `€ ${formatGermanAmount(lineTotal)}`,
                 col.total.x,
                 itemY,
                 { width: col.total.width, align: "right" },
