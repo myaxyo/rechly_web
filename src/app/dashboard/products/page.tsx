@@ -388,9 +388,12 @@ export default function ProductsPage() {
     const safePage = Math.min(page, pageCount);
     const pageProducts = sortedProducts.slice((safePage - 1) * pageSize, safePage * pageSize);
 
+    const hasNoProducts = !loading && products.length === 0;
+
     const productsTabContent = (
         <div className="flex flex-col gap-4">
-            {/* Toolbar */}
+            {/* Toolbar; a brand-new list shows only the empty state below */}
+            {!hasNoProducts && (
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                 <div className="relative w-full sm:max-w-md">
                     <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -417,6 +420,7 @@ export default function ProductsPage() {
                     </Button>
                 </div>
             </div>
+            )}
 
             {/* Table */}
             <Card className="gap-0 py-0">
@@ -450,6 +454,10 @@ export default function ProductsPage() {
                                                 <Button type="button" onClick={openCreateModal}>
                                                     <Plus />
                                                     {t("products.new")}
+                                                </Button>
+                                                <Button type="button" variant="outline" onClick={() => setPreviewModalOpen(true)}>
+                                                    <Upload />
+                                                    {l("CSV importieren", "Import CSV")}
                                                 </Button>
                                             </EmptyState>
                                         ) : (

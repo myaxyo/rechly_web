@@ -39,6 +39,7 @@ import DunningCard from "@/components/DunningCard";
 import InvoiceStatusBadge from "@/components/dashboard/InvoiceStatusBadge";
 import { daysOverdue } from "@/lib/invoiceStatus";
 import { ComplianceReportCard } from "@/components/dashboard/ComplianceReportCard";
+import MissingCompanyHint from "@/components/dashboard/MissingCompanyHint";
 import { runInvoiceAssistant } from "@/lib/aiService";
 import { displayUnitPrice, formatCurrency, normalizePriceMode } from "@/lib/currencyUtils";
 import { formatDateGerman } from "@/lib/dateUtils";
@@ -545,6 +546,9 @@ export default function InvoiceDetailPage() {
                     </DropdownMenu>
                 </div>
             </div>
+
+            {/* A new user can get here before the settings: say that the sender is still empty */}
+            {!company?.name?.trim() && <MissingCompanyHint />}
 
             {/* Overdue invoices and their reminder history come first */}
             <DunningCard invoice={invoice} company={company} />

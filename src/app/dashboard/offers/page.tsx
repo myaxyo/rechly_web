@@ -167,14 +167,20 @@ export default function OffersPage() {
         </DropdownMenu>
     );
 
+    // A brand-new list shows only the empty state: no rows of zeros, no search over nothing.
+    const hasNoOffers = !loading && offers.length === 0;
+
     return (
         <div className="flex flex-col gap-4">
+            {!hasNoOffers && (
             <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
                 {stats.map((stat) => (
                     <StatTile key={stat.label} label={stat.label} value={stat.value} valueClassName={stat.className} />
                 ))}
             </div>
+            )}
 
+            {!hasNoOffers && (
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                 <div className="relative w-full sm:max-w-md">
                     <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -193,6 +199,7 @@ export default function OffersPage() {
                     </Button>
                 </div>
             </div>
+            )}
 
             <Card className="gap-0 py-0">
                 {loading && pageOffers.length === 0 ? (

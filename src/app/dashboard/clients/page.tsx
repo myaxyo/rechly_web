@@ -2,8 +2,9 @@
 import HelpLink from "@/components/dashboard/HelpLink";
 import { EInvoiceFieldsControlled } from "@/components/dashboard/EInvoiceFields";
 
-import { useEffect, useState } from "react";
-import { ArrowLeftRight, Bot, CalendarDays, Copy, EllipsisVertical, FileText, FolderKanban, Loader2, Mail, Pencil, Plus, Search, SearchX, Trash2, Users } from "lucide-react";
+import { Suspense, useEffect, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { ArrowLeftRight, Bot, CalendarDays, Copy, FileText, FolderKanban, Loader2, Mail, Pencil, Plus, Search, SearchX, Trash2, Users } from "lucide-react";
 import { toast } from "sonner";
 import Link from "next/link";
 import { useClientStore } from "@/store";
@@ -74,6 +75,22 @@ const emptyForm: ClientFormData = {
     tax_number: "",
     leitweg_id: "",
 };
+
+/**
+ * "/dashboard/clients?new=1" opens the form right away. The first-steps checklist, the search
+ * palette and the offer form link here so a new user does not have to find the button first.
+ */
+function OpenOnNewParam({ onOpen }: { onOpen: () => void }) {
+    const wanted = useSearchParams().get("new") === "1";
+    const open = useRef(onOpen);
+    useEffect(() => { open.current = onOpen; });
+    useEffect(() => {
+        if (!wanted) return;
+        open.current();
+        window.history.replaceState(null, "", window.location.pathname);
+    }, [wanted]);
+    return null;
+}
 
 export default function ClientsPage() {
     const { t, language } = useLanguage();
@@ -393,15 +410,19 @@ export default function ClientsPage() {
     const safePage = Math.min(page, pageCount);
     const pageClients = filteredSorted.slice((safePage - 1) * pageSize, safePage * pageSize);
 
+    const hasNoClients = !loading && clients.length === 0;
+
     const fieldError = (name: keyof ClientFormData) =>
         errors[name] ? <p className="text-xs text-destructive">{errors[name]}</p> : null;
 
     return (
         <TooltipProvider>
+        <Suspense fallback={null}><OpenOnNewParam onOpen={openCreateModal} /></Suspense>
         <div className="flex flex-col gap-4">
             <div><HelpLink href="/hilfe/erste-schritte#kunde" label="Kunden und Lieferadressen anlegen" /></div>
 
-            {/* Toolbar */}
+            {/* Toolbar; a brand-new list shows only the empty state below */}
+            {!hasNoClients && (
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                 <div className="relative w-full sm:max-w-md">
                     <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
@@ -426,6 +447,7 @@ export default function ClientsPage() {
                     </Button>
                 </div>
             </div>
+            )}
 
             {/* Table */}
             <Card className="gap-0 py-0">
@@ -459,6 +481,12 @@ export default function ClientsPage() {
                                                 <Button type="button" onClick={openCreateModal}>
                                                     <Plus />
                                                     {t("clients.new")}
+                                                </Button>
+                                                <Button type="button" variant="outline" asChild>
+                                                    <Link href="/dashboard/migration">
+                                                        <ArrowLeftRight />
+                                                        {t("clients.importData")}
+                                                    </Link>
                                                 </Button>
                                             </EmptyState>
                                         ) : (
