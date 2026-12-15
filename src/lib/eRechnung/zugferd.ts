@@ -10,7 +10,7 @@ import type { InvoiceWithDetails, OfferWithDetails, UserCompany } from "@/types"
 import { isPdfSafeLogo } from "@/lib/companyLogo";
 import { formatServicePeriod } from "@/lib/invoiceForm";
 import { parseEInvoiceData } from "./identifiers";
-import { calculateLineItemTotals, normalizePriceMode } from "@/lib/currencyUtils";
+import { calculateLineItemTotals, normalizePriceMode, formatQuantity } from "@/lib/currencyUtils";
 import {
     formatDeliveryLocation,
     formatPartyIdentifier,
@@ -529,7 +529,7 @@ async function renderLetterheadPdf(
             doc.font("Invoice-Regular").fontSize(9).fillColor(C.text);
             doc.text(description, col.desc.x, itemY, { width: col.desc.width });
             doc.text(
-                `${item.quantity} ${item.unit_of_measure}`,
+                `${formatQuantity(item.quantity)} ${item.unit_of_measure}`,
                 col.qty.x,
                 itemY,
                 { width: col.qty.width, align: "right" },

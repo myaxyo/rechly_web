@@ -7,6 +7,7 @@ import {
     COLLECTIONS,
 } from "@/lib/appwrite-server";
 import type { RechlyBackupBundle } from "@/lib/migration/importer";
+import { berlinIsoDate } from "@/lib/localDate";
 
 export async function GET() {
     try {
@@ -241,7 +242,7 @@ export async function GET() {
             expenses,
         };
 
-        const dateStr = new Date().toISOString().slice(0, 10);
+        const dateStr = berlinIsoDate();
         return new NextResponse(JSON.stringify(bundle, null, 2), {
             status: 200,
             headers: {

@@ -28,7 +28,7 @@ import QRCode from "qrcode";
 import { buildGirocodePayload } from "@/lib/girocode";
 import { getInvoiceById } from "@/lib/invoiceService";
 import { getCompanyInfo } from "@/lib/companyService";
-import { displayUnitPrice, formatCurrency, normalizePriceMode } from "@/lib/currencyUtils";
+import { displayUnitPrice, formatCurrency, normalizePriceMode, formatQuantity } from "@/lib/currencyUtils";
 import { formatDateGerman } from "@/lib/dateUtils";
 import { formatServicePeriod } from "@/lib/invoiceForm";
 import { isPdfSafeLogo } from "@/lib/companyLogo";
@@ -264,7 +264,7 @@ const InvoicePDF = ({
     language = "de",
 }: InvoicePDFProps) => {
     const clientAddress = invoice.client
-        ? `${invoice.client.address_line1}\n${invoice.client.postal_code} ${invoice.client.city}`
+        ? [invoice.client.address_line1, [invoice.client.postal_code, invoice.client.city].filter(Boolean).join(" ")].filter(Boolean).join("\n")
         : "";
     const buyerIdLine = formatPartyIdentifier(
         invoice.e_invoice?.buyer_identifier,
@@ -439,7 +439,7 @@ const InvoicePDF = ({
                                     )}
                                 </Text>
                                 <Text style={styles.colQuantity}>
-                                    {item.quantity}
+                                    {formatQuantity(item.quantity)}
                                 </Text>
                                 <Text style={styles.colUnit}>
                                     {item.unit_of_measure}

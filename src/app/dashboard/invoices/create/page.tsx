@@ -1750,8 +1750,8 @@ export default function InvoiceCreatePage() {
                         </div>
                         <div className="flex gap-2">
                             <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-                                <Label>{t("products.price")}</Label>
-                                <DecimalInput min={0} step={0.01} precision={2} style={{ width: "100%" }} addonAfter="€" value={productValues.price}
+                                <Label htmlFor="new-product-price">{t("products.price")}</Label>
+                                <DecimalInput id="new-product-price" min={0} step={0.01} precision={2} style={{ width: "100%" }} addonAfter="€" value={productValues.price}
                                     onChange={(v) => setProductValues((prev) => ({ ...prev, price: v ?? 0 }))} />
                             </div>
                             <div className="flex min-w-0 flex-1 flex-col gap-1.5">

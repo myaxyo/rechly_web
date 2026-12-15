@@ -28,6 +28,22 @@ export const formatCurrencyGerman = (value: number): string => {
 };
 
 /**
+ * Amount with German separators and two decimals, without the € sign
+ * (for text such as "1.234,56 €" where the sign is written separately).
+ */
+export const formatAmountGerman = (value: number): string =>
+    withoutNegativeZero(value).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/**
+ * Quantity with German separators ("12,5", "1.000"), matching the German amounts
+ * next to it. Up to four decimals, no trailing zeros.
+ */
+export const formatQuantity = (value: number): string =>
+    Number.isFinite(Number(value))
+        ? Number(value).toLocaleString("de-DE", { maximumFractionDigits: 4 })
+        : String(value ?? "");
+
+/**
  * Format currency in English format (€1,234.56)
  */
 export const formatCurrencyEnglish = (value: number): string => {

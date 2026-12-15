@@ -8,6 +8,8 @@ import {
     DATABASE_ID,
     COLLECTIONS,
 } from "@/lib/appwrite-server";
+import { berlinIsoDate } from "@/lib/localDate";
+import { takeNextInvoiceNumber } from "@/lib/server/invoiceWrite";
 
 export async function POST(
     _req: NextRequest,
@@ -62,11 +64,9 @@ export async function POST(
             Permission.delete(Role.user(user.$id)),
         ];
 
-        // Generate invoice number from offer number (RE- prefix instead of AN-)
-        const now = new Date();
-        const yyyyMM = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, "0")}`;
-        const suffix = Math.floor(Math.random() * 900 + 100);
-        const invoiceNumber = `RE-${yyyyMM}-${suffix}`;
+        // The invoice takes the next number of the user's invoice sequence, like any new invoice.
+        const issueDate = berlinIsoDate();
+        const invoiceNumber = await takeNextInvoiceNumber(databases, user.$id, issueDate);
 
         // Create invoice document
         const invoiceData: Record<string, unknown> = {
@@ -74,7 +74,7 @@ export async function POST(
             userId: user.$id,
             clientId: offerDoc.clientId,
             invoiceNumber,
-            issueDate: new Date().toISOString().split("T")[0],
+            issueDate,
             dueDate: null,
             subtotal: offerDoc.subtotal,
             totalVat: offerDoc.totalVat,

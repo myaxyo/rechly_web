@@ -228,6 +228,9 @@ export async function PUT(
         }
 
         // Update status
+        if (!["draft", "sent", "paid", "cancelled"].includes(body?.status)) {
+            return NextResponse.json({ error: "Invalid status" }, { status: 400 });
+        }
         await databases.updateDocument(DATABASE_ID, COLLECTIONS.INVOICES, id, {
             status: body.status,
         });

@@ -41,7 +41,7 @@ import { daysOverdue } from "@/lib/invoiceStatus";
 import { ComplianceReportCard } from "@/components/dashboard/ComplianceReportCard";
 import MissingCompanyHint from "@/components/dashboard/MissingCompanyHint";
 import { runInvoiceAssistant } from "@/lib/aiService";
-import { displayUnitPrice, formatCurrency, normalizePriceMode } from "@/lib/currencyUtils";
+import { displayUnitPrice, formatCurrency, normalizePriceMode, formatQuantity } from "@/lib/currencyUtils";
 import { formatDateGerman } from "@/lib/dateUtils";
 import { formatServicePeriod } from "@/lib/invoiceForm";
 import { useLanguage } from "@/contexts/LanguageContext";
@@ -404,7 +404,7 @@ export default function InvoiceDetailPage() {
         }
     };
     const clientAddress = invoice.client
-        ? `${invoice.client.address_line1}\n${invoice.client.postal_code} ${invoice.client.city}`
+        ? [invoice.client.address_line1, [invoice.client.postal_code, invoice.client.city].filter(Boolean).join(" ")].filter(Boolean).join("\n")
         : "";
 
     const CopyValue = ({ value, strong = false }: { value: string; strong?: boolean }) => (
@@ -595,7 +595,7 @@ export default function InvoiceDetailPage() {
                                         <span className="shrink-0 font-medium tabular-nums">{formatCurrency(item.total)}</span>
                                     </span>
                                     <span className="text-xs text-muted-foreground">
-                                        {item.quantity} {item.unit_of_measure} × {formatCurrency(displayUnitPrice(item.price, item.tax_rate_percent, normalizePriceMode(invoice.price_mode)))}
+                                        {formatQuantity(item.quantity)} {item.unit_of_measure} × {formatCurrency(displayUnitPrice(item.price, item.tax_rate_percent, normalizePriceMode(invoice.price_mode)))}
                                         {" · "}{t("invoiceDetail.vat")} {item.tax_rate_percent}%
                                     </span>
                                     {formatServicePeriod(item.service_date_start, item.service_date_end) && (
@@ -638,7 +638,7 @@ export default function InvoiceDetailPage() {
                                                     </span>
                                                 )}
                                             </TableCell>
-                                            <TableCell className="text-right">{item.quantity}</TableCell>
+                                            <TableCell className="text-right">{formatQuantity(item.quantity)}</TableCell>
                                             <TableCell>{item.unit_of_measure}</TableCell>
                                             <TableCell className="text-right">{formatCurrency(displayUnitPrice(item.price, item.tax_rate_percent, normalizePriceMode(invoice.price_mode)))}</TableCell>
                                             <TableCell className="text-right">{item.tax_rate_percent}%</TableCell>

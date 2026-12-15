@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import QRCode from "qrcode";
 import { getPublicInvoice } from "@/lib/publicInvoice";
+import { formatQuantity } from "@/lib/currencyUtils";
 
 export const metadata: Metadata = {
     title: "Rechnung ansehen",
@@ -113,7 +114,7 @@ export default async function PublicInvoicePage({
                                 <tr key={i}>
                                     <td style={{ padding: "10px 6px", borderBottom: "1px solid #eef2f8" }}>{item.description}</td>
                                     <td style={{ padding: "10px 6px", borderBottom: "1px solid #eef2f8" }}>
-                                        {item.quantity} {item.unitOfMeasure}
+                                        {formatQuantity(item.quantity)} {item.unitOfMeasure}
                                     </td>
                                     <td style={{ padding: "10px 6px", borderBottom: "1px solid #eef2f8" }}>{fmt(item.price)}</td>
                                     <td style={{ padding: "10px 6px", borderBottom: "1px solid #eef2f8" }}>{item.taxRatePercent} %</td>

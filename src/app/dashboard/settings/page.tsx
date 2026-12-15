@@ -42,6 +42,7 @@ import {
     AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import DecimalInput from "@/components/DecimalInput";
+import { localIsoDate } from "@/lib/localDate";
 
 type CompanyValues = Omit<UserCompany, "id" | "created_at" | "updated_at">;
 
@@ -130,7 +131,7 @@ function NumberingSection({
             ? formatInvoiceNumber({
                   pattern: activePattern,
                   prefix: activePrefix,
-                  dateISO: new Date().toISOString().slice(0, 10),
+                  dateISO: localIsoDate(),
                   seq: typeof next === "number" && next > 0 ? Math.floor(next) : 1,
               })
             : null;
