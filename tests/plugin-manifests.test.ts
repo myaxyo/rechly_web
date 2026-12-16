@@ -33,3 +33,40 @@ describe("Claude plugin package", () => {
         assert.equal(chatgpt.mcpServers.rechly.url, claude.mcpServers.rechly.url);
     });
 });
+
+describe("Rechly skill", () => {
+    const skill = readFileSync(path.join(root, "plugins/rechly/skills/rechly/SKILL.md"), "utf8");
+    const description = /^---\n[\s\S]*?^description:\s*(.+)$[\s\S]*?^---$/m.exec(skill)?.[1] ?? "";
+
+    it("skill mentions every MCP tool", () => {
+        const server = readFileSync(path.join(root, "src/lib/mcp/server.ts"), "utf8");
+        const tools = [...server.matchAll(/registerTool\("([a-z_]+)"/g)].map((m) => m[1]);
+        assert.ok(tools.length >= 15, `expected at least 15 tools, found ${tools.length}`);
+        for (const tool of tools) {
+            assert.ok(skill.includes("`" + tool + "`"), `SKILL.md does not mention \`${tool}\``);
+        }
+    });
+
+    it("skill description carries German triggers", () => {
+        assert.ok(description.length > 0 && description.length <= 1024);
+        for (const word of ["Rechnung", "Angebot", "E-Rechnung", "ZUGFeRD"]) {
+            assert.ok(description.includes(word), `description lacks "${word}"`);
+        }
+    });
+
+    it("no banned wording", () => {
+        const files = [
+            "plugins/rechly/skills/rechly/SKILL.md",
+            "plugins/rechly/plugin.json",
+            "plugins/rechly/.claude-plugin/plugin.json",
+            ".claude-plugin/marketplace.json",
+        ];
+        const banned = ["rechtssicher", "gobd-konform", "100 %", "100%", "pro-version", "upgrade"];
+        for (const file of files) {
+            const text = readFileSync(path.join(root, file), "utf8").toLowerCase();
+            for (const phrase of banned) {
+                assert.ok(!text.includes(phrase), `${file} contains "${phrase}"`);
+            }
+        }
+    });
+});
