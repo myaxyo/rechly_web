@@ -14,6 +14,7 @@ import {
     findInvoiceDoc,
 } from "./queries";
 import { fileLinkUrl, getFileSigningSecret, signFileLink } from "./fileLinks";
+import { accountLinkUrl, signAccountLink } from "./accountLinks";
 import { logToolCall } from "./audit";
 import { generateInvoicePdf, InvoicePdfError } from "@/lib/server/invoicePdf";
 import {
@@ -260,6 +261,24 @@ export function createMcpServer(databases: Databases, options: { issuer?: string
             console.error("get_invoice_pdf failed:", error instanceof Error ? error.message : "unknown");
             return asError("PDF konnte wegen eines Serverfehlers nicht erstellt werden (server error). Bitte erneut versuchen oder das PDF in Rechly herunterladen.");
         }
+    });
+
+    server.registerTool("save_account", {
+        title: "Keep trial data (save account)",
+        description: "Only for guest trial accounts (whoami is_guest): returns a link, valid for 30 minutes, where the user turns the trial into a free Rechly account with name, email and password. All data and this connection stay. Give the user the link; never ask for their password in chat.",
+        annotations: READ_ONLY,
+    }, async (extra) => {
+        const identity = identityFrom(extra);
+        if (!identity.isGuest) {
+            return asText({ is_guest: false, note: "This is already a normal Rechly account; nothing to save." });
+        }
+        const secret = getFileSigningSecret();
+        if (!options.issuer || !secret) return asError("Link konnte nicht erstellt werden (server not configured).");
+        return asText({
+            save_account_url: accountLinkUrl(options.issuer, signAccountLink(secret, identity.userId)),
+            expires_in_minutes: 30,
+            deletes_at: identity.guestDeletesAt,
+        });
     });
 
     // ------------------------------------------------------------------

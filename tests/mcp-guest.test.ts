@@ -132,3 +132,25 @@ describe("guest retention", () => {
         assert.equal(isGuestExpired({ email: "a@example.invalid", prefs: {}, $createdAt: created }, now), false);
     });
 });
+
+describe("save_account tool", () => {
+    before(async () => {
+        process.env.MCP_FILE_SIGNING_SECRET ??= "test-signing-secret";
+    });
+
+    it("gives guests a signed link for their own user id", async () => {
+        const result = await callTool("save_account", {}, "guest-a", true);
+        assert.ok(!result.isError, JSON.stringify(result.content));
+        const body = json(result);
+        assert.match(body.save_account_url, /^https:\/\/rechly\.test\/konto-sichern\?t=/);
+        const { verifyAccountLink } = await import("../src/lib/mcp/accountLinks");
+        const token = decodeURIComponent(body.save_account_url.split("t=")[1]);
+        assert.deepEqual(verifyAccountLink(process.env.MCP_FILE_SIGNING_SECRET!, token), { userId: "guest-a" });
+    });
+
+    it("tells normal accounts there is nothing to save", async () => {
+        const body = json(await callTool("save_account", {}, "user-full", false));
+        assert.equal(body.is_guest, false);
+        assert.equal(body.save_account_url, undefined);
+    });
+});
