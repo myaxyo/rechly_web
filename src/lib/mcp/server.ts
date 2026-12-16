@@ -1,6 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { EmbeddedResource, ResourceLink, TextContent } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
+import { berlinIsoDate } from "@/lib/localDate";
 import packageJson from "../../../package.json";
 import type { Databases } from "node-appwrite";
 import {
@@ -85,6 +86,8 @@ const asText = (value: unknown) => ({
     content: [{ type: "text" as const, text: JSON.stringify(value, null, 2) }],
 });
 
+const DATE = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "YYYY-MM-DD");
+
 const READ_ONLY = { readOnlyHint: true, destructiveHint: false, openWorldHint: false } as const;
 
 const INVOICE_NOT_FOUND =
@@ -142,13 +145,20 @@ export function createMcpServer(databases: Databases, options: { issuer?: string
 
     server.registerTool("list_invoices", {
         title: "List invoices",
-        description: "Lists the user's invoices (Rechnungen), newest first. Optionally filter by status: draft, sent, paid, cancelled — sent means open/unpaid (offene Rechnungen).",
+        description: "Lists the user's invoices (Rechnungen), newest first. Optionally filter by status: draft, sent, paid, cancelled — sent means open/unpaid (offene Rechnungen); overdue=true lists sent invoices past their due date (überfällig); client_id from list_clients; from/to (YYYY-MM-DD, inclusive) filter by issue date.",
         inputSchema: {
             status: z.enum(["draft", "sent", "paid", "cancelled"]).optional(),
+            client_id: z.string().max(64).optional(),
+            overdue: z.boolean().optional(),
+            from: DATE.optional(),
+            to: DATE.optional(),
             limit: z.number().int().min(1).max(100).optional(),
         },
         annotations: READ_ONLY,
-    }, async (args, extra) => asText(await listInvoices(databases, identityFrom(extra).userId, args)));
+    }, async (args, extra) => asText(await listInvoices(databases, identityFrom(extra).userId, {
+        status: args.status, limit: args.limit, clientId: args.client_id, overdue: args.overdue,
+        from: args.from, to: args.to, today: berlinIsoDate(),
+    })));
 
     server.registerTool("get_invoice", {
         title: "Get invoice",
@@ -194,9 +204,10 @@ export function createMcpServer(databases: Databases, options: { issuer?: string
 
     server.registerTool("get_stats", {
         title: "Invoice statistics",
-        description: "Invoice counts by status and paid/unpaid gross amounts for the user.",
+        description: "Invoice counts by status and paid/unpaid gross amounts (Umsatz, offene Beträge), plus net, VAT (Umsatzsteuer) and gross of issued (sent or paid) invoices. Optional from/to (YYYY-MM-DD, inclusive) limit it to invoices issued in that period, e.g. a month or quarter.",
+        inputSchema: { from: DATE.optional(), to: DATE.optional() },
         annotations: READ_ONLY,
-    }, async (extra) => asText(await getStats(databases, identityFrom(extra).userId)));
+    }, async (args, extra) => asText(await getStats(databases, identityFrom(extra).userId, { from: args.from, to: args.to })));
 
     server.registerTool("get_invoice_pdf", {
         title: "Get invoice PDF",

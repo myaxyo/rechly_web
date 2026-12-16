@@ -56,7 +56,7 @@ async function clientNames(db: McpQueryDatabase, userId: string): Promise<Map<st
 export async function listInvoices(
     db: McpQueryDatabase,
     userId: string,
-    opts: { status?: string; limit?: number } & PeriodOptions = {},
+    opts: { status?: string; limit?: number; clientId?: string; overdue?: boolean; today?: string } & PeriodOptions = {},
 ) {
     const queries = [
         Query.equal("userId", userId),
@@ -65,6 +65,12 @@ export async function listInvoices(
         Query.limit(clampLimit(opts.limit, 20, opts.maxLimit)),
     ];
     if (opts.status) queries.push(Query.equal("status", opts.status));
+    if (opts.clientId) queries.push(Query.equal("clientId", opts.clientId));
+    // Overdue: sent (open) and the due date has passed.
+    if (opts.overdue) {
+        if (!opts.status) queries.push(Query.equal("status", "sent"));
+        queries.push(Query.lessThan("dueDate", opts.today ?? new Date().toISOString().slice(0, 10)));
+    }
     const [res, names] = await Promise.all([
         db.listDocuments(DATABASE_ID, COLLECTIONS.INVOICES, queries),
         clientNames(db, userId),
@@ -226,11 +232,16 @@ export async function listExpenses(db: McpQueryDatabase, userId: string, opts: {
     }));
 }
 
-/** Same aggregation as GET /api/invoices/stats. */
-export async function getStats(db: McpQueryDatabase, userId: string) {
+/**
+ * Same aggregation as GET /api/invoices/stats, optionally for invoices
+ * issued in a period. Also sums net and VAT of issued invoices (sent or
+ * paid) so "revenue this quarter" and "VAT this quarter" can be answered.
+ */
+export async function getStats(db: McpQueryDatabase, userId: string, opts: PeriodOptions = {}) {
     const res = await db.listDocuments(DATABASE_ID, COLLECTIONS.INVOICES, [
         Query.equal("userId", userId),
-        Query.limit(1000),
+        ...periodQueries("issueDate", opts),
+        Query.limit(5000),
     ]);
     const stats = {
         total: 0,
@@ -240,6 +251,10 @@ export async function getStats(db: McpQueryDatabase, userId: string) {
         cancelled: 0,
         paid_amount: 0,
         unpaid_amount: 0,
+        issued_net: 0,
+        issued_vat: 0,
+        issued_gross: 0,
+        period: opts.from || opts.to ? { from: opts.from ?? null, to: opts.to ?? null } : null,
     };
     for (const doc of res.documents as Doc[]) {
         stats.total += 1;
@@ -248,7 +263,15 @@ export async function getStats(db: McpQueryDatabase, userId: string) {
         else if (doc.status === "sent") { stats.sent += 1; stats.unpaid_amount += gross; }
         else if (doc.status === "paid") { stats.paid += 1; stats.paid_amount += gross; }
         else if (doc.status === "cancelled") { stats.cancelled += 1; }
+        if (doc.status === "sent" || doc.status === "paid") {
+            stats.issued_net += Number(doc.subtotal ?? 0);
+            stats.issued_vat += Number(doc.totalVat ?? 0);
+            stats.issued_gross += gross;
+        }
     }
+    stats.issued_net = roundCurrency(stats.issued_net);
+    stats.issued_vat = roundCurrency(stats.issued_vat);
+    stats.issued_gross = roundCurrency(stats.issued_gross);
     stats.paid_amount = roundCurrency(stats.paid_amount);
     stats.unpaid_amount = roundCurrency(stats.unpaid_amount);
     return stats;
