@@ -1,6 +1,6 @@
 ---
 name: rechly
-description: Rechnungen schreiben und verwalten mit Rechly (kostenlose Open-Source-Rechnungssoftware für Selbstständige und Freelancer in Deutschland). Use whenever the user wants to write, edit, find or check an invoice (Rechnung schreiben, Rechnungsentwurf, offene Rechnungen, Rechnung als bezahlt markieren, Storno), look at quotes (Angebot), clients (Kunden), products or services, record expenses (Ausgaben, Belege), see revenue (Umsatz, offene Beträge) or get an invoice PDF with E-Rechnung (ZUGFeRD, XRechnung) — also when Rechly is not named — via the Rechly MCP tools.
+description: Rechnungen schreiben und verwalten mit Rechly (Open-Source-Rechnungssoftware für Selbstständige und Freelancer in Deutschland). Use whenever the user wants to write, edit, find or check an invoice (Rechnung schreiben, Rechnungsentwurf, offene Rechnungen, Rechnung als bezahlt markieren, Storno), look at quotes (Angebot), clients (Kunden), products or services, record expenses (Ausgaben, Belege), see revenue (Umsatz, offene Beträge) or get an invoice PDF with E-Rechnung (ZUGFeRD, XRechnung) — also when Rechly is not named — via the Rechly MCP tools.
 ---
 
 Use the Rechly tools to answer invoicing questions and carry out everyday

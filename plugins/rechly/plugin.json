@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "rechly",
   "version": "0.2.0",
-  "description": "Write and manage invoices with Rechly, free open-source invoicing for freelancers in Germany: open invoices, draft invoices, clients, products, quotes, expenses, revenue, and invoice PDFs with e-invoice data (ZUGFeRD).",
+  "description": "Write and manage invoices with Rechly, open-source invoicing for freelancers in Germany: open invoices, draft invoices, clients, products, quotes, expenses, revenue, and invoice PDFs with e-invoice data (ZUGFeRD).",
   "author": {
     "name": "Rechly contributors",
     "email": "admin@rechly.de",
@@ -29,9 +29,9 @@
       "interface": {
         "displayName": "Rechly",
         "shortDescription": "German invoicing from chat",
-        "longDescription": "Rechly is free, open-source invoicing software for freelancers and small businesses in Germany. Connect your Rechly account and work by conversation: check open and paid invoices and revenue, find and create clients and products, create and edit draft invoices with sequential invoice numbers, record expenses, view quotes, change invoice status (only after you confirm), and get invoice PDFs with embedded e-invoice data (ZUGFeRD). New invoices are always saved as drafts and nothing can be deleted. You sign in with your Rechly account; access is limited to your own data and revocable anytime in Rechly under Settings → AI Connections.",
+        "longDescription": "Rechly is open-source invoicing software for freelancers and small businesses in Germany. Connect your Rechly account and work by conversation: check open and paid invoices and revenue, find and create clients and products, create and edit draft invoices with sequential invoice numbers, record expenses, view quotes, change invoice status (only after you confirm), and get invoice PDFs with embedded e-invoice data (ZUGFeRD). New invoices are always saved as drafts and nothing can be deleted. You sign in with your Rechly account; access is limited to your own data and revocable anytime in Rechly under Settings → AI Connections.",
         "developerName": "Rechly contributors",
-        "category": "Productivity",
+        "category": "Finance",
         "capabilities": [
           "Read",
           "Write"
@@ -111,7 +111,7 @@
           ]
         },
         "commerce": false,
-        "commerce_description": "This plugin does not sell products or process payments. It operates the user's existing free Rechly account."
+        "commerce_description": "This plugin does not sell products or process payments. It operates the user's existing Rechly account."
       },
       "publication": {
         "countries": [
@@ -125,7 +125,7 @@
         "translations": {
           "de-DE": {
             "subtitle": "Rechnungen per Chat schreiben",
-            "description": "Rechly ist eine kostenlose Open-Source-Rechnungssoftware für Selbstständige und kleine Unternehmen in Deutschland. Mit dem eigenen Rechly-Konto lässt sich per Chat arbeiten: offene und bezahlte Rechnungen und Umsätze prüfen, Kunden und Produkte finden und anlegen, Rechnungsentwürfe mit fortlaufender Nummer erstellen und bearbeiten, Ausgaben erfassen, Angebote ansehen, den Rechnungsstatus nach Bestätigung ändern und Rechnungs-PDFs mit eingebetteter E-Rechnung (ZUGFeRD) abrufen. Neue Rechnungen werden immer als Entwurf gespeichert, Löschen ist nicht möglich. Der Zugriff gilt nur für die eigenen Daten und lässt sich jederzeit in Rechly unter Einstellungen → KI-Verbindungen widerrufen."
+            "description": "Rechly ist eine Open-Source-Rechnungssoftware für Selbstständige und kleine Unternehmen in Deutschland. Mit dem eigenen Rechly-Konto lässt sich per Chat arbeiten: offene und bezahlte Rechnungen und Umsätze prüfen, Kunden und Produkte finden und anlegen, Rechnungsentwürfe mit fortlaufender Nummer erstellen und bearbeiten, Ausgaben erfassen, Angebote ansehen, den Rechnungsstatus nach Bestätigung ändern und Rechnungs-PDFs mit eingebetteter E-Rechnung (ZUGFeRD) abrufen. Neue Rechnungen werden immer als Entwurf gespeichert, Löschen ist nicht möglich. Der Zugriff gilt nur für die eigenen Daten und lässt sich jederzeit in Rechly unter Einstellungen → KI-Verbindungen widerrufen."
           }
         }
       }
