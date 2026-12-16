@@ -113,6 +113,26 @@ export async function findInvoiceDoc(db: McpQueryDatabase, userId: string, ref: 
     return byNumber.documents.length === 1 ? (byNumber.documents[0] as Doc) : null;
 }
 
+/** The user's offer by id or by offer number (AN-…). */
+export async function findOfferDoc(db: McpQueryDatabase, userId: string, ref: string): Promise<Doc | null> {
+    const value = ref.trim();
+    if (!value) return null;
+    if (isAppwriteId(value)) {
+        try {
+            const doc = (await db.getDocument(DATABASE_ID, COLLECTIONS.OFFERS, value)) as Doc;
+            if (doc.userId === userId) return doc;
+        } catch {
+            // Not an id; try the offer number below.
+        }
+    }
+    const byNumber = await db.listDocuments(DATABASE_ID, COLLECTIONS.OFFERS, [
+        Query.equal("userId", userId),
+        Query.equal("offerNumber", value),
+        Query.limit(2),
+    ]);
+    return byNumber.documents.length === 1 ? (byNumber.documents[0] as Doc) : null;
+}
+
 export async function getInvoice(db: McpQueryDatabase, userId: string, invoiceRef: string) {
     const doc = await findInvoiceDoc(db, userId, invoiceRef);
     if (!doc) return null;
