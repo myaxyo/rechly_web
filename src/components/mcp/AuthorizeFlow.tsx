@@ -158,7 +158,7 @@ export default function AuthorizeFlow({
                 <p className="text-sm text-muted-foreground">
                     <strong>{request.clientName}</strong> {t("mcp.consentDescription")} {t("mcp.loginFirst")}
                 </p>
-                <Button variant="outline" asChild className="h-11 w-full text-foreground">
+                <Button variant="outline" asChild className="h-11 w-full !text-[#0f1b2d] no-underline">
                     <a href="/api/auth/google" onClick={(e) => { e.currentTarget.href = googleHref(); }}>
                         <GoogleMark />
                         {t("mcp.continueWithGoogle")}
@@ -169,7 +169,7 @@ export default function AuthorizeFlow({
                     <span className="text-xs text-muted-foreground">{t("auth.or")}</span>
                     <Separator className="flex-1" />
                 </div>
-                <div role="tablist" className="grid grid-cols-2 gap-1 rounded-md bg-muted p-1 text-sm">
+                <div role="tablist" className="grid grid-cols-2 gap-1 rounded-md border border-[#dbe3ee] bg-[#f1f4f9] p-1 text-sm">
                     {(["login", "register"] as const).map((value) => (
                         <button
                             key={value}
@@ -177,7 +177,7 @@ export default function AuthorizeFlow({
                             role="tab"
                             aria-selected={mode === value}
                             onClick={() => setMode(value)}
-                            className={`rounded px-3 py-1.5 font-medium ${mode === value ? "bg-background shadow-sm" : "text-muted-foreground"}`}
+                            className={`rounded px-3 py-1.5 font-medium ${mode === value ? "bg-white text-[#0f1b2d] shadow-sm" : "text-[#5b6b82] hover:text-[#0f1b2d]"}`}
                         >
                             {value === "login" ? t("mcp.modeLogin") : t("mcp.modeRegister")}
                         </button>
