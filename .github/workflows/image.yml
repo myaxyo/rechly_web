@@ -36,6 +36,19 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      # A pull request only checks that the image builds, so it may fall back
+      # to placeholders. An image that gets pushed needs the real values.
+      - name: Check build settings
+        if: github.event_name != 'pull_request'
+        env:
+          ENDPOINT: ${{ vars.NEXT_PUBLIC_APPWRITE_ENDPOINT }}
+          PROJECT: ${{ vars.NEXT_PUBLIC_APPWRITE_PROJECT_ID }}
+        run: |
+          if [ -z "$ENDPOINT" ] || [ -z "$PROJECT" ]; then
+            echo "::error::Set the Actions variables NEXT_PUBLIC_APPWRITE_ENDPOINT and NEXT_PUBLIC_APPWRITE_PROJECT_ID."
+            exit 1
+          fi
+
       - uses: docker/setup-buildx-action@v3
 
       - name: Log in to GitHub Container Registry
@@ -73,8 +86,8 @@ jobs:
           cache-to: type=gha,mode=max
           build-args: |
             NEXT_PUBLIC_APP_URL=${{ vars.NEXT_PUBLIC_APP_URL }}
-            NEXT_PUBLIC_APPWRITE_ENDPOINT=${{ vars.NEXT_PUBLIC_APPWRITE_ENDPOINT }}
-            NEXT_PUBLIC_APPWRITE_PROJECT_ID=${{ vars.NEXT_PUBLIC_APPWRITE_PROJECT_ID }}
+            NEXT_PUBLIC_APPWRITE_ENDPOINT=${{ vars.NEXT_PUBLIC_APPWRITE_ENDPOINT || (github.event_name == 'pull_request' && 'https://appwrite.example.com/v1' || '') }}
+            NEXT_PUBLIC_APPWRITE_PROJECT_ID=${{ vars.NEXT_PUBLIC_APPWRITE_PROJECT_ID || (github.event_name == 'pull_request' && 'placeholder' || '') }}
             NEXT_PUBLIC_REPOSITORY_URL=${{ vars.NEXT_PUBLIC_REPOSITORY_URL }}
             NEXT_PUBLIC_CONTACT_EMAIL=${{ vars.NEXT_PUBLIC_CONTACT_EMAIL }}
             NEXT_PUBLIC_LINKEDIN_URL=${{ vars.NEXT_PUBLIC_LINKEDIN_URL }}
