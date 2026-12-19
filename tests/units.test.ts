@@ -2,7 +2,11 @@ import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { INVOICE_ITEM_UNITS, PRODUCT_UNITS, invoiceItemUnit, productUnit } from "../src/lib/units";
-import { buildItemDocuments } from "../src/lib/server/invoiceWrite";
+
+// invoiceWrite imports the Appwrite server config, which validates these on load.
+process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT ??= "http://localhost/v1";
+process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID ??= "test";
+const invoiceWrite = import("../src/lib/server/invoiceWrite");
 
 describe("units of measure", () => {
     it("match the enum lists of invoice_items and products in appwrite.config.json", () => {
@@ -29,7 +33,8 @@ describe("units of measure", () => {
         assert.deepEqual(["Kg", "L", "Pack", "Box", "Std."].map(productUnit), ["kg", "Liter", "Stück", "Stück", "Stunde"]);
     });
 
-    it("invoice lines are stored with a unit the database takes", () => {
+    it("invoice lines are stored with a unit the database takes", async () => {
+        const { buildItemDocuments } = await invoiceWrite;
         const [line] = buildItemDocuments("inv-1", [{ description: "E-Check", quantity: 3, unit_of_measure: "Std.", price: 68, tax_rate_percent: 19 }]);
         assert.equal(line.unitOfMeasure, "Stunde");
     });
