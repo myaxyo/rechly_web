@@ -69,6 +69,8 @@ describe("trust page", () => {
         assert.match(read("src/components/landing/Footer.tsx"), /href=\{OMR_REVIEWS_URL\}/);
         assert.match(read("src/components/seo/GlobalJsonLd.tsx"), /sameAs: \[[^\]]*OMR_REVIEWS_URL/);
         assert.match(page, /href: OMR_REVIEWS_URL/);
+        // Logged-in users find a quiet link under the Feedback link in the sidebar (no pop-up, no nagging).
+        assert.match(read("src/components/dashboard/DashboardShellNew.tsx"), /href=\{OMR_REVIEWS_URL\} target="_blank"/);
         // OMR forbids paid reviews; Rechly offers nothing in return and asks for honest ones.
         assert.match(page, /Für Bewertungen gibt es von uns keine Gegenleistung/);
         assert.match(page, /We offer nothing in return for reviews/);
