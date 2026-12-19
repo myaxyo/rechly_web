@@ -268,6 +268,54 @@ describe("turning a quote into an invoice", () => {
     });
 });
 
+describe("cancelling an invoice with a key", () => {
+    async function sentInvoice(o: Awaited<ReturnType<typeof owner>>) {
+        const { createInvoiceRecord } = await invoiceWrite;
+        const created = await createInvoiceRecord(o.db, o.userId, o.body());
+        await o.db.updateDocument(DB, "invoices", created.id, { status: "sent" });
+        return created.id;
+    }
+    const notes = async (o: Awaited<ReturnType<typeof owner>>) => (await o.own("invoices")).filter((d) => d.correctionType === "credit_note");
+
+    it("twice gives one credit note with one number and one set of lines", async () => {
+        const { createCorrectionRecord } = await import("../src/lib/server/invoiceCorrection");
+        const o = await owner();
+        const id = await sentInvoice(o);
+        const first = await createCorrectionRecord(o.db, o.userId, id, "credit_note", { idempotencyKey: "change-0001" });
+        const second = await createCorrectionRecord(o.db, o.userId, id, "credit_note", { idempotencyKey: "change-0001" });
+        assert.equal(second.invoiceId, first.invoiceId);
+        assert.equal(second.invoiceNumber, first.invoiceNumber);
+        assert.equal(second.totalGross, -238);
+        assert.equal((await notes(o)).length, 1);
+        assert.deepEqual(await o.lines("invoice_items", "invoiceId", first.invoiceId), ["Position 1", "Position 2"]);
+        // without a key a second credit note is created, as before
+        const other = await createCorrectionRecord(o.db, o.userId, id, "credit_note");
+        assert.notEqual(other.invoiceId, first.invoiceId);
+        assert.equal((await notes(o)).length, 2);
+    });
+
+    it("again after the first attempt stopped half way adds the missing line", async () => {
+        const { createCorrectionRecord } = await import("../src/lib/server/invoiceCorrection");
+        const o = await owner();
+        const id = await sentInvoice(o);
+        const broken = failingOnce(o.db, "createDocument", "invoice_items", 2);
+        await assert.rejects(createCorrectionRecord(broken, o.userId, id, "credit_note", { idempotencyKey: "change-0001" }), /connection lost/);
+        const again = await createCorrectionRecord(o.db, o.userId, id, "credit_note", { idempotencyKey: "change-0001" });
+        assert.equal((await notes(o)).length, 1);
+        assert.deepEqual(await o.lines("invoice_items", "invoiceId", again.invoiceId), ["Position 1", "Position 2"]);
+    });
+
+    it("the same key on two invoices gives two credit notes", async () => {
+        const { createCorrectionRecord } = await import("../src/lib/server/invoiceCorrection");
+        const o = await owner();
+        const [a, b] = [await sentInvoice(o), await sentInvoice(o)];
+        const first = await createCorrectionRecord(o.db, o.userId, a, "credit_note", { idempotencyKey: "change-0001" });
+        const second = await createCorrectionRecord(o.db, o.userId, b, "credit_note", { idempotencyKey: "change-0001" });
+        assert.notEqual(second.invoiceId, first.invoiceId);
+        assert.equal((await notes(o)).length, 2);
+    });
+});
+
 describe("createOnce for single records", () => {
     it("returns the first record for the same id and passes other conflicts on", async () => {
         const { createOnce, idempotentId } = await lib;
