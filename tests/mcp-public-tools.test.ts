@@ -7,6 +7,8 @@ import { NextRequest } from "next/server";
 
 process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT ??= "http://127.0.0.1/desktop";
 process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID ??= "desktop-local";
+// The token lookup of the route goes to the local test database, never to a real server.
+process.env.RECHLY_DESKTOP = "1";
 process.env.NEXT_PUBLIC_RECHLY_MCP_ENABLED = "1";
 process.env.NEXT_PUBLIC_APP_URL = "https://rechly.test";
 process.env.MCP_FILE_SIGNING_SECRET ??= "test-signing-secret";
