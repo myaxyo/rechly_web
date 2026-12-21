@@ -237,6 +237,16 @@ export async function findOfferDoc(db: McpQueryDatabase, userId: string, ref: st
     return byNumber.documents.length === 1 ? (byNumber.documents[0] as Doc) : null;
 }
 
+/**
+ * The net unit price as an assistant should read it. A net price derived
+ * from a gross one (9,99 € at 7 %) has endless decimals; four are enough to
+ * read and to calculate with. Entered net prices are returned as they are.
+ */
+export function shownNetPrice(price: unknown, gross: boolean): number {
+    const value = Number(price) || 0;
+    return gross ? Math.round(value * 10_000) / 10_000 : value;
+}
+
 export async function getInvoice(db: McpQueryDatabase, userId: string, invoiceRef: string) {
     const doc = await findInvoiceDoc(db, userId, invoiceRef);
     if (!doc) return null;
@@ -271,7 +281,7 @@ export async function getInvoice(db: McpQueryDatabase, userId: string, invoiceRe
             description: item.description,
             quantity: item.quantity,
             unit: item.unitOfMeasure,
-            price: item.price,
+            price: shownNetPrice(item.price, gross),
             ...(gross ? { price_gross: grossUnitPrice(Number(item.price) || 0, Number(item.taxRatePercent) || 0) } : {}),
             tax_rate_percent: item.taxRatePercent,
             discount_percent: item.discountPercent ?? 0,
@@ -363,6 +373,7 @@ export async function getOffer(db: McpQueryDatabase, userId: string, offerRef: s
         db.listDocuments(DATABASE_ID, COLLECTIONS.OFFER_ITEMS, [Query.equal("offerId", doc.$id), Query.limit(500)]),
         clientNames(db, userId),
     ]);
+    const gross = doc.priceMode === "gross";
     return {
         id: doc.$id,
         offer_number: doc.offerNumber,
@@ -377,12 +388,15 @@ export async function getOffer(db: McpQueryDatabase, userId: string, offerRef: s
         notes: doc.notes ?? null,
         payment_terms: doc.paymentTerms ?? null,
         converted_invoice_id: doc.convertedInvoiceId ?? null,
+        // As on invoices: `price` is the net unit price, `price_gross` what the user entered.
+        ...(gross ? { price_mode: "gross" as const } : {}),
         items: (itemsRes.documents as Doc[]).map((item, index) => ({
             line: index + 1,
             description: item.description,
             quantity: item.quantity,
             unit: item.unitOfMeasure,
-            price: item.price,
+            price: shownNetPrice(item.price, gross),
+            ...(gross ? { price_gross: grossUnitPrice(Number(item.price) || 0, Number(item.taxRatePercent) || 0) } : {}),
             tax_rate_percent: item.taxRatePercent,
             discount_percent: item.discountPercent ?? 0,
             total: item.total,

@@ -200,6 +200,32 @@ describe("MCP create_invoice: asks instead of failing", () => {
         }));
         assert.equal(odd.total_gross, 54.87);
         assert.equal(Math.round((odd.subtotal + odd.total_vat) * 100) / 100, 54.87);
+        // The net unit price is shown readable; the entered gross price exactly.
+        const shown = ok(await callTool("get_invoice", { invoice_id: odd.id }));
+        assert.equal(shown.items[0].price, 8.395);
+        assert.equal(shown.items[0].price_gross, 9.99);
+        assert.equal(shown.items[1].price, 23.271);
+        assert.equal(shown.items[1].price_gross, 24.9);
+    });
+
+    it("shows gross prices on a quote the same way as on an invoice", async () => {
+        const offer = ok(await callTool("create_offer", {
+            client_id: "c-baecker", price_mode: "gross", allow_duplicate: true,
+            items: [{ description: "Ticket", price: 9.99, quantity: 3 }],
+        }));
+        const shown = ok(await callTool("get_offer", { offer_id: offer.id }));
+        assert.equal(shown.price_mode, "gross");
+        assert.equal(shown.items[0].price, 8.395);
+        assert.equal(shown.items[0].price_gross, 9.99);
+        assert.equal(shown.total_gross, 29.97);
+        // Net documents keep the entered price and get no gross fields.
+        const net = ok(await callTool("create_offer", {
+            client_id: "c-baecker", allow_duplicate: true, items: [{ description: "Beratung", price: 80.125 }],
+        }));
+        const netShown = ok(await callTool("get_offer", { offer_id: net.id }));
+        assert.equal(netShown.items[0].price, 80.125);
+        assert.equal("price_gross" in netShown.items[0], false);
+        assert.equal("price_mode" in netShown, false);
     });
 
     it("returns the first draft for a repeated request and a second one only on purpose", async () => {
