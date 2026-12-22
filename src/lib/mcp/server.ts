@@ -1,5 +1,5 @@
 import { readEInvoiceData } from "@/lib/eRechnung/identifiers";
-import { isZeroVatReasonMissing, ZERO_VAT_REASONS } from "@/lib/eRechnung/zeroVat";
+import { isZeroVatReasonMissing, ZERO_VAT_REASONS, zeroVatInput } from "@/lib/eRechnung/zeroVat";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { EmbeddedResource, ResourceLink, TextContent } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
@@ -23,7 +23,7 @@ import {
     offerNotFoundMessage,
 } from "./queries";
 import { asError, asText, guardedRegistrar, InvalidInputError, isNeedsInput, isoDate, needsInput, NeedsInputError, snakeKeys, type MissingInput } from "./guard";
-import { accountDefaults, companyGaps, completeItems, dateWarnings, requestKey, resolveClient, zeroVatInput, ZERO_VAT_REASON_WARNING } from "./drafting";
+import { accountDefaults, companyGaps, completeItems, dateWarnings, requestKey, resolveClient, ZERO_VAT_REASON_WARNING } from "./drafting";
 import { companyPaymentDays, standardPaymentTerms } from "@/lib/documentStyle";
 import { CONFIRMATION_TTL_MINUTES, confirmationCode, verifyConfirmationCode } from "./confirm";
 import { PUBLIC_TOOL_NAMES, registerPublicTools } from "./publicTools";

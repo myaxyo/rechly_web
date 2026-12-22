@@ -97,3 +97,10 @@ export function zeroVatNotice(zeroVat: ZeroVat | undefined, language: "de" | "en
     const label = english[zeroVat.reason];
     return label ? `${label}: ${german}.` : `${german}.`;
 }
+
+/** The reason for 0 % VAT from tool arguments; a note alone means "other exemption". */
+export function zeroVatInput(args: { zero_vat_reason?: ZeroVatReason; zero_vat_note?: string }): ZeroVat | undefined {
+    const note = args.zero_vat_note?.trim();
+    const reason = args.zero_vat_reason ?? (note ? "exempt" : undefined);
+    return reason ? { reason, ...(note && reason === "exempt" ? { note } : {}) } : undefined;
+}
