@@ -63,6 +63,39 @@ describe("MCP update_invoice_draft (B3)", () => {
         }
     });
 
+    it("takes a Skonto on create, changes and removes it on update, and records a payment with it", async () => {
+        const items = [{ description: "Beratung", quantity: 10, price: 100, tax_rate_percent: 19 }];
+        const asked = json(await callTool("create_invoice", { client_id: `${USER}-client`, items, allow_duplicate: true, skonto_percent: 2 }));
+        assert.equal(asked.status, "needs_input");
+        assert.equal(asked.missing[0].field, "skonto_days");
+
+        const draft = json(await callTool("create_invoice", {
+            client_id: `${USER}-client`, items, allow_duplicate: true, issue_date: "2026-12-01", due_date: "2026-12-31", skonto_percent: 2, skonto_days: 10,
+        }));
+        const read = async () => json(await callTool("get_invoice", { invoice_id: draft.id }));
+        assert.deepEqual((await read()).skonto, { percent: 2, days: 10, until: "2026-12-11", amount: 23.8, payable: 1166.2 });
+
+        // Other changes keep it, one value alone keeps the other, 0 removes it.
+        await callTool("update_invoice_draft", { invoice_id: draft.id, notes: "Danke" });
+        assert.equal((await read()).skonto.days, 10);
+        assert.equal(json(await callTool("update_invoice_draft", { invoice_id: draft.id, skonto_percent: 3 })).skonto.payable, 1154.3);
+        await callTool("update_invoice_draft", { invoice_id: draft.id, skonto_percent: 0 });
+        assert.equal((await read()).skonto, undefined);
+        const refused = await callTool("set_invoice_status", { invoice_id: draft.id, status: "paid", with_skonto: true });
+        assert.match(JSON.stringify(refused.content), /kein Skonto/);
+
+        await callTool("update_invoice_draft", { invoice_id: draft.id, skonto_percent: 2, skonto_days: 10 });
+        const preview = json(await callTool("set_invoice_status", { invoice_id: draft.id, status: "paid", with_skonto: true }));
+        assert.match(JSON.stringify(preview), /1166\.2/);
+        // The code is for the payment that was shown, not for the full amount.
+        const other = json(await callTool("set_invoice_status", { invoice_id: draft.id, status: "paid", confirm: true, confirmation_code: preview.confirmation_code }));
+        assert.notEqual((await read()).status, "paid", JSON.stringify(other));
+        await callTool("set_invoice_status", { invoice_id: draft.id, status: "paid", with_skonto: true, confirm: true, confirmation_code: preview.confirmation_code });
+        const paid = await read();
+        assert.equal(paid.status, "paid");
+        assert.equal(paid.skonto.deducted, 23.8);
+    });
+
     it("adds a line and returns recalculated totals", async () => {
         const draft = await createDraft();
         const result = await callTool("update_invoice_draft", {

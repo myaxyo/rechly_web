@@ -5,6 +5,7 @@ import { parseEInvoiceData, parseGTIN, type PartyIdentifier } from "./identifier
 
 import type { InvoiceWithDetails, UserCompany } from "@/types";
 import { calculateLineItemTotals, documentRounding, normalizePriceMode } from "@/lib/currencyUtils";
+import { eInvoicePaymentTerms } from "@/lib/skonto";
 
 export function escapeXml(str: string): string {
     return String(str)
@@ -166,7 +167,7 @@ export function generateXRechnungXML(
 
     // BT-20/BT-9: payment terms and due date.
     // In CII this element must come after ApplicableTradeTax.
-    const termsText = invoice.payment_terms || "";
+    const termsText = eInvoicePaymentTerms(invoice);
     const paymentTermsXml =
         dueDate || termsText
             ? `<ram:SpecifiedTradePaymentTerms>${termsText ? `<ram:Description>${escapeXml(termsText)}</ram:Description>` : ""}${dueDate ? `<ram:DueDateDateTime><udt:DateTimeString format="102">${dueDate}</udt:DateTimeString></ram:DueDateDateTime>` : ""}</ram:SpecifiedTradePaymentTerms>`

@@ -3,6 +3,7 @@ import { createAdminClient, DATABASE_ID, COLLECTIONS } from "@/lib/appwrite-serv
 import { buildGirocodePayload } from "@/lib/girocode";
 import { isValidShareToken } from "@/lib/shareToken";
 import { isAppwriteId } from "@/lib/server/appwriteId";
+import { skontoFromDoc, skontoSentence } from "@/lib/skonto";
 import { displayUnitPrice, documentLineTotal, documentRounding, normalizePriceMode, type PriceMode } from "@/lib/currencyUtils";
 
 export interface PublicInvoice {
@@ -17,6 +18,8 @@ export interface PublicInvoice {
     priceMode: PriceMode;
     notes?: string;
     paymentTerms?: string;
+    /** The Skonto sentence, while the invoice is unpaid. */
+    skonto?: string;
     sellerName: string;
     sellerCity?: string;
     buyerName?: string;
@@ -87,6 +90,12 @@ export async function getPublicInvoice(token: string): Promise<PublicInvoice | n
         priceMode,
         notes: doc.notes ?? undefined,
         paymentTerms: doc.paymentTerms ?? undefined,
+        skonto: (doc.status !== "paid" && skontoSentence({
+            issue_date: doc.issueDate,
+            total_gross: totalGross,
+            correction_type: doc.correctionType,
+            ...skontoFromDoc(doc),
+        })) || undefined,
         sellerName,
         sellerCity: company?.city || undefined,
         buyerName: (clientRes as { name?: string } | null)?.name,
