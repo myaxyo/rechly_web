@@ -4,6 +4,7 @@ import { COLLECTIONS, DATABASE_ID } from "@/lib/appwrite-server";
 import { isAppwriteId } from "@/lib/server/appwriteId";
 import { storedUnitPrice } from "@/lib/currencyUtils";
 import { defaultVatRate } from "@/lib/vatDefaults";
+import type { ZeroVat, ZeroVatReason } from "@/lib/eRechnung/zeroVat";
 import type { MissingInput } from "./guard";
 
 /**
@@ -218,6 +219,16 @@ export async function completeItems(
     }
     return { items, missing, assumptions, warnings };
 }
+
+/** The reason for 0 % VAT from tool arguments; a note alone means "other exemption". */
+export function zeroVatInput(args: { zero_vat_reason?: ZeroVatReason; zero_vat_note?: string }): ZeroVat | undefined {
+    const note = args.zero_vat_note?.trim();
+    const reason = args.zero_vat_reason ?? (note ? "exempt" : undefined);
+    return reason ? { reason, ...(note && reason === "exempt" ? { note } : {}) } : undefined;
+}
+
+export const ZERO_VAT_REASON_WARNING =
+    "Mindestens eine Position hat 0 % Umsatzsteuer, aber der Grund ist nicht angegeben (zum Beispiel Reverse Charge oder innergemeinschaftliche Lieferung). Davon hängt die Steuerkategorie der E-Rechnung ab. Bitte den Nutzer fragen und mit update_invoice_draft (zero_vat_reason) nachtragen oder beim Entwurf in Rechly auswählen, bevor er versendet wird.";
 
 const dayNumber = (isoDate: string) => Date.parse(`${isoDate}T00:00:00Z`) / 86_400_000;
 
