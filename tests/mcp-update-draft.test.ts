@@ -7,6 +7,7 @@ import type { Databases } from "node-appwrite";
 
 process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT ??= "http://127.0.0.1/desktop";
 process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID ??= "desktop-local";
+process.env.MCP_FILE_SIGNING_SECRET ??= "test-signing-secret";
 process.env.RECHLY_DATA_DIR = mkdtempSync(join(tmpdir(), "rechly-mcp-update-"));
 
 const USER = "user-a";
