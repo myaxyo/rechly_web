@@ -143,21 +143,23 @@ export default function CashflowChart({
 
                 <p className="text-xs text-muted-foreground">{empty ? labels.empty : labels.note}</p>
 
-                <table className="sr-only">
-                    <caption>{labels.title} ({labels.period})</caption>
-                    <thead>
-                        <tr><th scope="col">{labels.month}</th><th scope="col">{labels.income}</th><th scope="col">{labels.expenses}</th></tr>
-                    </thead>
-                    <tbody>
-                        {flow.months.map((entry) => (
-                            <tr key={entry.month}>
-                                <th scope="row">{longMonth(entry.month)}</th>
-                                <td>{money(entry.income)}</td>
-                                <td>{money(entry.expenses)}</td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
+                <div className="sr-only">
+                    <table>
+                        <caption>{labels.title} ({labels.period})</caption>
+                        <thead>
+                            <tr><th scope="col">{labels.month}</th><th scope="col">{labels.income}</th><th scope="col">{labels.expenses}</th></tr>
+                        </thead>
+                        <tbody>
+                            {flow.months.map((entry) => (
+                                <tr key={entry.month}>
+                                    <th scope="row">{longMonth(entry.month)}</th>
+                                    <td>{money(entry.income)}</td>
+                                    <td>{money(entry.expenses)}</td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
             </CardContent>
         </Card>
     );

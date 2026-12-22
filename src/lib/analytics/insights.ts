@@ -527,8 +527,7 @@ export function computeAnalytics(
 
     for (const invoice of paidInvoices) {
         const amount = invoice.totalGross ?? 0;
-        const date =
-            toDate(invoice.$updatedAt) || toDate(invoice.issueDate) || now;
+        const date = paidDay(invoice, toDate(invoice.issueDate) || now);
         const key = startOfDay(date).toISOString().slice(0, 10);
         paidDailySeries.set(key, (paidDailySeries.get(key) || 0) + amount);
     }
@@ -857,7 +856,7 @@ export function computeAnalytics(
     const paymentDays: number[] = paidInvoices
         .map((invoice) => {
             const issueDate = toDate(invoice.issueDate);
-            const paidDate = toDate(invoice.$updatedAt);
+            const paidDate = toDate(invoice.paidAt ?? undefined) || toDate(invoice.$updatedAt);
             if (!issueDate || !paidDate) return null;
             return Math.max(
                 0,

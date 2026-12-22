@@ -41,3 +41,9 @@ test("a payment recorded after the due date counts as late by the recorded days"
     assert.equal(risk.lateRate, 100);
     assert.equal(risk.averageDaysLate, 10);
 });
+
+test("the average payment time counts from the invoice date to the recorded payment day", () => {
+    const analytics = computeAnalytics([1, 2, 3].map((n) => paid({ $id: `i${n}`, paidAt: "2026-06-10" })), clients);
+    const cycle = analytics.kpiInsights.map((insight) => insight.params?.days).find((days) => typeof days === "number");
+    assert.equal(cycle, 9);
+});
