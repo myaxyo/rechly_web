@@ -2,6 +2,8 @@ import { Query } from "node-appwrite";
 import { createAdminClient, DATABASE_ID, COLLECTIONS } from "@/lib/appwrite-server";
 import { buildGirocodePayload } from "@/lib/girocode";
 import { isValidShareToken } from "@/lib/shareToken";
+import { readEInvoiceData } from "@/lib/eRechnung/identifiers";
+import { effectiveZeroVat, zeroVatNotice } from "@/lib/eRechnung/zeroVat";
 import { isAppwriteId } from "@/lib/server/appwriteId";
 import { skontoFromDoc, skontoSentence } from "@/lib/skonto";
 import { displayUnitPrice, documentLineTotal, documentRounding, normalizePriceMode, type PriceMode } from "@/lib/currencyUtils";
@@ -17,6 +19,8 @@ export interface PublicInvoice {
     /** "gross": item prices below are gross unit prices. */
     priceMode: PriceMode;
     notes?: string;
+    /** Why no VAT is charged, e.g. reverse charge. */
+    zeroVatNotice?: string;
     paymentTerms?: string;
     /** The Skonto sentence, while the invoice is unpaid. */
     skonto?: string;
@@ -89,6 +93,7 @@ export async function getPublicInvoice(token: string): Promise<PublicInvoice | n
         totalGross,
         priceMode,
         notes: doc.notes ?? undefined,
+        zeroVatNotice: zeroVatNotice(effectiveZeroVat(lines, company?.isSmallBusiness === true, readEInvoiceData(doc.eInvoiceData).zero_vat)) ?? undefined,
         paymentTerms: doc.paymentTerms ?? undefined,
         skonto: (doc.status !== "paid" && skontoSentence({
             issue_date: doc.issueDate,

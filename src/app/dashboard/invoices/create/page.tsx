@@ -30,6 +30,8 @@ import {
 } from "@/lib/invoiceTemplateService";
 import { checkSkonto } from "@/lib/skonto";
 import { defaultVatRate } from "@/lib/vatDefaults";
+import { ZeroVatReasonField } from "@/components/dashboard/ZeroVatReasonField";
+import { hasZeroVatLine, isZeroVatReasonMissing } from "@/lib/eRechnung/zeroVat";
 import { VatRateSelect } from "@/components/dashboard/VatRateSelect";
 
 import { useEffect, useMemo, useRef, useState, useCallback } from "react";
@@ -384,6 +386,9 @@ export default function InvoiceCreatePage() {
                     })),
                 });
                 setPriceMode(normalizePriceMode(source.price_mode));
+                if (source.e_invoice?.zero_vat) {
+                    setEInvoice({ buyer_identifier: source.client?.e_invoice?.buyer_identifier, zero_vat: source.e_invoice.zero_vat });
+                }
                 toast.success(t("invoiceCreate.duplicatedNotice"));
             } else if (templateId) {
                 const tpl = templates.find((item) => item.id === templateId);
@@ -445,6 +450,9 @@ export default function InvoiceCreatePage() {
     const hasLineDetails = (item: LineItem) =>
         Boolean(item.gtin || item.service_date_start || item.service_date_end);
     const lineIssues = useMemo(() => validateLineItems(lineItems), [lineItems]);
+    // 0 % lines need a reason; the customer may carry a default one.
+    const zeroVat = eInvoice && Object.hasOwn(eInvoice, "zero_vat") ? eInvoice.zero_vat : selectedClient?.e_invoice?.zero_vat;
+    const zeroVatReasonMissing = isZeroVatReasonMissing(lineItems, company?.is_small_business, zeroVat);
 
     const clientOptions = useMemo(
         () =>
@@ -832,6 +840,12 @@ export default function InvoiceCreatePage() {
             setShowStepErrors(true);
             setCurrentStep(1);
             toast.error(t("invoiceCreate.positionsIncomplete"));
+            return;
+        }
+        if (zeroVatReasonMissing) {
+            setShowStepErrors(true);
+            setCurrentStep(1);
+            toast.error(t("zeroVat.required"));
             return;
         }
         if (deliveryDateStart && deliveryDateEnd && deliveryDateStart.isAfter(deliveryDateEnd, "day")) {
@@ -1407,6 +1421,19 @@ export default function InvoiceCreatePage() {
                                 </div>
                             )}
 
+                            {!company?.is_small_business && hasZeroVatLine(lineItems) && (
+                                <ZeroVatReasonField
+                                    label={t("zeroVat.label")}
+                                    value={zeroVat}
+                                    invalid={showStepErrors && zeroVatReasonMissing}
+                                    buyerVatIdMissing={!selectedClient?.vat_id}
+                                    onChange={(zero_vat) => setEInvoice((current) => ({
+                                        ...(current ?? { buyer_identifier: selectedClient?.e_invoice?.buyer_identifier }),
+                                        zero_vat,
+                                    }))}
+                                />
+                            )}
+
                             <Separator />
 
                             <div className="flex flex-col items-end gap-1 text-sm">
@@ -1615,7 +1642,7 @@ export default function InvoiceCreatePage() {
             case 0:
                 return !!selectedClient;
             case 1:
-                return lineItems.length > 0 && Object.keys(lineIssues).length === 0;
+                return lineItems.length > 0 && Object.keys(lineIssues).length === 0 && !zeroVatReasonMissing;
             default:
                 // The invoice number is optional: left empty (or left at the
                 // auto-filled preview), the server assigns the next free one.

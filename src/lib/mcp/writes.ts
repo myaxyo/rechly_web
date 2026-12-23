@@ -1,3 +1,5 @@
+import { hasZeroVatLine, isZeroVatReasonMissing, zeroVatInput, type ZeroVat, type ZeroVatReason } from "@/lib/eRechnung/zeroVat";
+import { ZERO_VAT_REASON_WARNING } from "./drafting";
 import { isValidVatRate } from "@/lib/vatDefaults";
 import { ID, Permission, Query, Role, type Databases } from "node-appwrite";
 import { COLLECTIONS, DATABASE_ID } from "@/lib/appwrite-server";
@@ -294,6 +296,8 @@ export interface CreateInvoiceInput {
     skonto_days?: number;
     /** "gross" when the item prices include VAT; default net. */
     price_mode?: "net" | "gross";
+    /** Why lines carry 0 % VAT; left out, the customer's default applies. */
+    zero_vat?: ZeroVat;
 }
 
 /**
@@ -324,6 +328,7 @@ export async function createInvoiceDraft(
             ? { skonto_percent: input.skonto_percent, skonto_days: input.skonto_days }
             : {}),
         ...(input.price_mode === "gross" ? { price_mode: "gross" } : {}),
+        ...(input.zero_vat ? { e_invoice: { zero_vat: input.zero_vat } } : {}),
     }, options);
     return { ...created, status: "draft" as const };
 }
@@ -565,6 +570,8 @@ export interface UpdateInvoiceDraftInput {
     /** 0 removes the Skonto. */
     skonto_percent?: number;
     skonto_days?: number;
+    zero_vat_reason?: ZeroVatReason;
+    zero_vat_note?: string;
 }
 
 /**
@@ -591,7 +598,9 @@ export async function updateInvoiceDraft(db: Databases, userId: string, input: U
         input.notes === undefined &&
         input.payment_terms === undefined &&
         input.skonto_percent === undefined &&
-        input.skonto_days === undefined
+        input.skonto_days === undefined &&
+        input.zero_vat_reason === undefined &&
+        input.zero_vat_note === undefined
     ) {
         throw new NeedsInputError([{
             field: "changes",
@@ -657,6 +666,7 @@ export async function updateInvoiceDraft(db: Databases, userId: string, input: U
     if (items.length > 100) throw new McpWriteError("A draft can have at most 100 lines.");
     items.forEach((item, index) => validateLineItem(item, `line ${index + 1}`));
 
+    const zeroVat = zeroVatInput(input);
     const keep = (value: unknown) => (typeof value === "string" && value ? value : undefined);
     const issueDate = input.issue_date ?? keep(doc.issueDate)?.slice(0, 10);
     const dueDate = input.due_date ?? keep(doc.dueDate)?.slice(0, 10);
@@ -680,7 +690,7 @@ export async function updateInvoiceDraft(db: Databases, userId: string, input: U
                 : input.skonto_percent !== undefined || input.skonto_days !== undefined
                   ? { skonto_percent: input.skonto_percent ?? doc.skontoPercent, skonto_days: input.skonto_days ?? doc.skontoDays }
                   : {}),
-            ...(doc.eInvoiceData ? { e_invoice: readEInvoiceData(doc.eInvoiceData) } : {}),
+            ...(doc.eInvoiceData || zeroVat ? { e_invoice: { ...readEInvoiceData(doc.eInvoiceData), ...(zeroVat ? { zero_vat: zeroVat } : {}) } } : {}),
         });
     } catch (error) {
         if (error instanceof InvoiceWriteError) throw new McpWriteError(error.message);
@@ -688,6 +698,10 @@ export async function updateInvoiceDraft(db: Databases, userId: string, input: U
     }
     const updated = await db.getDocument(DATABASE_ID, COLLECTIONS.INVOICES, doc.$id);
     const updatedSkonto = skontoFields(updated);
+    if (hasZeroVatLine(items)) {
+        const { isSmallBusiness } = await accountDefaults(db, userId);
+        if (isZeroVatReasonMissing(items, isSmallBusiness, readEInvoiceData(updated.eInvoiceData).zero_vat)) warnings.push(ZERO_VAT_REASON_WARNING);
+    }
     return {
         id: doc.$id,
         invoice_number: updated.invoiceNumber,
