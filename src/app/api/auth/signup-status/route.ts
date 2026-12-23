@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import { signupPauseMode } from "@/lib/server/signupPause";
+import { guestSignupBlocked, signupPauseMode } from "@/lib/server/signupPause";
 
 /** GET /api/auth/signup-status: lets the sign-up screens show the pause notice. Public, no data. */
 export const dynamic = "force-dynamic";
 
 export function GET() {
-    return NextResponse.json({ paused: signupPauseMode() !== "off" }, { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ paused: signupPauseMode() !== "off", guestsPaused: guestSignupBlocked() }, { headers: { "Cache-Control": "no-store" } });
 }

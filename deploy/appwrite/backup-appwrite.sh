@@ -39,9 +39,15 @@ cleanup() {
 }
 trap cleanup EXIT
 
-DB_USER="$(awk -F= '/^_APP_DB_USER=/{sub(/^[^=]*=/,""); print; exit}' "${APPWRITE_DIR}/.env")"
-DB_PASS="$(awk -F= '/^_APP_DB_PASS=/{sub(/^[^=]*=/,""); print; exit}' "${APPWRITE_DIR}/.env")"
-DB_NAME="$(awk -F= '/^_APP_DB_SCHEMA=/{sub(/^[^=]*=/,""); print; exit}' "${APPWRITE_DIR}/.env")"
+# Reads KEY=value from .env. Appwrite 1.8 writes some values in quotes (KEY="value");
+# the quotes are not part of the value, and keeping them made the dump fail with
+# "Access denied" without anyone noticing.
+env_value() {
+    awk -F= -v key="$1" '$1==key {sub(/^[^=]*=/,""); gsub(/\r$/,""); if ($0 ~ /^".*"$/ || $0 ~ /^'"'"'.*'"'"'$/) $0=substr($0,2,length($0)-2); print; exit}' "${APPWRITE_DIR}/.env"
+}
+DB_USER="$(env_value _APP_DB_USER)"
+DB_PASS="$(env_value _APP_DB_PASS)"
+DB_NAME="$(env_value _APP_DB_SCHEMA)"
 DB_USER="${DB_USER:-user}"
 DB_NAME="${DB_NAME:-appwrite}"
 

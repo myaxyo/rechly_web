@@ -17,7 +17,7 @@ import { authErrorKind, authErrorText, type AuthErrorKind } from "@/lib/authErro
 import AuthShell from "@/components/auth/AuthShell";
 import { FormError, GoogleMark, PasswordInput } from "@/components/auth/AuthFields";
 import Link from "next/link";
-import SignupPausedNotice, { useSignupPaused } from "@/components/auth/SignupPausedNotice";
+import SignupPausedNotice, { useSignupStatus } from "@/components/auth/SignupPausedNotice";
 
 type RegisterErrors = {
     name?: string;
@@ -28,7 +28,7 @@ type RegisterErrors = {
 
 function RegisterForm() {
     const router = useRouter();
-    const paused = useSignupPaused();
+    const paused = useSignupStatus()?.paused ?? null;
     const waitlistOutcome = useSearchParams().get("waitlist");
     const { register } = useAuth();
     const { t, language } = useLanguage();

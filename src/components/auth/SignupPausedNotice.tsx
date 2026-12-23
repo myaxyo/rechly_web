@@ -10,20 +10,26 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useLanguage } from "@/contexts/LanguageContext";
 
+export interface SignupStatus {
+    paused: boolean;
+    guestsPaused: boolean;
+}
+
 /** null until known. Failing open is fine: the server refuses new accounts itself. */
-export function useSignupPaused(): boolean | null {
-    const [paused, setPaused] = useState<boolean | null>(null);
+export function useSignupStatus(): SignupStatus | null {
+    const [status, setStatus] = useState<SignupStatus | null>(null);
     useEffect(() => {
         let alive = true;
         fetch("/api/auth/signup-status", { cache: "no-store" })
-            .then((res) => (res.ok ? res.json() : { paused: false }))
-            .then((data: { paused?: boolean }) => alive && setPaused(Boolean(data.paused)))
-            .catch(() => alive && setPaused(false));
+            .then((res) => (res.ok ? res.json() : {}))
+            .then((data: { paused?: boolean; guestsPaused?: boolean }) =>
+                alive && setStatus({ paused: Boolean(data.paused), guestsPaused: Boolean(data.guestsPaused) }))
+            .catch(() => alive && setStatus({ paused: false, guestsPaused: false }));
         return () => {
             alive = false;
         };
     }, []);
-    return paused;
+    return status;
 }
 
 /**
