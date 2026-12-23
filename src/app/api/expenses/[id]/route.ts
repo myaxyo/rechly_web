@@ -111,7 +111,7 @@ export async function PUT(
             updates.paymentMethod = body.payment_method;
         if (body.receipt_file_id !== undefined) {
             // Keeping the stored id or clearing it is always fine; a new id has to be one of the user's own files.
-            if (body.receipt_file_id && body.receipt_file_id !== doc.receiptFileId
+            if (body.receipt_file_id !== null && body.receipt_file_id !== "" && body.receipt_file_id !== doc.receiptFileId
                 && !(await isOwnReceiptFile(storage, user.$id, body.receipt_file_id))) {
                 return NextResponse.json({ error: "Beleg: Die Datei wurde nicht gefunden." }, { status: 400 });
             }
@@ -166,7 +166,7 @@ export async function DELETE(
         }
 
         // Delete receipt from storage if present
-        if (doc.receiptFileId && (await isOwnReceiptFile(storage, user.$id, doc.receiptFileId).catch(() => false))) {
+        if (doc.receiptFileId && (await isOwnReceiptFile(storage, user.$id, doc.receiptFileId))) {
             try {
                 await storage.deleteFile(STORAGE.RECEIPTS, doc.receiptFileId);
             } catch {

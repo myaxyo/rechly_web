@@ -1,4 +1,4 @@
-import { before, describe, it } from "node:test";
+import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -94,5 +94,93 @@ describe("expense routes check a receipt file id", () => {
         // Repeating the stored id and clearing it stay allowed.
         assert.equal((await PUT(jsonRequest(`http://localhost/api/expenses/${expenseId}`, "PUT", { receipt_file_id: ownFileId }), params)).status, 200);
         assert.equal((await PUT(jsonRequest(`http://localhost/api/expenses/${expenseId}`, "PUT", { receipt_file_id: null }), params)).status, 200);
+    });
+
+    // The desktop file store reports every file as the user's own, so these tests stand in for a
+    // second account's file, a file without read access and a storage outage.
+    describe("with files of other accounts", () => {
+        let deleted: string[] = [];
+        let restore = () => {};
+
+        before(async () => {
+            const { getDesktopClients } = await import("../src/lib/desktop/appwrite-compat");
+            const storage = getDesktopClients().storage as unknown as {
+                getFile: (bucket: string, id: string) => Promise<unknown>;
+                deleteFile: (bucket: string, id: string) => Promise<unknown>;
+            };
+            const realGet = storage.getFile.bind(storage);
+            const realDelete = storage.deleteFile.bind(storage);
+            storage.getFile = async (bucket, id) => {
+                if (id === "foreign-file") return { $id: id, $permissions: [Permission.read(Role.user("someone-else"))] };
+                if (id === "boom-file") throw Object.assign(new Error("Server Error"), { code: 500 });
+                return realGet(bucket, id);
+            };
+            storage.deleteFile = async (bucket, id) => {
+                deleted.push(id);
+                return realDelete(bucket, id);
+            };
+            restore = () => {
+                storage.getFile = realGet;
+                storage.deleteFile = realDelete;
+            };
+        });
+        after(() => restore());
+
+        const attach = async (fileId: string) => {
+            const { POST } = await import("../src/app/api/expenses/route");
+            const created = await POST(jsonRequest("http://localhost/api/expenses", "POST", expense));
+            const id = (await created.json()).id;
+            const { getDesktopClients } = await import("../src/lib/desktop/appwrite-compat");
+            await getDesktopClients().databases.updateDocument("rechly-db", "expenses", id, { receiptFileId: fileId });
+            return id as string;
+        };
+
+        it("POST and PUT refuse a file that belongs to someone else", async () => {
+            const { POST } = await import("../src/app/api/expenses/route");
+            const post = await POST(jsonRequest("http://localhost/api/expenses", "POST", { ...expense, receipt_file_id: "foreign-file" }));
+            assert.equal(post.status, 400);
+            const { PUT } = await import("../src/app/api/expenses/[id]/route");
+            const params = { params: Promise.resolve({ id: expenseId }) };
+            for (const value of ["foreign-file", false, 0, 42]) {
+                const put = await PUT(jsonRequest(`http://localhost/api/expenses/${expenseId}`, "PUT", { receipt_file_id: value }), params);
+                assert.equal(put.status, 400, String(value));
+            }
+        });
+
+        it("POST and PUT fail instead of allowing the id when storage is down", async () => {
+            const { POST } = await import("../src/app/api/expenses/route");
+            const post = await POST(jsonRequest("http://localhost/api/expenses", "POST", { ...expense, receipt_file_id: "boom-file" }));
+            assert.equal(post.status, 500);
+            const { PUT } = await import("../src/app/api/expenses/[id]/route");
+            const put = await PUT(jsonRequest(`http://localhost/api/expenses/${expenseId}`, "PUT", { receipt_file_id: "boom-file" }), { params: Promise.resolve({ id: expenseId }) });
+            assert.equal(put.status, 500);
+        });
+
+        it("DELETE removes the expense but leaves a file of someone else alone", async () => {
+            const id = await attach("foreign-file");
+            const { DELETE } = await import("../src/app/api/expenses/[id]/route");
+            deleted = [];
+            const res = await DELETE(new NextRequest(`http://localhost/api/expenses/${id}`, { method: "DELETE" }), { params: Promise.resolve({ id }) });
+            assert.equal(res.status, 200);
+            assert.deepEqual(deleted, []);
+        });
+
+        it("DELETE removes the user's own file with the expense", async () => {
+            const id = await attach(ownFileId);
+            const { DELETE } = await import("../src/app/api/expenses/[id]/route");
+            deleted = [];
+            const res = await DELETE(new NextRequest(`http://localhost/api/expenses/${id}`, { method: "DELETE" }), { params: Promise.resolve({ id }) });
+            assert.equal(res.status, 200);
+            assert.deepEqual(deleted, [ownFileId]);
+        });
+
+        it("DELETE keeps the expense when storage is down", async () => {
+            const id = await attach("boom-file");
+            const { DELETE } = await import("../src/app/api/expenses/[id]/route");
+            const res = await DELETE(new NextRequest(`http://localhost/api/expenses/${id}`, { method: "DELETE" }), { params: Promise.resolve({ id }) });
+            assert.equal(res.status, 500);
+            const { getDesktopClients } = await import("../src/lib/desktop/appwrite-compat");
+            assert.equal((await getDesktopClients().databases.getDocument("rechly-db", "expenses", id)).$id, id);
+        });
     });
 });
