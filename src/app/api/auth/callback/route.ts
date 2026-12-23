@@ -2,9 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { logger } from "@/lib/logger";
 import { AUTH_NEXT_COOKIE, safeAuthNext } from "@/lib/server/authNext";
 import {
+    createAdminClient,
     createSessionFromOAuth,
     createSessionClient,
+    deleteSessionCookie,
 } from "@/lib/appwrite-server";
+import { accountSignupBlocked, isFreshRegistration, signupPauseMode } from "@/lib/server/signupPause";
 
 /**
  * Get the actual origin (handles proxies/load balancers)
@@ -115,6 +118,28 @@ export async function GET(request: NextRequest) {
             return NextResponse.redirect(
                 `${origin}/login?error=session_creation_failed`
             );
+        }
+
+        // Sign-ups paused: Appwrite creates the user itself on the first Google
+        // login, so check here and remove an account that was created just now
+        // (an existing user's registration date is older).
+        if (signupPauseMode() !== "off") {
+            try {
+                const { account } = await createSessionClient();
+                const user = await account.get();
+                if (isFreshRegistration(user.registration) && accountSignupBlocked(user.email)) {
+                    const { users } = await createAdminClient();
+                    await users.delete(user.$id);
+                    await deleteSessionCookie();
+                    const response = NextResponse.redirect(`${origin}/login?error=signups_paused`);
+                    response.cookies.delete(AUTH_NEXT_COOKIE);
+                    return response;
+                }
+            } catch (pauseError) {
+                console.error("Sign-up pause check failed:", pauseError instanceof Error ? pauseError.message : "unknown");
+                await deleteSessionCookie().catch(() => undefined);
+                return NextResponse.redirect(`${origin}/login?error=session_creation_failed`);
+            }
         }
 
         // Google sign-in started on the AI connect page: go back to consent.
