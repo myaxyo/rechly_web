@@ -35,7 +35,12 @@ chmod 700 "$BACKUP_DIR"
 TS="$(date -u +%Y%m%dT%H%M%SZ)"
 WORK_DIR="$(mktemp -d "${BACKUP_DIR}/.staging-${TS}-XXXXXX")"
 cleanup() {
+    local rc=$?
     rm -rf "$WORK_DIR"
+    # Any failure after this point (also explicit `exit 1`) reports to the heartbeat monitor.
+    if [[ $rc -ne 0 && -n "${HEARTBEAT_URL:-}" ]]; then
+        curl -fsS -m 10 -o /dev/null "${HEARTBEAT_URL%/}/fail" || true
+    fi
 }
 trap cleanup EXIT
 
