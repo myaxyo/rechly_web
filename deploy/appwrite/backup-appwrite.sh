@@ -125,6 +125,34 @@ EOF
     echo "[$(date -u +%FT%TZ)] Off-site SFTP upload OK -> ${SFTP_USER}@${SFTP_HOST}:${SFTP_REMOTE_DIR}/${ARCHIVE_NAME}"
 fi
 
+# 7b. Optional off-server copy to Cloudflare R2 (S3 API), verified by downloading it again.
+# Needs R2_ENDPOINT (jurisdiction buckets use https://<account>.eu.r2.cloudflarestorage.com), R2_BUCKET,
+# R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY in backup.conf. Use a token limited to that bucket (Object Read & Write)
+# and a bucket lock, so a copy cannot be deleted or overwritten from this server before the retention ends.
+# A failed upload or a checksum mismatch fails the whole run (and so the heartbeat).
+if [[ -n "${R2_ENDPOINT:-}" && -n "${R2_BUCKET:-}" && -n "${R2_ACCESS_KEY_ID:-}" && -n "${R2_SECRET_ACCESS_KEY:-}" ]]; then
+    R2_PREFIX="${R2_PREFIX:-appwrite/}"
+    r2_curl() {
+        # Credentials go through a config on a pipe, so they never appear in the process list.
+        curl -fsS -m 600 --aws-sigv4 "aws:amz:auto:s3" -K <(printf 'user = "%s:%s"\n' "${R2_ACCESS_KEY_ID}" "${R2_SECRET_ACCESS_KEY}") "$@"
+    }
+    r2_put() { # <local file> <object key>
+        r2_curl -H "x-amz-content-sha256: $(sha256sum "$1" | awk '{print $1}')" -T "$1" -o /dev/null "${R2_ENDPOINT%/}/${R2_BUCKET}/$2"
+    }
+    r2_put "${ARCHIVE_PATH}" "${R2_PREFIX}${ARCHIVE_NAME}"
+    r2_put "${ARCHIVE_PATH}.sha256" "${R2_PREFIX}${ARCHIVE_NAME}.sha256"
+    r2_curl -o "${WORK_DIR}/r2-check.tar.age" "${R2_ENDPOINT%/}/${R2_BUCKET}/${R2_PREFIX}${ARCHIVE_NAME}"
+    R2_SHA="$(sha256sum "${WORK_DIR}/r2-check.tar.age" | awk '{print $1}')"
+    if [[ "${R2_SHA}" != "${ARC_SHA}" ]]; then
+        echo "[$(date -u +%FT%TZ)] ERROR: R2 copy differs from the local archive" >&2
+        exit 1
+    fi
+    rm -f "${WORK_DIR}/r2-check.tar.age"
+    echo "[$(date -u +%FT%TZ)] Off-server copy OK -> R2 ${R2_BUCKET}/${R2_PREFIX}${ARCHIVE_NAME} (downloaded again, sha256 matches)"
+else
+    echo "[$(date -u +%FT%TZ)] WARN: R2 not configured - no off-server copy" >&2
+fi
+
 # 8. Optional push heartbeat
 if [[ -n "${HEARTBEAT_URL:-}" ]]; then
     curl -fsS -m 10 "${HEARTBEAT_URL}" >/dev/null || echo "[$(date -u +%FT%TZ)] WARN: heartbeat ping failed" >&2
