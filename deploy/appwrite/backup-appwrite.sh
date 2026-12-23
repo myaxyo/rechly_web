@@ -39,9 +39,8 @@ cleanup() {
 }
 trap cleanup EXIT
 
-# Reads KEY=value from .env. Appwrite 1.8 writes some values in quotes (KEY="value");
-# the quotes are not part of the value, and keeping them made the dump fail with
-# "Access denied" without anyone noticing.
+# Reads KEY=value from .env. Values may be written in quotes (KEY="value");
+# the quotes are not part of the value.
 env_value() {
     awk -F= -v key="$1" '$1==key {sub(/^[^=]*=/,""); gsub(/\r$/,""); if ($0 ~ /^".*"$/ || $0 ~ /^'"'"'.*'"'"'$/) $0=substr($0,2,length($0)-2); print; exit}' "${APPWRITE_DIR}/.env"
 }

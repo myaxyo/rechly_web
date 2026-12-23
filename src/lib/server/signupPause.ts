@@ -1,6 +1,5 @@
 /**
- * Operator switch to pause new sign-ups (for example while backups are being
- * proven). Existing users keep logging in; nothing is deleted.
+ * Operator switch to pause new sign-ups (for example during maintenance). Existing users keep logging in; nothing is deleted.
  *
  * SIGNUPS_PAUSED   unset / "0"      sign-ups open (default)
  *                  "1" / "true"     no new e-mail or Google accounts, no guest -> account conversion
