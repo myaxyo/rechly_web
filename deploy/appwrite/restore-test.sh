@@ -19,7 +19,7 @@ sha() { if command -v sha256sum >/dev/null; then sha256sum "$1" | awk '{print $1
 
 WORK="$(mktemp -d)"
 CONTAINER="rechly-restore-test-$$"
-cleanup() { docker rm -f "$CONTAINER" >/dev/null 2>&1 || true; rm -rf "$WORK"; }
+cleanup() { docker rm -f -v "$CONTAINER" >/dev/null 2>&1 || true; rm -rf "$WORK"; }
 trap cleanup EXIT
 
 echo "1/6 decrypting"
@@ -33,7 +33,8 @@ check uploads.tar.gz uploadsSha256
 check config.tar.gz configSha256
 
 echo "3/6 starting a throwaway MariaDB"
-docker run -d --name "$CONTAINER" -e MARIADB_ROOT_PASSWORD=restore-test mariadb:10.11 >/dev/null
+# --network none: the restored data cannot reach the internet, the live server or any mail service.
+docker run -d --name "$CONTAINER" --network none -e MARIADB_ROOT_PASSWORD=restore-test mariadb:10.11 >/dev/null
 for _ in $(seq 1 60); do docker exec "$CONTAINER" mariadb -uroot -prestore-test -e 'select 1' >/dev/null 2>&1 && break; sleep 2; done
 
 echo "4/6 loading the dump"
