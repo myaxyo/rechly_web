@@ -125,10 +125,11 @@ export async function GET(request: NextRequest) {
         // (an existing user's registration date is older).
         if (signupPauseMode() !== "off") {
             try {
-                const { account } = await createSessionClient();
-                const user = await account.get();
+                // Look the user up with the admin key, by the id Appwrite gave us,
+                // so the check never depends on the session cookie just set.
+                const { users } = await createAdminClient();
+                const user = await users.get(userId);
                 if (isFreshRegistration(user.registration) && accountSignupBlocked(user.email)) {
-                    const { users } = await createAdminClient();
                     await users.delete(user.$id);
                     await deleteSessionCookie();
                     const response = NextResponse.redirect(`${origin}/login?error=signups_paused`);
@@ -136,9 +137,9 @@ export async function GET(request: NextRequest) {
                     return response;
                 }
             } catch (pauseError) {
+                // Never lock out a returning user because of a failed check: let
+                // the sign-in through and log it (the pause is best effort here).
                 console.error("Sign-up pause check failed:", pauseError instanceof Error ? pauseError.message : "unknown");
-                await deleteSessionCookie().catch(() => undefined);
-                return NextResponse.redirect(`${origin}/login?error=session_creation_failed`);
             }
         }
 
