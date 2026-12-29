@@ -2,6 +2,7 @@ import { ID, Permission, Query, Role, type Databases } from "node-appwrite";
 import { COLLECTIONS, DATABASE_ID } from "@/lib/appwrite-server";
 import { calculateLineItemTotals, documentRounding, normalizePriceMode, roundCurrency } from "@/lib/currencyUtils";
 import { berlinIsoDate } from "@/lib/localDate";
+import { checkSkonto } from "@/lib/skonto";
 import { nextPrefixedNumber } from "@/lib/server/invoiceWrite";
 import { findOwnDocument, idempotentId, untouchedSinceCreation } from "@/lib/server/idempotency";
 
@@ -201,6 +202,14 @@ export async function createCorrectionRecord(
         }
     }
 
+    const skontoStillFits =
+        original.skontoPercent != null &&
+        checkSkonto({
+            percent: original.skontoPercent,
+            days: original.skontoDays,
+            issueDate: today,
+            dueDate: typeof original.dueDate === "string" ? original.dueDate : null,
+        }).terms !== null;
     await databases.createDocument(
         DATABASE_ID,
         COLLECTIONS.INVOICES,
@@ -222,8 +231,9 @@ export async function createCorrectionRecord(
             paymentTerms: original.paymentTerms || null,
             correctionType: type,
             correctsInvoiceId: invoiceId,
-            // A corrected invoice grants the same Skonto; a credit note never does.
-            ...(type === "correction" && original.skontoPercent != null
+            // A corrected invoice grants the same Skonto while its days, counted from today,
+            // still end by the due date it keeps; a credit note never grants one.
+            ...(type === "correction" && skontoStillFits
                 ? { skontoPercent: original.skontoPercent, skontoDays: original.skontoDays }
                 : {}),
             ...(priceMode === "gross" ? { priceMode } : {}),
