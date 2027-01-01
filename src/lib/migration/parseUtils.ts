@@ -1,4 +1,5 @@
 import type { ExpenseCategory } from "@/types";
+import { berlinIsoDate } from "@/lib/localDate";
 import type { InvoiceStatus } from "./types";
 
 /**
@@ -63,11 +64,12 @@ export function parseFlexibleNumber(raw: unknown): number {
 }
 
 /**
- * Parse German (`24.10.2026`, `24.10.26`), ISO (`2026-10-24`), compact (`20261024`),
- * or slash (`24/10/2026`) dates into `YYYY-MM-DD`.
+ * Parse German (`24.10.2026`, `24.10.26`), year-first (`2026-10-24`, `2026/10/24`), compact
+ * (`20261024`), or slash (`24/10/2026`) dates into `YYYY-MM-DD`. With slashes the day comes
+ * first, unless the second number cannot be a month (`10/24/2026`).
  */
 export function parseFlexibleDate(raw: unknown, fallbackDate?: string): string {
-    const fallback = fallbackDate || new Date().toISOString().slice(0, 10);
+    const fallback = fallbackDate || berlinIsoDate();
     if (typeof raw !== "string" && typeof raw !== "number") return fallback;
     const str = String(raw).trim();
     if (!str) return fallback;
@@ -76,6 +78,12 @@ export function parseFlexibleDate(raw: unknown, fallbackDate?: string): string {
     const isoMatch = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
     if (isoMatch) {
         return `${isoMatch[1]}-${isoMatch[2]}-${isoMatch[3]}`;
+    }
+
+    // YYYY/MM/DD, YYYY.MM.DD or without leading zeros
+    const yearFirst = str.match(/^(\d{4})([-/.])(\d{1,2})\2(\d{1,2})(?!\d)/);
+    if (yearFirst) {
+        return `${yearFirst[1]}-${yearFirst[3].padStart(2, "0")}-${yearFirst[4].padStart(2, "0")}`;
     }
 
     // German DD.MM.YYYY or DD.MM.YY
@@ -93,13 +101,12 @@ export function parseFlexibleDate(raw: unknown, fallbackDate?: string): string {
         return `${compactMatch[1]}-${compactMatch[2]}-${compactMatch[3]}`;
     }
 
-    // Slash DD/MM/YYYY
+    // Slash DD/MM/YYYY, or MM/DD/YYYY
     const slashMatch = str.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
     if (slashMatch) {
-        const day = slashMatch[1].padStart(2, "0");
-        const month = slashMatch[2].padStart(2, "0");
-        const year = slashMatch[3];
-        return `${year}-${month}-${day}`;
+        const [, first, second, year] = slashMatch;
+        const [day, month] = Number(second) > 12 ? [second, first] : [first, second];
+        return `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`;
     }
 
     return fallback;

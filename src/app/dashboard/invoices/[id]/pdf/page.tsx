@@ -34,7 +34,7 @@ import { displayUnitPrice, documentLineTotal, documentRounding, formatCurrency, 
 import { formatDateGerman } from "@/lib/dateUtils";
 import { formatServicePeriod, hasItemServicePeriod } from "@/lib/invoiceForm";
 import { skontoSentence } from "@/lib/skonto";
-import { rechlyCreditText, resolveAccentColor, resolveDocumentTexts } from "@/lib/documentStyle";
+import { registerEntry, rechlyCreditText, resolveAccentColor, resolveDocumentTexts } from "@/lib/documentStyle";
 import { isPdfSafeLogo } from "@/lib/companyLogo";
 import { downloadInvoiceWithFeedback } from "@/components/dashboard/eInvoiceDownloadModal";
 import type { EInvoiceFormat } from "@/lib/eRechnung/downloadClient";
@@ -637,6 +637,7 @@ const InvoicePDF = ({
                                         `USt-IdNr.: ${company.vat_id}`}
                                     {company?.tax_number &&
                                         `\nSt.-Nr.: ${company.tax_number}`}
+                                    {registerEntry(company) && `\n${registerEntry(company)}`}
                                 </Text>
                             </View>
                         </View>

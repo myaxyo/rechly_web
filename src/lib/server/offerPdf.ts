@@ -42,6 +42,8 @@ export function companyFromDoc(companyDoc: Doc): UserCompany {
         email: String(companyDoc.email ?? ""),
         phone: text(companyDoc.phone),
         managing_directors: text(companyDoc.managingDirectors),
+        commercial_register_number: text(companyDoc.commercialRegisterNumber),
+        registry_court: text(companyDoc.registryCourt),
         is_small_business: companyDoc.isSmallBusiness === true,
         is_flat_rate_farming: companyDoc.isFlatRateFarming === true,
         website: text(companyDoc.website),

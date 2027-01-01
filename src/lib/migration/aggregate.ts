@@ -64,6 +64,7 @@ export function aggregateMigrationInputs(
                 invoice_number: einv.invoiceNumber,
                 issue_date: einv.issueDate,
                 due_date: einv.dueDate,
+                ...einv.serviceDates,
                 status: "paid",
                 client_name: einv.buyer?.name || "Importierter Kunde",
                 client_email: einv.buyer?.email,

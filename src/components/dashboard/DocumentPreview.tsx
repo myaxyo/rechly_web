@@ -15,6 +15,7 @@ import {
     RECHLY_CREDIT_TEXT,
     isReadableAccent,
     normalizeHexColor,
+    registerEntry,
     showRechlyCredit,
 } from "@/lib/documentStyle";
 import {
@@ -104,7 +105,7 @@ export function DocumentPreview({
     const footerColumns = [
         { title: en ? "Contact" : "Kontakt", lines: [company.email, company.phone, company.website] },
         { title: en ? "Bank details" : "Bankverbindung", lines: [company.bank_name, company.bank_iban && `IBAN: ${company.bank_iban}`, company.bank_bic && `BIC: ${company.bank_bic}`] },
-        { title: en ? "Tax details" : "Steuerdaten", lines: [company.vat_id && `${en ? "VAT ID" : "USt-IdNr."}: ${company.vat_id}`, company.tax_number && `St.-Nr.: ${company.tax_number}`, company.managing_directors && `GF: ${company.managing_directors}`] },
+        { title: en ? "Tax details" : "Steuerdaten", lines: [company.vat_id && `${en ? "VAT ID" : "USt-IdNr."}: ${company.vat_id}`, company.tax_number && `St.-Nr.: ${company.tax_number}`, company.managing_directors && `GF: ${company.managing_directors}`, registerEntry(company)] },
     ];
 
     return (

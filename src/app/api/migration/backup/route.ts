@@ -8,6 +8,7 @@ import {
     COLLECTIONS,
 } from "@/lib/appwrite-server";
 import type { RechlyBackupBundle } from "@/lib/migration/importer";
+import { invoiceDatesForBackup, itemDatesForBackup } from "@/lib/migration/invoiceDates";
 import { berlinIsoDate } from "@/lib/localDate";
 import { skontoFromDoc } from "@/lib/skonto";
 
@@ -150,7 +151,7 @@ export async function GET() {
                     invoice_number: String(inv.invoiceNumber || ""),
                     issue_date: String(inv.issueDate || ""),
                     due_date: String(inv.dueDate || ""),
-                    delivery_date: inv.deliveryDate ?? undefined,
+                    ...invoiceDatesForBackup(inv),
                     status: inv.status || "paid",
                     client_name: String(
                         clientDoc?.name || "Importierter Kunde",
@@ -176,6 +177,7 @@ export async function GET() {
                         price: Number(item.price ?? 0),
                         tax_rate_percent: Number(item.taxRatePercent ?? 19),
                         discount_percent: Number(item.discountPercent ?? 0),
+                        ...itemDatesForBackup(item),
                     })),
                 };
             }),

@@ -288,3 +288,21 @@ test("generateZUGFeRDPDF: 40-line multipage + mixed 19%/7% + § 24 flat-rate gen
         assert.equal(extractXmlFromPdf(pdf), expectedXml, `${name}: XML matches`);
     }
 });
+
+test("the footer names the register court and number, also next to long director names", { skip: spawnSync("pdftotext", ["-v"]).error ? "pdftotext is not installed" : false }, async () => {
+    const dir = mkdtempSync(path.join(os.tmpdir(), "rechly-footer-"));
+    try {
+        const footer = async (name: string, extra: Partial<typeof baseCompany>) => {
+            const file = path.join(dir, `${name}.pdf`);
+            writeFileSync(file, await generateZUGFeRDPDF(baseInvoice, { ...baseCompany, tax_number: "12/345/67890", ...extra }));
+            return spawnSync("pdftotext", ["-layout", file, "-"], { encoding: "utf8" }).stdout.replace(/\s+/g, " ");
+        };
+        const register = { registry_court: "Amtsgericht Berlin", commercial_register_number: "HRB 12345" };
+        assert.match(await footer("full", { ...register, managing_directors: "Erika Muster" }), /GF: Erika Muster .*Amtsgericht Berlin, HRB 12345/);
+        assert.match(await footer("long", { ...register, managing_directors: "Erika Maximiliane Muster-Beispielhausen, Max Mustermann-Beispiel" }), /HRB 12345/);
+        assert.match(await footer("number", { commercial_register_number: "HRB 12345" }), / HRB 12345/);
+        assert.doesNotMatch(await footer("none", {}), /HRB|Amtsgericht/);
+    } finally {
+        rmSync(dir, { recursive: true, force: true });
+    }
+});

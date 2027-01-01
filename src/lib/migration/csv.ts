@@ -27,6 +27,7 @@ import {
     type MappedClientsResult,
     type MigrationClientInput,
 } from "./clientMapping";
+import { coveringServiceDates, serviceDatesFromCells } from "./servicePeriod";
 import { getFieldDefinitions } from "./types";
 
 export {
@@ -406,6 +407,10 @@ export function mapRowsToInvoices(
             unit_of_measure: "Pauschale",
             price: subtotal,
             tax_rate_percent: taxRate,
+            ...serviceDatesFromCells(
+                getValue(row, mapping, "delivery_date"),
+                getValue(row, mapping, "delivery_date_until"),
+            ),
         };
 
         const existing = byNumber.get(invoiceNumber);
@@ -434,7 +439,10 @@ export function mapRowsToInvoices(
         }
     }
 
-    return Array.from(byNumber.values());
+    return Array.from(byNumber.values(), (invoice) => ({
+        ...invoice,
+        ...coveringServiceDates(invoice.items),
+    }));
 }
 
 /**
