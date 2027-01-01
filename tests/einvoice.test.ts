@@ -400,3 +400,33 @@ test("custom VAT rate (B4): 0 % keeps category E with its exemption reason", () 
     assert.match(xml, /<ram:CategoryCode>E<\/ram:CategoryCode>\s*<ram:RateApplicablePercent>0<\/ram:RateApplicablePercent>/);
     assert.match(xml, /<ram:ExemptionReason>Kein Ausweis von Umsatzsteuer, da Kleinunternehmer gemäß § 19 UStG<\/ram:ExemptionReason>/);
 });
+
+test("register number (BT-30) and register court (BT-33) follow the seller's name", () => {
+    for (const profile of ["xrechnung", "en16931"] as const) {
+        const xml = generateXRechnungXML(invoice, { ...company, commercial_register_number: " HRB 12345 ", registry_court: "Amtsgericht <Berlin>" }, profile);
+        assert.match(xml, /<ram:Name>Rechly Test GmbH<\/ram:Name>\s*<ram:Description>Amtsgericht &lt;Berlin&gt;<\/ram:Description>\s*<ram:SpecifiedLegalOrganization><ram:ID>HRB 12345<\/ram:ID><\/ram:SpecifiedLegalOrganization>\s*<ram:DefinedTradeContact>/);
+        assert.doesNotMatch(generateXRechnungXML(invoice, { ...company, commercial_register_number: " ", registry_court: "" }, profile), /SpecifiedLegalOrganization|<ram:Description>/);
+    }
+});
+
+test("service periods are written for the invoice (BG-14) and its lines (BG-26)", () => {
+    const date = (day: string) => `<udt:DateTimeString format="102">${day}</udt:DateTimeString>`;
+    const period = (from: string, to: string) => `<ram:BillingSpecifiedPeriod><ram:StartDateTime>${date(from)}</ram:StartDateTime><ram:EndDateTime>${date(to)}</ram:EndDateTime></ram:BillingSpecifiedPeriod>`;
+    const withPeriod = {
+        ...structuredClone(invoice), delivery_date: "2026-10-31", delivery_date_start: "2026-10-01T00:00:00.000+00:00", delivery_date_end: "2026-10-31T00:00:00.000+00:00",
+        items: [{ ...structuredClone(invoice.items[0]), service_date_start: "2026-10-01", service_date_end: "2026-10-15" }],
+    };
+    const [line, header] = generateXRechnungXML(withPeriod, company).split("</ram:IncludedSupplyChainTradeLineItem>");
+    assert.ok(line.includes(period("20261001", "20261015")));
+    assert.ok(line.indexOf("</ram:ApplicableTradeTax>") < line.indexOf("<ram:BillingSpecifiedPeriod>"));
+    assert.ok(header.includes(period("20261001", "20261031")));
+    assert.ok(header.lastIndexOf("</ram:ApplicableTradeTax>") < header.indexOf("<ram:BillingSpecifiedPeriod>"));
+    assert.ok(header.indexOf("<ram:BillingSpecifiedPeriod>") < header.indexOf("<ram:SpecifiedTradePaymentTerms>"));
+
+    const single = { ...structuredClone(invoice), delivery_date: "2026-10-20", delivery_date_start: "2026-10-20", delivery_date_end: "2026-10-20" };
+    assert.doesNotMatch(generateXRechnungXML(single, company), /BillingSpecifiedPeriod/);
+    const singleLine = { ...single, items: [{ ...structuredClone(invoice.items[0]), service_date_start: "2026-10-20", service_date_end: "2026-10-20" }] };
+    assert.ok(generateXRechnungXML(singleLine, company).includes(period("20261020", "20261020")), "a line has no other field for its date");
+    const reversed = { ...withPeriod, delivery_date_start: "2026-11-01", items: [{ ...withPeriod.items[0], service_date_start: "2026-11-01" }] };
+    assert.doesNotMatch(generateXRechnungXML(reversed, company), /BillingSpecifiedPeriod/);
+});

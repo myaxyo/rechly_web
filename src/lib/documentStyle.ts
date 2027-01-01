@@ -135,6 +135,11 @@ export const RECHLY_CREDIT_TEXT = {
     en: "Created with Rechly · rechly.de",
 } as const;
 
+/** "Amtsgericht Berlin, HRB 12345" for the footer, from whatever the company has entered. */
+export function registerEntry(company?: { registry_court?: string | null; commercial_register_number?: string | null } | null): string {
+    return [company?.registry_court, company?.commercial_register_number].map((part) => part?.trim()).filter(Boolean).join(", ");
+}
+
 /** The credit line is on unless the company switched it off. */
 export function showRechlyCredit(company?: { show_rechly_credit?: boolean | null } | null): boolean {
     return company?.show_rechly_credit !== false;

@@ -8,6 +8,7 @@ import { isEuCountryName } from "@/lib/euCountries";
 import type { InvoiceWithDetails, UserCompany } from "@/types";
 import { calculateLineItemTotals, documentRounding, normalizePriceMode } from "@/lib/currencyUtils";
 import { eInvoicePaymentTerms } from "@/lib/skonto";
+import { isoDayOrNull } from "@/lib/invoiceStatus";
 
 export function escapeXml(str: string): string {
     return String(str)
@@ -170,6 +171,14 @@ export function validateXRechnung(
     return errors;
 }
 
+/** Service period of the invoice (BG-14) or a line (BG-26). */
+function billingPeriodXml(start?: string, end?: string): string {
+    const [from, until] = [isoDayOrNull(start), isoDayOrNull(end)];
+    if (!from || !until || until < from) return "";
+    const date = (day: string) => `<udt:DateTimeString format="102">${day.replace(/-/g, "")}</udt:DateTimeString>`;
+    return `<ram:BillingSpecifiedPeriod><ram:StartDateTime>${date(from)}</ram:StartDateTime><ram:EndDateTime>${date(until)}</ram:EndDateTime></ram:BillingSpecifiedPeriod>`;
+}
+
 /**
  * Generate XRechnung 3.0 (CII / Cross Industry Invoice) XML string.
  */
@@ -218,6 +227,14 @@ export function generateXRechnungXML(
     // (2026-10-09T00:00:00.000+00:00); format 102 needs YYYYMMDD.
     const issueDate = invoice.issue_date.slice(0, 10).replace(/-/g, "");
     const dueDate = invoice.due_date?.slice(0, 10).replace(/-/g, "") ?? "";
+    // One single day is already the delivery date (BT-72).
+    const headerPeriodXml = isoDayOrNull(invoice.delivery_date_start) === isoDayOrNull(invoice.delivery_date_end)
+        ? ""
+        : billingPeriodXml(invoice.delivery_date_start, invoice.delivery_date_end);
+    // Register number is BT-30 (without a scheme: German registers are not in ISO 6523),
+    // register court is BT-33. Order as in TradePartyType, after the name.
+    const registerCourt = company.registry_court?.trim();
+    const registerNumber = company.commercial_register_number?.trim();
     const deliveryDate =
         (invoice.delivery_date || invoice.issue_date).slice(0, 10).replace(/-/g, "");
 
@@ -304,6 +321,7 @@ export function generateXRechnungXML(
           <ram:CategoryCode>${vatCode}</ram:CategoryCode>
           ${vatCode === "O" ? "" : `<ram:RateApplicablePercent>${vatRate}</ram:RateApplicablePercent>`}
         </ram:ApplicableTradeTax>
+        ${billingPeriodXml(item.service_date_start, item.service_date_end)}
         <ram:SpecifiedTradeSettlementLineMonetarySummation>
           <ram:LineTotalAmount>${lineNet.toFixed(2)}</ram:LineTotalAmount>
         </ram:SpecifiedTradeSettlementLineMonetarySummation>
@@ -389,6 +407,8 @@ export function generateXRechnungXML(
         ${!identifiers.seller_identifier && !sellerVatId && sellerTaxNum ? `<ram:ID>${escapeXml(sellerTaxNum)}</ram:ID>` : ""}
         ${partyId(identifiers.seller_identifier)}
         <ram:Name>${escapeXml(company.name)}</ram:Name>
+        ${registerCourt ? `<ram:Description>${escapeXml(registerCourt)}</ram:Description>` : ""}
+        ${registerNumber ? `<ram:SpecifiedLegalOrganization><ram:ID>${escapeXml(registerNumber)}</ram:ID></ram:SpecifiedLegalOrganization>` : ""}
         <ram:DefinedTradeContact>
           <ram:PersonName>${escapeXml(company.managing_directors || company.name)}</ram:PersonName>
           ${sellerPhone ? `<ram:TelephoneUniversalCommunication><ram:CompleteNumber>${escapeXml(sellerPhone)}</ram:CompleteNumber></ram:TelephoneUniversalCommunication>` : ""}
@@ -445,6 +465,7 @@ export function generateXRechnungXML(
       <ram:InvoiceCurrencyCode>EUR</ram:InvoiceCurrencyCode>
       ${paymentMeansXml}
       ${taxEntries}
+      ${headerPeriodXml}
       ${paymentTermsXml}
       <ram:SpecifiedTradeSettlementHeaderMonetarySummation>
         <ram:LineTotalAmount>${invoice.subtotal.toFixed(2)}</ram:LineTotalAmount>

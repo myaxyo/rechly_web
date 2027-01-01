@@ -84,6 +84,8 @@ export async function GET(
             email: companyDoc.email || undefined,
             phone: companyDoc.phone ?? undefined,
             managing_directors: companyDoc.managingDirectors ?? undefined,
+            commercial_register_number: companyDoc.commercialRegisterNumber ?? undefined,
+            registry_court: companyDoc.registryCourt ?? undefined,
             is_small_business: companyDoc.isSmallBusiness ?? false,
             is_flat_rate_farming: companyDoc.isFlatRateFarming ?? false,
             website: companyDoc.website ?? undefined,

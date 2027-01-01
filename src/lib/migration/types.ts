@@ -236,13 +236,20 @@ export interface NormalizedMigrationInvoiceItem {
     price: number;
     tax_rate_percent: number;
     discount_percent?: number;
+    /** Service date of this line; with `delivery_date_until` the first day of a period. */
+    delivery_date?: string;
+    delivery_date_until?: string;
 }
 
 export interface NormalizedMigrationInvoice {
     invoice_number: string;
     issue_date: string;
     due_date: string;
+    /** Service date; with `delivery_date_until` the first day of a period. */
     delivery_date?: string;
+    delivery_date_until?: string;
+    /** Day the money arrived, only for paid invoices. */
+    paid_at?: string;
     status: InvoiceStatus;
     client_name: string;
     client_email?: string;
@@ -660,6 +667,36 @@ export const INVOICE_FIELD_DEFINITIONS: MigrationFieldDefinition[] = [
             "zahlungsziel",
             "due_date",
             "due date",
+        ],
+    },
+    {
+        key: "delivery_date",
+        labelDe: "Leistungsdatum / Leistungszeitraum (von)",
+        labelEn: "Service Date / Service Period (from)",
+        aliases: [
+            "leistungsdatum",
+            "lieferdatum",
+            "leistungszeitraum",
+            "leistungszeitraum von",
+            "leistungsbeginn",
+            "delivery_date",
+            "delivery date",
+            "service date",
+            "service period",
+            "service period start",
+        ],
+    },
+    {
+        key: "delivery_date_until",
+        labelDe: "Leistungszeitraum bis",
+        labelEn: "Service Period (until)",
+        aliases: [
+            "leistungszeitraum bis",
+            "leistungsende",
+            "bis",
+            "delivery_date_until",
+            "delivery date until",
+            "service period end",
         ],
     },
     {

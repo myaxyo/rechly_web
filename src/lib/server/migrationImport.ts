@@ -14,6 +14,7 @@ import type {
 } from "@/lib/migration/importer";
 import { invoiceItemUnit, productUnit } from "@/lib/units";
 import { skontoFromDoc } from "@/lib/skonto";
+import { invoiceDatesForImport, itemDatesForImport } from "@/lib/migration/invoiceDates";
 
 const DEFAULT_DATABASE_ID = "rechly-db";
 const DEFAULT_COLLECTIONS = {
@@ -351,6 +352,26 @@ export async function runMigrationImport(
         return newClientDoc.$id;
     };
 
+    // Installations that have not added the optional attributes yet keep the rest.
+    const createWithOptional = async (
+        collection: string,
+        id: string,
+        data: Record<string, unknown>,
+        optional: Record<string, string>,
+    ) => {
+        const extra = { ...optional };
+        for (;;) {
+            try {
+                await databases.createDocument(DATABASE_ID, collection, id, { ...data, ...extra }, permissions);
+                return;
+            } catch (err) {
+                const unknown = err instanceof Error ? err.message.match(/Unknown attribute: "?(\w+)/)?.[1] : undefined;
+                if (!unknown || !(unknown in extra)) throw err;
+                delete extra[unknown];
+            }
+        }
+    };
+
     // 4. Import Outgoing Invoices
     if (incomingInvoices.length > 0) {
         const existingInvoicesRes = await databases.listDocuments(
@@ -375,42 +396,8 @@ export async function runMigrationImport(
             }
 
             try {
-                const clientId = await resolveOrCreateClientId(inv);
-                const invoiceId = ID.unique();
-
-                // Only present when the source had one, so invoices without a Skonto
-                // also import before scripts/migrate-skonto.mjs has run.
-                const skonto = skontoFromDoc({
-                    status: inv.status,
-                    skontoPercent: inv.skonto_percent,
-                    skontoDays: inv.skonto_days,
-                    skontoTaken: inv.skonto_taken,
-                });
-
-                await databases.createDocument(
-                    DATABASE_ID,
-                    COLLECTIONS.INVOICES,
-                    invoiceId,
-                    {
-                        userId: user.$id,
-                        clientId,
-                        invoiceNumber: invNo,
-                        issueDate: inv.issue_date,
-                        dueDate: inv.due_date || inv.issue_date,
-                        deliveryDate: inv.delivery_date || inv.issue_date,
-                        subtotal: Number(inv.subtotal) || 0,
-                        totalVat: Number(inv.total_vat) || 0,
-                        totalGross: Number(inv.total_gross) || 0,
-                        status: inv.status || "paid",
-                        notes: inv.notes || null,
-                        purchaseOrderRef: inv.purchase_order_ref || null,
-                        paymentTerms: inv.payment_terms || null,
-                        ...(skonto.skonto_percent ? { skontoPercent: skonto.skonto_percent, skontoDays: skonto.skonto_days } : {}),
-                        ...(skonto.skonto_taken ? { skontoTaken: skonto.skonto_taken } : {}),
-                    },
-                    permissions,
-                );
-
+                // Before anything is written: an unreadable service date refuses the invoice.
+                const { deliveryDate, optional } = invoiceDatesForImport(inv);
                 const items =
                     Array.isArray(inv.items) && inv.items.length > 0
                         ? inv.items
@@ -423,8 +410,43 @@ export async function runMigrationImport(
                                   tax_rate_percent: 19,
                               },
                           ];
+                const itemDates = items.map(itemDatesForImport);
+                const clientId = await resolveOrCreateClientId(inv);
+                const invoiceId = ID.unique();
 
-                for (const item of items) {
+                // Only present when the source had one, so invoices without a Skonto
+                // also import before scripts/migrate-skonto.mjs has run.
+                const skonto = skontoFromDoc({
+                    status: inv.status,
+                    skontoPercent: inv.skonto_percent,
+                    skontoDays: inv.skonto_days,
+                    skontoTaken: inv.skonto_taken,
+                });
+
+                await createWithOptional(
+                    COLLECTIONS.INVOICES,
+                    invoiceId,
+                    {
+                        userId: user.$id,
+                        clientId,
+                        invoiceNumber: invNo,
+                        issueDate: inv.issue_date,
+                        dueDate: inv.due_date || inv.issue_date,
+                        deliveryDate,
+                        subtotal: Number(inv.subtotal) || 0,
+                        totalVat: Number(inv.total_vat) || 0,
+                        totalGross: Number(inv.total_gross) || 0,
+                        status: inv.status || "paid",
+                        notes: inv.notes || null,
+                        purchaseOrderRef: inv.purchase_order_ref || null,
+                        paymentTerms: inv.payment_terms || null,
+                        ...(skonto.skonto_percent ? { skontoPercent: skonto.skonto_percent, skontoDays: skonto.skonto_days } : {}),
+                        ...(skonto.skonto_taken ? { skontoTaken: skonto.skonto_taken } : {}),
+                    },
+                    optional,
+                );
+
+                for (const [index, item] of items.entries()) {
                     const calc = calculateLineItemTotals(
                         Number(item.quantity) || 1,
                         Number(item.price) || 0,
@@ -433,8 +455,7 @@ export async function runMigrationImport(
                             : 19,
                         Number(item.discount_percent) || 0,
                     );
-                    await databases.createDocument(
-                        DATABASE_ID,
+                    await createWithOptional(
                         COLLECTIONS.INVOICE_ITEMS,
                         ID.unique(),
                         {
@@ -455,7 +476,7 @@ export async function runMigrationImport(
                             taxAmount: calc.taxAmount,
                             total: calc.total,
                         },
-                        permissions,
+                        itemDates[index],
                     );
                 }
 

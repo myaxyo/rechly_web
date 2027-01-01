@@ -83,6 +83,8 @@ function mapItems(items: unknown): NormalizedMigrationInvoiceItem[] {
             price: num(item.price ?? item.unit_price),
             tax_rate_percent: num(item.tax_rate_percent ?? item.vat_rate, 19),
             discount_percent: num(item.discount_percent, 0) || undefined,
+            delivery_date: str(item.delivery_date).slice(0, 10) || undefined,
+            delivery_date_until: str(item.delivery_date_until).slice(0, 10) || undefined,
         };
     });
 }
@@ -116,6 +118,8 @@ export function desktopVaultToBackupBundle(vault: unknown): RechlyBackupBundle {
                   phone: str(company.phone),
                   vat_id: str(company.vat_id || company.ust_id),
                   tax_number: str(company.tax_number || company.steuernummer),
+                  commercial_register_number: str(company.commercial_register_number),
+                  registry_court: str(company.registry_court || company.register_court),
                   bank_iban: str(company.bank_iban || company.iban),
                   bank_bic: str(company.bank_bic || company.bic),
                   bank_name: str(company.bank_name),
@@ -163,6 +167,8 @@ export function desktopVaultToBackupBundle(vault: unknown): RechlyBackupBundle {
                 issue_date: str(inv.issue_date || inv.date).slice(0, 10),
                 due_date: str(inv.due_date).slice(0, 10),
                 delivery_date: str(inv.delivery_date || inv.delivery_date_end).slice(0, 10) || undefined,
+                delivery_date_until: str(inv.delivery_date_until).slice(0, 10) || undefined,
+                paid_at: str(inv.paid_at).slice(0, 10) || undefined,
                 status,
                 client_name: str(inv.client_name) || clientName(inv.client_id),
                 client_email: str(inv.client_email) || undefined,

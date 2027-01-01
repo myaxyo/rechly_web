@@ -11,7 +11,7 @@ import type { InvoiceWithDetails, OfferWithDetails, UserCompany } from "@/types"
 import { isPdfSafeLogo } from "@/lib/companyLogo";
 import { formatServicePeriod, hasItemServicePeriod } from "@/lib/invoiceForm";
 import { skontoSentence } from "@/lib/skonto";
-import { rechlyCreditText, resolveAccentColor, resolveDocumentTexts } from "@/lib/documentStyle";
+import { registerEntry, rechlyCreditText, resolveAccentColor, resolveDocumentTexts } from "@/lib/documentStyle";
 import { parseEInvoiceData } from "./identifiers";
 import { calculateLineItemTotals, documentRounding, normalizePriceMode, formatQuantity } from "@/lib/currencyUtils";
 import {
@@ -224,6 +224,7 @@ async function renderLetterheadPdf(
                 company.managing_directors
                     ? `GF: ${company.managing_directors}`
                     : "",
+                registerEntry(company),
             ]
                 .filter(Boolean)
                 .join("\n");
@@ -241,6 +242,10 @@ async function renderLetterheadPdf(
                 doc.text(bankLines, col2X, bodyY, { width: colWidth, height: 42 });
             }
             if (taxLines) {
+                // Long names of directors or courts wrap; keep every line inside the footer.
+                for (let size = 7; size >= 5.5 && doc.heightOfString(taxLines, { width: colWidth }) > 42; size -= 0.5) {
+                    doc.fontSize(size);
+                }
                 doc.text(taxLines, col3X, bodyY, { width: colWidth, height: 42 });
             }
 

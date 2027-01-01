@@ -5,6 +5,7 @@ import type {
     NormalizedMigrationInvoiceItem,
 } from "./types";
 import { normalizeCountry, parseFlexibleDate, parseFlexibleNumber, addDaysToIsoDate, normalizeTaxRate, normalizeUnitOfMeasure } from "./parseUtils";
+import { serviceDatesFromXml, type ServiceDates } from "./servicePeriod";
 
 function xmlStr(val: unknown): string {
     if (val === null || val === undefined) return "";
@@ -41,7 +42,23 @@ export interface ParsedMigrationEInvoice {
     taxRatePercent: number;
     notes?: string;
     buyerReference?: string;
+    /** BT-72 or the period BG-14; empty when the file states neither. */
+    serviceDates?: ServiceDates;
     items: NormalizedMigrationInvoiceItem[];
+}
+
+function ciiServiceDates(settlement: Record<string, unknown>, delivered?: string): ServiceDates {
+    const period = xmlArr(settlement.BillingSpecifiedPeriod)[0] ?? {};
+    return serviceDatesFromXml(
+        xmlStr(asRec(period.StartDateTime).DateTimeString),
+        xmlStr(asRec(period.EndDateTime).DateTimeString),
+        delivered,
+    );
+}
+
+function ublServiceDates(node: Record<string, unknown>, delivered?: string): ServiceDates {
+    const period = xmlArr(node.InvoicePeriod)[0] ?? {};
+    return serviceDatesFromXml(xmlStr(period.StartDate), xmlStr(period.EndDate), delivered);
 }
 
 export function parseEInvoiceXmlForMigration(
@@ -192,6 +209,7 @@ function parseCiiForMigration(
             unit_of_measure: normalizeUnitOfMeasure(unitCode),
             price,
             tax_rate_percent: lineTaxRate,
+            ...ciiServiceDates(lineSettle),
         };
     });
 
@@ -216,6 +234,10 @@ function parseCiiForMigration(
         totalGross: totalGross || Math.round((subtotal + totalVat) * 100) / 100,
         taxRatePercent: headerTaxRate,
         buyerReference,
+        serviceDates: ciiServiceDates(
+            settlement,
+            xmlStr(asRec(asRec(asRec(transaction.ApplicableHeaderTradeDelivery).ActualDeliverySupplyChainEvent).OccurrenceDateTime).DateTimeString),
+        ),
         items,
     };
 }
@@ -337,6 +359,7 @@ function parseUblForMigration(
             unit_of_measure: normalizeUnitOfMeasure(unitCode),
             price,
             tax_rate_percent: taxRate,
+            ...ublServiceDates(line),
         };
     });
 
@@ -361,6 +384,7 @@ function parseUblForMigration(
         totalGross: totalGross || Math.round((subtotal + totalVat) * 100) / 100,
         taxRatePercent: headerTaxRate,
         buyerReference,
+        serviceDates: ublServiceDates(inv, xmlStr(xmlArr(inv.Delivery)[0]?.ActualDeliveryDate)),
         items,
     };
 }
