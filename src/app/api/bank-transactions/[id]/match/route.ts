@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isAppwriteId } from "@/lib/server/appwriteId";
 import { isoDayOrNull } from "@/lib/invoiceStatus";
-import { writeInvoiceStatus } from "@/lib/server/invoiceStatusWrite";
+import { markPaidByBankLine } from "@/lib/server/bankMatchPaid";
 import { paysWithSkonto } from "@/lib/bank/autoMatch";
 import { skontoFromDoc } from "@/lib/skonto";
 import {
@@ -85,7 +85,7 @@ export async function POST(
         // The bank amount tells whether the customer deducted the Skonto. An invoice
         // that is already paid keeps what was recorded with its payment.
         const withSkonto = invoice.status === "paid" ? undefined : paysWithSkonto(
-            { amount: Number(tx.amount) },
+            { amount: Number(tx.amount), bookingDate: bookedOn },
             {
                 status: invoice.status,
                 total_gross: Number(invoice.totalGross ?? 0),
@@ -94,10 +94,7 @@ export async function POST(
                 ...skontoFromDoc(invoice),
             },
         );
-        if ((await writeInvoiceStatus(databases, invoice, "paid", bookedOn, withSkonto)) === undefined) {
-            // a booking day the paid date does not accept (in the future): today
-            await writeInvoiceStatus(databases, { ...invoice, paidAt: null }, "paid", undefined, withSkonto);
-        }
+        await markPaidByBankLine(databases, invoice, bookedOn, withSkonto);
 
         return NextResponse.json({ ok: true });
     } catch (error) {

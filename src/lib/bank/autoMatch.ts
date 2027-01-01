@@ -12,10 +12,15 @@
  * is unambiguous. An amount reduced by the invoice's Skonto counts too, but
  * only together with the invoice number.
  */
+import { isoDayOrNull } from "@/lib/invoiceStatus";
+import { berlinIsoDate } from "@/lib/localDate";
 import { invoiceSkonto } from "@/lib/skonto";
 
 export interface AutoMatchTransaction {
     amount: number;
+    /** The day the bank booked the money; the bank list calls it `transaction_date`. */
+    bookingDate?: string | null;
+    transaction_date?: string | null;
     currency?: string;
     description?: string;
     reference?: string;
@@ -39,10 +44,18 @@ const amountMatches = (tx: AutoMatchTransaction, inv: AutoMatchInvoice) =>
     Math.sign(tx.amount) === Math.sign(inv.total_gross) &&
     Math.abs(inv.total_gross - tx.amount) < AMOUNT_TOLERANCE;
 
-/** The transaction pays the invoice less the Skonto it grants (and not simply the full amount). */
-export const paysWithSkonto = (tx: Pick<AutoMatchTransaction, "amount">, inv: AutoMatchInvoice): boolean => {
+/**
+ * The transaction pays the invoice less the Skonto it grants (and not simply the full amount),
+ * on or before the last Skonto day. A booking without a valid day counts as paid today.
+ */
+export const paysWithSkonto = (
+    tx: Pick<AutoMatchTransaction, "amount"> & Partial<Pick<AutoMatchTransaction, "bookingDate" | "transaction_date">>,
+    inv: AutoMatchInvoice,
+): boolean => {
     const skonto = invoiceSkonto(inv);
-    return !!skonto && !amountMatches(tx, inv) && Math.abs(skonto.payable - tx.amount) < AMOUNT_TOLERANCE;
+    if (!skonto || amountMatches(tx, inv) || Math.abs(skonto.payable - tx.amount) >= AMOUNT_TOLERANCE) return false;
+    const paidOn = isoDayOrNull(tx.bookingDate ?? tx.transaction_date) ?? berlinIsoDate();
+    return paidOn <= skonto.until;
 };
 
 const referenceMatches = (tx: AutoMatchTransaction, inv: AutoMatchInvoice) => {

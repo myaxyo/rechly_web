@@ -5,6 +5,7 @@ import type {
     DashboardAnalytics,
     KPIInsight,
 } from "@/types";
+import { receivedAmount } from "@/lib/skonto";
 
 export type InvoiceDoc = {
     $id: string;
@@ -13,6 +14,8 @@ export type InvoiceDoc = {
     issueDate?: string;
     dueDate?: string;
     totalGross?: number;
+    /** The Skonto the customer deducted when paying (a paid invoice only). */
+    skontoTaken?: number | null;
     status?: "draft" | "sent" | "paid" | "cancelled";
     /** The day the money arrived (YYYY-MM-DD), when it was recorded. */
     paidAt?: string | null;
@@ -26,6 +29,12 @@ export type ClientDoc = {
 };
 
 const DAY_MS = 24 * 60 * 60 * 1000;
+/** What really arrived for a paid invoice: its total less a Skonto the customer deducted. */
+const receivedOf = (invoice: InvoiceDoc) =>
+    receivedAmount({
+        total_gross: invoice.totalGross ?? 0,
+        skonto_taken: invoice.status === "paid" ? invoice.skontoTaken : undefined,
+    });
 
 /**
  * The day an invoice was paid: the recorded payment day, else the last change of
@@ -523,10 +532,10 @@ export function computeAnalytics(
 
     // --- Revenue forecasting ---
     const paidDailySeries = new Map<string, number>();
-    const paidAmounts = paidInvoices.map((invoice) => invoice.totalGross ?? 0);
+    const paidAmounts = paidInvoices.map(receivedOf);
 
     for (const invoice of paidInvoices) {
-        const amount = invoice.totalGross ?? 0;
+        const amount = receivedOf(invoice);
         const date = paidDay(invoice, toDate(invoice.issueDate) || now);
         const key = startOfDay(date).toISOString().slice(0, 10);
         paidDailySeries.set(key, (paidDailySeries.get(key) || 0) + amount);
@@ -829,7 +838,7 @@ export function computeAnalytics(
 
     // --- KPI intelligence ---
     const totalRevenue = paidInvoices.reduce(
-        (sum, invoice) => sum + (invoice.totalGross ?? 0),
+        (sum, invoice) => sum + receivedOf(invoice),
         0,
     );
     const revenueByClient = new Map<string, number>();
@@ -838,7 +847,7 @@ export function computeAnalytics(
         revenueByClient.set(
             invoice.clientId,
             (revenueByClient.get(invoice.clientId) || 0) +
-                (invoice.totalGross ?? 0),
+                receivedOf(invoice),
         );
     });
 
